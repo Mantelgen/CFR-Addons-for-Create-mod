@@ -13,7 +13,7 @@ created by an old world or a modified client.
 | TMV modular | Mast top, continuous-pole inline, signal bridge, or wall | Classic, modern grey | All displays | Speed and next-speed panels are supported |
 | Emergency diamond | Mast top, continuous-pole inline, or signal bridge | Classic, modern grey | None | Fixed centered head |
 | Legacy dwarf entry | Base + pole(s) + head | Classic | None | Fixed centered head on the shared physical assembly |
-| Mechanical semaphore | Mast top, continuous-pole inline, or signal bridge | Classic | None | Fixed arm mounting above the bridge beam |
+| Mechanical semaphore | Mast top, continuous-pole inline, or signal bridge | Classic | Optional two-light unit below the arm | Arm mounting can be switched between left and right |
 
 The matrix follows the functional separation in Romanian Regulation 004:
 circulation, shunting, repeater, and emergency signals are distinct families;

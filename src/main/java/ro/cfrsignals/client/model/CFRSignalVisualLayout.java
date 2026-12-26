@@ -1,20 +1,19 @@
 package ro.cfrsignals.client.model;
 
+import ro.cfrsignals.config.CFRSignalConfiguration;
 import ro.cfrsignals.config.CFRSignalConfiguration.SignalFamily;
 import ro.cfrsignals.config.IdentificationPlatePosition;
 import ro.cfrsignals.config.SignalHeadAlignment;
 import ro.cfrsignals.config.SignalMount;
 
 public final class CFRSignalVisualLayout {
-    // 3.5 model units: a side head clears the slender mast without looking detached.
-    private static final double SIDE_HEAD_OFFSET_X = 3.5D / 16.0D;
+    private static final double SIDE_HEAD_OFFSET_X = 5.0D / 16.0D;
     // Pull the housing in front of the mast; only its rear mounting spine intersects the pole.
     private static final double HEAD_FORWARD_OFFSET_Z = -3.5D / 16.0D;
     // Inline semaphore housings are much deeper than electric heads. Move the complete
     // mechanism six model units forward, leaving only its rear edge on the pole.
     private static final double MECHANICAL_INLINE_FORWARD_OFFSET_Z = -6.0D / 16.0D;
     private static final double DWARF_HEAD_OFFSET_Y = 0.29D;
-    private static final float MODERN_HEAD_SCALE = 1.0F;
     private static final float MECHANICAL_SEMAPHORE_SCALE = 1.15F;
     private static final float IDENTIFICATION_PLATE_SCALE = 1.6F;
     private static final float BRIDGE_IDENTIFICATION_PLATE_SCALE = 1.2F;
@@ -47,12 +46,77 @@ public final class CFRSignalVisualLayout {
         return DWARF_HEAD_OFFSET_Y;
     }
 
-    public static float modernHeadScale() {
-        return MODERN_HEAD_SCALE;
+    /** Face dimensions in blocks, measured from the mounting origin before the mast translation. */
+    public record HeadLayout(float scale, double originY, double bottom, double top) {
+    }
+
+    public static HeadLayout headLayout(CFRSignalConfiguration configuration) {
+        SignalFamily family = configuration.family();
+        float scale = switch (family) {
+            case TWO_LIGHT, THREE_LIGHT, TMV -> 1.6F;
+            case SHUNTING, LEGACY_DWARF_ENTRY -> 1.25F;
+            case REPEATER, EMERGENCY -> 1.3F;
+            case MECHANICAL_SEMAPHORE -> throw new IllegalArgumentException("Semaphore uses its own pivot");
+        };
+        double lower = switch (family) {
+            case THREE_LIGHT -> -1;
+            case TMV -> 0;
+            case REPEATER -> 2;
+            case EMERGENCY -> 3.5;
+            default -> 0.5;
+        };
+        double upper = switch (family) {
+            case THREE_LIGHT -> 18.5;
+            case TMV -> 16;
+            case REPEATER -> 14;
+            case EMERGENCY -> 12.5;
+            default -> 15.5;
+        };
+        // A hanging head grows down from the collar. Other heads grow up from the lower mount.
+        double origin = configuration.mount() == SignalMount.CANTILEVER
+                ? (15.5 - upper * scale) / 16
+                : (0.5 - lower * scale) / 16;
+        boolean panel = family == SignalFamily.TMV || configuration.auxiliaryIndicator().visible();
+        double bottom = origin + (panel ? -7.5 : lower) * scale / 16;
+        return new HeadLayout(scale, origin, bottom, origin + upper * scale / 16);
+    }
+
+    public static double plateOffset(CFRSignalConfiguration configuration) {
+        SignalMount mount = configuration.mount();
+        IdentificationPlatePosition position = configuration.identificationPlatePosition();
+        double offset = identificationPlateOffsetFromHead(mount, position);
+        if (configuration.family() == SignalFamily.MECHANICAL_SEMAPHORE) {
+            return offset;
+        }
+        double bottom = headLayout(configuration).bottom();
+        double plateTop = 3 * plateScale(mount) / 16;
+        if (mount == SignalMount.CANTILEVER) {
+            double gap = switch (position) {
+                case HIGH -> 0.025;
+                case NORMAL -> 0.1;
+                case LOW -> 0.2;
+            };
+            return bottom - plateTop - gap;
+        }
+        // Allow space for the speed panel below the lamps, including the permanently fitted TMV panel.
+        double adjusted = offset + Math.min(0, bottom - 0.5 / 16);
+        return Math.min(adjusted, bottom - plateTop - 0.02);
+    }
+
+    public static float plateScale(SignalMount mount) {
+        return switch (mount) {
+            case WALL -> 0.85F;
+            case CANTILEVER, POLE_INLINE -> bridgeIdentificationPlateScale();
+            default -> identificationPlateScale();
+        };
     }
 
     public static float mechanicalSemaphoreScale() {
         return MECHANICAL_SEMAPHORE_SCALE;
+    }
+
+    public static float mechanicalArmScaleX(SignalHeadAlignment alignment) {
+        return alignment == SignalHeadAlignment.LEFT ? -1.0F : 1.0F;
     }
 
     public static float identificationPlateScale() {

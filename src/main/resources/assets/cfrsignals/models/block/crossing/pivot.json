@@ -1,0 +1,143 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "cfrsignals:block/crossing/zinc",
+    "steel": "cfrsignals:block/crossing/steel",
+    "zinc": "cfrsignals:block/crossing/zinc",
+    "graphite": "cfrsignals:block/crossing/graphite"
+  },
+  "elements": [
+    {
+      "name": "Mast collar",
+      "from": [5.7, 10.6, 5.7], "to": [10.3, 14.15, 10.3],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#steel" }
+      }
+    },
+    {
+      "name": "Saddle bracket",
+      "from": [8.9, 11.15, 8.1], "to": [14.5, 13, 12.25],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#steel" }
+      }
+    },
+    {
+      "name": "Cast drive enclosure",
+      "from": [8.8, 8.75, 9.1], "to": [15.65, 15.2, 14.35],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#zinc" }
+      }
+    },
+    {
+      "name": "Drive lid",
+      "from": [8.6, 14.75, 8.9], "to": [15.85, 15.65, 14.6],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#zinc" }
+      }
+    },
+    {
+      "name": "Rear cover",
+      "from": [9.25, 9.2, 14.35], "to": [15.2, 14.5, 14.7],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#steel" }
+      }
+    },
+    {
+      "name": "Service cover",
+      "from": [10, 9.6, 8.75], "to": [15.5, 14, 9.1],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#zinc" }
+      }
+    },
+    {
+      "name": "Service latch",
+      "from": [13.2, 11.25, 8.43], "to": [14.6, 11.9, 8.75],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#steel" }
+      }
+    },
+    {
+      "name": "Upper bearing mount",
+      "from": [12.2, 14.4, 8.8], "to": [16, 18.05, 12.2],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#steel" }
+      }
+    },
+    {
+      "name": "Bearing plate",
+      "from": [12.9, 14.4, 8.45], "to": [17.1, 17.6, 8.8],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#zinc" }
+      }
+    },
+    {
+      "name": "Fixed bearing",
+      "from": [13.7, 15.15, 8], "to": [16.3, 16.85, 8.45],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#graphite" }
+      }
+    },
+    {
+      "name": "Axle",
+      "from": [14.4, 15.4, 7.75], "to": [15.6, 16.6, 8.25],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#zinc" }
+      }
+    }
+  ]
+}

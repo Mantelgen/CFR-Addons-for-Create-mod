@@ -46,7 +46,7 @@ Every modern lens is centered on model X `8`, independent of complete-head align
 
 ## Geometry constraints
 
-- Keep the two-light order red above green and the three-light order red, yellow, green from top to bottom.
+- Keep green above red on the two-light head. The three-light and TMV heads use yellow, green, red from top to bottom. Shunting uses lunar white above blue.
 - Keep lenses smaller than the backing plate and behind the visor fronts.
 - Preserve the stepped top and bottom silhouette; it approximates rounded CFR backing plates with cuboids.
 - Avoid rotated elements unless they materially improve the silhouette. Axis-aligned cuboids render consistently through the current baked-model path.

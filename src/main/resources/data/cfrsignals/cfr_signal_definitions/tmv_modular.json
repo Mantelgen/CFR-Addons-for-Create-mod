@@ -1,7 +1,7 @@
 {
   "id": "cfrsignals:tmv_modular",
   "family": "tmv",
-  "head": "cfrsignals:block/head/three_light_backplate",
+  "head": "cfrsignals:block/head/tmv_backplate",
   "mast": "cfrsignals:block/mast/concrete_red_segment",
   "lights": ["red", "yellow", "green"],
   "attachments": ["ladder", "identification_plate", "electrical_box"],

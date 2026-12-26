@@ -28,6 +28,14 @@ public final class CFRItems {
             )
     );
 
+    public static final DeferredItem<BlockItem> LEVEL_CROSSING = ITEMS.registerSimpleBlockItem(
+            "level_crossing", CFRBlocks.LEVEL_CROSSING
+    );
+
+    public static final DeferredItem<BlockItem> CROSSBUCK = ITEMS.registerSimpleBlockItem(
+            "crossbuck", CFRBlocks.CROSSBUCK
+    );
+
     public static final DeferredItem<BlockItem> SIGNAL_BASE = ITEMS.registerSimpleBlockItem(
             "signal_base",
             CFRBlocks.SIGNAL_BASE

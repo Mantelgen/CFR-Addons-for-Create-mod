@@ -1,0 +1,63 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "cfrsignals:block/crossing/zinc",
+    "graphite": "cfrsignals:block/crossing/graphite",
+    "steel": "cfrsignals:block/crossing/steel",
+    "rubber": "cfrsignals:block/crossing/rubber"
+  },
+  "elements": [
+    {
+      "name": "Housing",
+      "from": [-1.6, -1.6, -1.35],
+      "to": [1.6, 1.6, 1.35],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#graphite" }
+      }
+    },
+    {
+      "name": "Retainer",
+      "from": [-1.8, -1.15, -1.55],
+      "to": [1.8, 1.15, 1.55],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#steel" }
+      }
+    },
+    {
+      "name": "Front bezel",
+      "from": [-1.35, -1.35, -1.65],
+      "to": [1.35, 1.35, -1.55],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#rubber" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#rubber" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#rubber" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#rubber" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#rubber" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#rubber" }
+      }
+    },
+    {
+      "name": "Rear bezel",
+      "from": [-1.35, -1.35, 1.55],
+      "to": [1.35, 1.35, 1.65],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#rubber" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#rubber" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#rubber" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#rubber" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#rubber" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#rubber" }
+      }
+    }
+  ]
+}

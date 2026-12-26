@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["RWR", " I "],
+  "key": {
+    "R": { "item": "minecraft:red_dye" },
+    "W": { "item": "minecraft:white_dye" },
+    "I": { "tag": "c:plates/iron" }
+  },
+  "result": { "id": "cfrsignals:crossbuck", "count": 2 }
+}

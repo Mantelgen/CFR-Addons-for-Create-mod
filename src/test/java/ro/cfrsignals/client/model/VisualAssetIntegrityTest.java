@@ -26,6 +26,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
+import ro.cfrsignals.config.CFRSignalConfiguration;
+import ro.cfrsignals.config.CFRSignalConfiguration.SignalFamily;
+import ro.cfrsignals.config.IdentificationPlatePosition;
+import ro.cfrsignals.config.SignalMount;
 
 final class VisualAssetIntegrityTest {
     private static final Path ASSET_ROOT = Path.of(
@@ -34,6 +38,33 @@ final class VisualAssetIntegrityTest {
     private static final Path MODEL_ROOT = ASSET_ROOT.resolve("models/block");
     private static final Path TEXTURE_ROOT = ASSET_ROOT.resolve("textures");
     private static final Pattern STANDALONE_MODEL = Pattern.compile("standalone\\(\"([^\"]+)\"\\)");
+
+    @Test
+    void signalLensesFollowCfrOrderInLitAndDarkModels() throws IOException {
+        Map<String, Double> centers = Map.of(
+                "three_light_lamp_yellow", 14.0,
+                "three_light_lamp_green", 9.0,
+                "three_light_lamp_red", 4.0,
+                "lamp_green", 11.0,
+                "lamp_red", 5.0,
+                "shunting_lunar", 11.0,
+                "shunting_blue", 5.0
+        );
+        for (var entry : centers.entrySet()) {
+            for (String suffix : List.of("_lit", "_dark")) {
+                Path path = MODEL_ROOT.resolve("head/" + entry.getKey() + suffix + ".json");
+                var model = resolveModel(path, new HashSet<>());
+                double lower = Double.POSITIVE_INFINITY;
+                double upper = Double.NEGATIVE_INFINITY;
+                for (JsonElement element : model.elements()) {
+                    JsonObject part = element.getAsJsonObject();
+                    lower = Math.min(lower, part.getAsJsonArray("from").get(1).getAsDouble());
+                    upper = Math.max(upper, part.getAsJsonArray("to").get(1).getAsDouble());
+                }
+                assertEquals(entry.getValue(), (lower + upper) / 2, 0.001, path.toString());
+            }
+        }
+    }
 
     @Test
     void everyRegisteredModelResolvesItsParentAndEveryFaceTexture() throws IOException {
@@ -189,6 +220,9 @@ final class VisualAssetIntegrityTest {
         List<Path> modelPaths = List.of(
                 MODEL_ROOT.resolve("head/three_light_backplate.json"),
                 MODEL_ROOT.resolve("head/auxiliary_indicator_panel.json"),
+                MODEL_ROOT.resolve("mechanical/semaphore_arm.json"),
+                MODEL_ROOT.resolve("mechanical/semaphore_arm_extension.json"),
+                MODEL_ROOT.resolve("mechanical/semaphore_arm_end.json"),
                 MODEL_ROOT.resolve("mechanical/semaphore_mechanism_housing.json"),
                 MODEL_ROOT.resolve("mount/overhead_hanger.json"),
                 MODEL_ROOT.resolve("mount/mechanical_bridge_pedestal.json")
@@ -213,6 +247,10 @@ final class VisualAssetIntegrityTest {
                             face.getValue().getAsJsonObject().has("uv"),
                             () -> modelPath + " has out-of-bounds geometry with implicit UVs"
                     );
+                    for (JsonElement component : face.getValue().getAsJsonObject().getAsJsonArray("uv")) {
+                        double uv = component.getAsDouble();
+                        assertTrue(uv >= 0 && uv <= 16, () -> modelPath + " samples outside its sprite");
+                    }
                 }
             }
         }
@@ -223,12 +261,13 @@ final class VisualAssetIntegrityTest {
         List<Path> housingModels = List.of(
                 MODEL_ROOT.resolve("head/two_light_backplate.json"),
                 MODEL_ROOT.resolve("head/three_light_backplate.json"),
+                MODEL_ROOT.resolve("head/tmv_backplate.json"),
                 MODEL_ROOT.resolve("mechanical/semaphore_mechanism_housing.json")
         );
         for (Path modelPath : housingModels) {
             JsonObject model = readJson(modelPath);
-            double front = coordinate(model, 0, "from", 2);
-            double rear = coordinate(model, 0, "to", 2);
+            double front = minimumCoordinate(model, "from", 2);
+            double rear = maximumCoordinate(model, "to", 2);
             assertTrue(
                     rear - front >= 4.0D,
                     () -> modelPath + " is too thin for stable close-angle rendering"
@@ -248,7 +287,23 @@ final class VisualAssetIntegrityTest {
         double roundEndStart = minimumCoordinate(end, "from", 0) + 8.0D;
 
         assertEquals(rootBodyEnd, extensionBodyStart, 0.000001D);
-        assertTrue(roundEndStart <= extensionBodyEnd, "Round end must overlap the arm extension");
+        assertEquals(extensionBodyEnd, roundEndStart, 0.000001D);
+
+        assertEquals(coordinate(root, 1, "to", 0), coordinate(extension, 1, "from", 0) + 8.0D);
+        for (String boundary : List.of("from", "to")) {
+            assertEquals(coordinate(root, 1, boundary, 1), coordinate(extension, 1, boundary, 1));
+            assertEquals(coordinate(root, 1, boundary, 2), coordinate(extension, 1, boundary, 2));
+        }
+        for (JsonObject paint : List.of(
+                root.getAsJsonArray("elements").get(1).getAsJsonObject(),
+                extension.getAsJsonArray("elements").get(1).getAsJsonObject(),
+                end.getAsJsonArray("elements").get(6).getAsJsonObject()
+        )) {
+            for (String side : List.of("north", "south")) {
+                assertEquals("#white", paint.getAsJsonObject("faces").getAsJsonObject(side)
+                        .get("texture").getAsString());
+            }
+        }
     }
 
     @Test
@@ -280,7 +335,8 @@ final class VisualAssetIntegrityTest {
         JsonObject beam = readJson(MODEL_ROOT.resolve("mount/overhead_beam_segment.json"));
 
         double collarBottom = coordinate(hanger, 1, "from", 1);
-        double scaledHeadTop = maximumCoordinate(head, "to", 1) * 0.9D;
+        var layout = CFRSignalVisualLayout.headLayout(CFRSignalConfiguration.defaults().withMount(SignalMount.CANTILEVER));
+        double scaledHeadTop = layout.originY() * 16 + maximumCoordinate(head, "to", 1) * layout.scale();
         assertTrue(collarBottom <= scaledHeadTop, "Hanger collar must overlap the scaled head");
 
         double hangerTop = maximumCoordinate(hanger, "to", 1);
@@ -309,18 +365,50 @@ final class VisualAssetIntegrityTest {
     @Test
     void cantileverIdentificationPlateMountReachesTheSignalHousing() throws IOException {
         JsonObject plate = readJson(MODEL_ROOT.resolve("attachments/identification_plate.json"));
-        JsonObject head = readJson(MODEL_ROOT.resolve("head/two_light_backplate.json"));
+        for (var family : List.of(SignalFamily.TWO_LIGHT, SignalFamily.THREE_LIGHT, SignalFamily.TMV)) {
+            var config = CFRSignalConfiguration.defaults().withFamily(family).withMount(SignalMount.CANTILEVER)
+                    .withIdentificationPlatePosition(IdentificationPlatePosition.LOW);
+            double lowPlateTop = CFRSignalVisualLayout.plateOffset(config)
+                    + maximumCoordinate(plate, "to", 1) * CFRSignalVisualLayout.plateScale(config.mount()) / 16;
+            assertTrue(lowPlateTop >= CFRSignalVisualLayout.headLayout(config).bottom(),
+                    "Even the low bridge plate position must remain attached to the signal");
+        }
+    }
 
-        double plateMountTop = 8.0D
-                + (maximumCoordinate(plate, "to", 1) - 8.0D)
-                * CFRSignalVisualLayout.bridgeIdentificationPlateScale();
-        double lowPlateTop = plateMountTop
-                + CFRSignalVisualLayout.identificationPlateOffsetFromHead(
-                        ro.cfrsignals.config.SignalMount.CANTILEVER,
-                        ro.cfrsignals.config.IdentificationPlatePosition.LOW
-                ) * 16.0D;
-        assertTrue(lowPlateTop >= minimumCoordinate(head, "from", 1),
-                "Even the low bridge plate position must remain attached to the signal");
+    @Test
+    void crossingAttachmentsResolveAllPaintAndMetalTextures() throws IOException {
+        for (Path path : filesWithExtension(MODEL_ROOT.resolve("crossing"), ".json")) {
+            var model = resolveModel(path, new HashSet<>());
+            for (JsonElement element : model.elements()) {
+                for (var face : element.getAsJsonObject().getAsJsonObject("faces").entrySet()) {
+                    var texture = face.getValue().getAsJsonObject().get("texture").getAsString();
+                    assertFalse(resolveTextureReference(model.textures(), texture, new HashSet<>()).startsWith("#"),
+                            () -> path + " has an unresolved texture " + texture);
+                }
+            }
+        }
+    }
+
+    @Test
+    void creativeInventoryItemsUseDedicatedPixelArt() throws IOException {
+        for (String id : List.of("signal_base", "signal_pole", "signal_bridge_beam", "signal_controller",
+                "level_crossing")) {
+            JsonObject item = readJson(ASSET_ROOT.resolve("models/item/" + id + ".json"));
+            assertEquals("minecraft:item/generated", item.get("parent").getAsString());
+            assertEquals("cfrsignals:item/" + id, item.getAsJsonObject("textures").get("layer0").getAsString());
+            BufferedImage icon = ImageIO.read(TEXTURE_ROOT.resolve("item/" + id + ".png").toFile());
+            assertNotNull(icon);
+            assertEquals(16, icon.getWidth());
+            assertEquals(16, icon.getHeight());
+            assertEquals(0, icon.getRGB(0, 0) >>> 24);
+            int visiblePixels = 0;
+            for (int pixel : icon.getRGB(0, 0, 16, 16, null, 0, 16)) {
+                if ((pixel >>> 24) == 255) {
+                    visiblePixels++;
+                }
+            }
+            assertTrue(visiblePixels >= 64, id + " has too little visible detail");
+        }
     }
 
     @Test

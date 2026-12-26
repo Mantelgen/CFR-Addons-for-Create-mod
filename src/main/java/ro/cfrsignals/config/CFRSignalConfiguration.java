@@ -7,7 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 
 public final class CFRSignalConfiguration {
-    public static final int CURRENT_VERSION = 9;
+    public static final int CURRENT_VERSION = 10;
     public static final int MIN_MAST_HEIGHT = 2;
     public static final int MAX_MAST_HEIGHT = 8;
     public static final int DEFAULT_MAST_HEIGHT = 4;
@@ -18,6 +18,7 @@ public final class CFRSignalConfiguration {
     public static final int DEFAULT_CANTILEVER_SIGNAL_COUNT = 1;
     public static final String DEFAULT_IDENTIFICATION_TEXT = "X4";
 
+    private static final String FACING_KEY = "Facing";
     private static final String VERSION_KEY = "Version";
     private static final String FAMILY_KEY = "Family";
     private static final String MAST_HEIGHT_KEY = "MastHeight";
@@ -46,6 +47,7 @@ public final class CFRSignalConfiguration {
     private final SignalFinish finish;
     private final AuxiliaryIndicator auxiliaryIndicator;
     private final int cantileverSignalCount;
+    private final SignalFacing facing;
 
     public CFRSignalConfiguration(int version, SignalFamily family, int mastHeight) {
         this(version, family, mastHeight, true, true, true);
@@ -159,10 +161,33 @@ public final class CFRSignalConfiguration {
             AuxiliaryIndicator auxiliaryIndicator,
             int cantileverSignalCount
     ) {
+        this(version, family, mastHeight, ladderEnabled, electricalBoxEnabled, identificationPlateEnabled,
+                identificationText, headAlignment, identificationPlatePosition, mount, finish, auxiliaryIndicator,
+                cantileverSignalCount, SignalFacing.STRAIGHT);
+    }
+
+    private CFRSignalConfiguration(
+            int version,
+            SignalFamily family,
+            int mastHeight,
+            boolean ladderEnabled,
+            boolean electricalBoxEnabled,
+            boolean identificationPlateEnabled,
+            String identificationText,
+            SignalHeadAlignment headAlignment,
+            IdentificationPlatePosition identificationPlatePosition,
+            SignalMount mount,
+            SignalFinish finish,
+            AuxiliaryIndicator auxiliaryIndicator,
+            int cantileverSignalCount,
+            SignalFacing facing
+    ) {
         this.version = CURRENT_VERSION;
         this.family = Objects.requireNonNullElse(family, SignalFamily.TWO_LIGHT);
         this.mastHeight = Mth.clamp(mastHeight, MIN_MAST_HEIGHT, MAX_MAST_HEIGHT);
         this.mount = SignalOptionCompatibility.normalizeMount(this.family, mount);
+        this.facing = this.mount == SignalMount.WALL ? SignalFacing.STRAIGHT
+                : Objects.requireNonNullElse(facing, SignalFacing.STRAIGHT);
         this.finish = SignalOptionCompatibility.normalizeFinish(this.family, finish);
         this.auxiliaryIndicator = SignalOptionCompatibility.normalizeIndicator(this.family, auxiliaryIndicator);
         // Mast assemblies physically contain these parts; wall heads do not use them.
@@ -175,9 +200,11 @@ public final class CFRSignalConfiguration {
                 headAlignment,
                 defaultHeadAlignment(this.family)
         );
-        this.headAlignment = SignalOptionCompatibility.supportsHeadAlignment(this.family, this.mount)
-                ? requestedAlignment
-                : defaultHeadAlignment(this.family);
+        this.headAlignment = SignalOptionCompatibility.normalizeHeadAlignment(
+                this.family,
+                this.mount,
+                requestedAlignment
+        );
         this.identificationPlatePosition = Objects.requireNonNullElse(
                 identificationPlatePosition,
                 IdentificationPlatePosition.NORMAL
@@ -247,8 +274,25 @@ public final class CFRSignalConfiguration {
         return auxiliaryIndicator;
     }
 
+    public boolean showsSemaphoreLamps() {
+        return family == SignalFamily.MECHANICAL_SEMAPHORE
+                && auxiliaryIndicator != AuxiliaryIndicator.SEMAPHORE_ARM_ONLY;
+    }
+
     public int cantileverSignalCount() {
         return cantileverSignalCount;
+    }
+
+    public SignalFacing facing() {
+        return facing;
+    }
+
+    public CFRSignalConfiguration withFacing(SignalFacing facing) {
+        return new CFRSignalConfiguration(
+                CURRENT_VERSION, family, mastHeight, ladderEnabled, electricalBoxEnabled,
+                identificationPlateEnabled, identificationText, headAlignment, identificationPlatePosition,
+                mount, finish, auxiliaryIndicator, cantileverSignalCount, facing
+        );
     }
 
     public CFRSignalConfiguration withFamily(SignalFamily family) {
@@ -265,7 +309,7 @@ public final class CFRSignalConfiguration {
                 mount,
                 finish,
                 auxiliaryIndicator,
-                cantileverSignalCount
+                cantileverSignalCount, facing
         );
     }
 
@@ -295,7 +339,7 @@ public final class CFRSignalConfiguration {
                 mount,
                 finish,
                 auxiliaryIndicator,
-                cantileverSignalCount
+                cantileverSignalCount, facing
         );
     }
 
@@ -313,7 +357,7 @@ public final class CFRSignalConfiguration {
                 mount,
                 finish,
                 auxiliaryIndicator,
-                cantileverSignalCount
+                cantileverSignalCount, facing
         );
     }
 
@@ -331,7 +375,7 @@ public final class CFRSignalConfiguration {
                 mount,
                 finish,
                 auxiliaryIndicator,
-                cantileverSignalCount
+                cantileverSignalCount, facing
         );
     }
 
@@ -339,7 +383,7 @@ public final class CFRSignalConfiguration {
         return new CFRSignalConfiguration(
                 CURRENT_VERSION, family, mastHeight, ladderEnabled, electricalBoxEnabled,
                 identificationPlateEnabled, identificationText, headAlignment,
-                identificationPlatePosition, mount, finish, auxiliaryIndicator, cantileverSignalCount
+                identificationPlatePosition, mount, finish, auxiliaryIndicator, cantileverSignalCount, facing
         );
     }
 
@@ -347,7 +391,7 @@ public final class CFRSignalConfiguration {
         return new CFRSignalConfiguration(
                 CURRENT_VERSION, family, mastHeight, ladderEnabled, electricalBoxEnabled,
                 identificationPlateEnabled, identificationText, headAlignment,
-                identificationPlatePosition, mount, finish, auxiliaryIndicator, cantileverSignalCount
+                identificationPlatePosition, mount, finish, auxiliaryIndicator, cantileverSignalCount, facing
         );
     }
 
@@ -355,7 +399,7 @@ public final class CFRSignalConfiguration {
         return new CFRSignalConfiguration(
                 CURRENT_VERSION, family, mastHeight, ladderEnabled, electricalBoxEnabled,
                 identificationPlateEnabled, identificationText, headAlignment,
-                identificationPlatePosition, mount, finish, auxiliaryIndicator, cantileverSignalCount
+                identificationPlatePosition, mount, finish, auxiliaryIndicator, cantileverSignalCount, facing
         );
     }
 
@@ -363,7 +407,7 @@ public final class CFRSignalConfiguration {
         return new CFRSignalConfiguration(
                 CURRENT_VERSION, family, mastHeight, ladderEnabled, electricalBoxEnabled,
                 identificationPlateEnabled, identificationText, headAlignment,
-                identificationPlatePosition, mount, finish, auxiliaryIndicator, count
+                identificationPlatePosition, mount, finish, auxiliaryIndicator, count, facing
         );
     }
 
@@ -436,12 +480,13 @@ public final class CFRSignalConfiguration {
                 mount,
                 finish,
                 auxiliaryIndicator,
-                cantileverSignalCount
+                cantileverSignalCount, facing
         );
     }
 
     public CompoundTag write() {
         CompoundTag tag = new CompoundTag();
+        tag.putString(FACING_KEY, facing.getSerializedName());
         tag.putInt(VERSION_KEY, CURRENT_VERSION);
         tag.putString(FAMILY_KEY, family.getSerializedName());
         tag.putInt(MAST_HEIGHT_KEY, mastHeight);
@@ -498,6 +543,7 @@ public final class CFRSignalConfiguration {
         AuxiliaryIndicator auxiliaryIndicator = tag.contains(AUXILIARY_INDICATOR_KEY)
                 ? AuxiliaryIndicator.fromSerializedName(tag.getString(AUXILIARY_INDICATOR_KEY))
                 : AuxiliaryIndicator.NONE;
+        SignalFacing facing = SignalFacing.fromSerializedName(tag.getString(FACING_KEY));
         int cantileverSignalCount = tag.contains(CANTILEVER_SIGNAL_COUNT_KEY)
                 ? tag.getInt(CANTILEVER_SIGNAL_COUNT_KEY)
                 : DEFAULT_CANTILEVER_SIGNAL_COUNT;
@@ -514,7 +560,7 @@ public final class CFRSignalConfiguration {
                 mount,
                 finish,
                 auxiliaryIndicator,
-                cantileverSignalCount
+                cantileverSignalCount, facing
         );
     }
 
@@ -536,7 +582,7 @@ public final class CFRSignalConfiguration {
                 mount,
                 finish,
                 auxiliaryIndicator,
-                cantileverSignalCount
+                cantileverSignalCount, facing
         );
     }
 
@@ -583,6 +629,7 @@ public final class CFRSignalConfiguration {
                 && finish == that.finish
                 && auxiliaryIndicator == that.auxiliaryIndicator
                 && cantileverSignalCount == that.cantileverSignalCount
+                && facing == that.facing
                 && family == that.family;
     }
 
@@ -601,7 +648,8 @@ public final class CFRSignalConfiguration {
                 mount,
                 finish,
                 auxiliaryIndicator,
-                cantileverSignalCount
+                cantileverSignalCount,
+                facing
         );
     }
 

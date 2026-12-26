@@ -1,3 +1,6 @@
 {
-  "parent": "cfrsignals:block/mast/concrete_red_segment"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cfrsignals:item/signal_pole"
+  }
 }

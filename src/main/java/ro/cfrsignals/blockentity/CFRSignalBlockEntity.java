@@ -11,6 +11,7 @@ import com.simibubi.create.content.trains.graph.EdgePointType;
 import com.simibubi.create.content.trains.graph.TrackGraph;
 import com.simibubi.create.content.trains.graph.TrackGraphLocation;
 import com.simibubi.create.content.trains.signal.SignalBoundary;
+import com.simibubi.create.content.trains.signal.SignalBlockEntity.OverlayState;
 import com.simibubi.create.content.trains.signal.SignalBlockEntity.SignalState;
 import com.simibubi.create.content.trains.track.TrackTargetingBehaviour;
 import net.minecraft.core.BlockPos;
@@ -21,8 +22,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import ro.cfrsignals.config.CFRSignalConfiguration;
 import ro.cfrsignals.config.CFRSignalConfiguration.SignalFamily;
+import ro.cfrsignals.config.SignalFacing;
 import ro.cfrsignals.config.SignalMount;
 import ro.cfrsignals.registry.CFRBlockEntities;
 import ro.cfrsignals.railway.CFRSignalAspectResolver;
@@ -39,9 +42,10 @@ public class CFRSignalBlockEntity extends SmartBlockEntity {
     private static final String ASPECT_KEY = "Aspect";
     private static final double MAX_RENDER_RADIUS = 4.0D;
 
-    private CFRSignalConfiguration configuration = CFRSignalConfiguration.defaults();
+    private CFRSignalConfiguration configuration = CFRSignalConfiguration.defaults().withFacing(SignalFacing.AUTO);
     private CFRSignalAspect aspect = CFRSignalAspect.RED;
     private SignalState createSignalState = SignalState.INVALID;
+    private OverlayState trackOverlay = OverlayState.SKIP;
     private final CFRSignalAspectResolver aspectResolver = new CFRSignalAspectResolver();
     private Resolution signalResolution = CFRSignalAspectResolver.manual(CFRSignalAspect.RED);
     private TrackTargetingBehaviour<SignalBoundary> trackTargeting;
@@ -76,6 +80,14 @@ public class CFRSignalBlockEntity extends SmartBlockEntity {
 
     public CFRSignalLinkSnapshot getLinkSnapshot() {
         return CFRSignalLinkSnapshot.from(trackTargeting, worldPosition);
+    }
+
+    public TrackTargetingBehaviour<SignalBoundary> getTrackTargeting() {
+        return trackTargeting;
+    }
+
+    public OverlayState getTrackOverlay() {
+        return trackOverlay;
     }
 
     public SignalState getCreateSignalState() {
@@ -125,6 +137,18 @@ public class CFRSignalBlockEntity extends SmartBlockEntity {
         return trackTargeting != null && trackTargeting.hasValidTrack();
     }
 
+    public float headRotationDegrees(SignalFacing facing) {
+        Vec3 axis = null;
+        if (facing == SignalFacing.AUTO && level != null && isCreateControlled() && !trackTargeting.isOnCurve()) {
+            var trackState = trackTargeting.getTrackBlockState();
+            var axes = trackTargeting.getTrack().getTrackAxes(level, trackTargeting.getGlobalPosition(), trackState);
+            if (axes.size() == 1) {
+                axis = axes.getFirst();
+            }
+        }
+        return facing.rotationDegrees(getBlockState().getValue(CFRSignalBlock.FACING), axis);
+    }
+
     public boolean hasConfiguredTrackTarget() {
         return trackTargeting != null
                 && (!trackTargeting.getGlobalPosition().equals(worldPosition)
@@ -141,13 +165,24 @@ public class CFRSignalBlockEntity extends SmartBlockEntity {
             tickClientArmAnimation();
             return;
         }
+        // Create owns the track marker even while the physical mast is incomplete.
+        boolean validTrack = isCreateControlled();
+        SignalBoundary boundary = validTrack ? trackTargeting.getEdgePoint() : null;
+        OverlayState overlay = OverlayState.SKIP;
+        if (validTrack) {
+            overlay = boundary == null ? OverlayState.RENDER : boundary.getOverlayFor(worldPosition);
+        }
+        if (overlay != trackOverlay) {
+            trackOverlay = overlay;
+            notifyUpdate();
+        }
         if (!hasCompleteAssembly()) {
             createSignalState = SignalState.INVALID;
             setAspect(CFRSignalAspect.RED);
             clearLinkedGraph();
             return;
         }
-        if (!isCreateControlled()) {
+        if (!validTrack) {
             createSignalState = SignalState.INVALID;
             if (hasConfiguredTrackTarget()) {
                 signalResolution = CFRSignalAspectResolver.missingTrack();
@@ -159,7 +194,6 @@ public class CFRSignalBlockEntity extends SmartBlockEntity {
             return;
         }
 
-        SignalBoundary boundary = trackTargeting.getEdgePoint();
         signalResolution = aspectResolver.resolve(
                 configuration.family(),
                 boundary,
@@ -328,6 +362,9 @@ public class CFRSignalBlockEntity extends SmartBlockEntity {
         super.write(tag, registries, clientPacket);
         tag.put(CONFIGURATION_KEY, configuration.write());
         tag.putString(ASPECT_KEY, aspect.getSerializedName());
+        if (clientPacket) {
+            tag.putString("TrackOverlay", trackOverlay.name());
+        }
     }
 
     @Override
@@ -337,6 +374,13 @@ public class CFRSignalBlockEntity extends SmartBlockEntity {
                 ? CFRSignalConfiguration.read(tag.getCompound(CONFIGURATION_KEY))
                 : CFRSignalConfiguration.defaults();
         aspect = CFRSignalAspect.fromSerializedName(tag.getString(ASPECT_KEY));
+        if (clientPacket) {
+            trackOverlay = switch (tag.getString("TrackOverlay")) {
+                case "RENDER" -> OverlayState.RENDER;
+                case "DUAL" -> OverlayState.DUAL;
+                default -> OverlayState.SKIP;
+            };
+        }
     }
 
     @Override

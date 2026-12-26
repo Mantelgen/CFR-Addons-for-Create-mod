@@ -8,6 +8,17 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import ro.cfrsignals.CFRSignals;
 
 public final class CFRSignalModels {
+    public static final ModelResourceLocation CROSSING_BASE = standalone("block/crossing/base");
+    public static final ModelResourceLocation CROSSING_PIVOT = standalone("block/crossing/pivot");
+    public static final ModelResourceLocation CROSSING_POST = standalone("block/crossing/post");
+    public static final ModelResourceLocation CROSSING_ARM = standalone("block/crossing/arm");
+    public static final ModelResourceLocation CROSSING_ARM_ROOT = standalone("block/crossing/arm_root");
+    public static final ModelResourceLocation CROSSING_ARM_LAMP = standalone("block/crossing/arm_lamp");
+    public static final ModelResourceLocation CROSSING_AMBER = standalone("block/crossing/amber");
+    public static final ModelResourceLocation CROSSING_RED = standalone("block/crossing/red");
+    public static final ModelResourceLocation CROSSING_WHITE = standalone("block/crossing/white");
+    public static final ModelResourceLocation CROSSING_WHITE_DARK = standalone("block/crossing/white_dark");
+    public static final ModelResourceLocation CROSSING_DARK = standalone("block/crossing/dark");
     public static final ModelResourceLocation MAST_RED = standalone("block/mast/concrete_red_segment");
     public static final ModelResourceLocation MAST_WHITE = standalone("block/mast/concrete_white_segment");
     public static final ModelResourceLocation MECHANICAL_MAST_RED = standalone("block/mast/mechanical_red_segment");
@@ -36,6 +47,7 @@ public final class CFRSignalModels {
     public static final ModelResourceLocation THREE_LIGHT_YELLOW_LIT = standalone("block/head/three_light_lamp_yellow_lit");
     public static final ModelResourceLocation THREE_LIGHT_GREEN_DARK = standalone("block/head/three_light_lamp_green_dark");
     public static final ModelResourceLocation THREE_LIGHT_GREEN_LIT = standalone("block/head/three_light_lamp_green_lit");
+    public static final ModelResourceLocation TMV_HEAD = standalone("block/head/tmv_backplate");
     public static final ModelResourceLocation SHUNTING_BLUE_DARK = standalone("block/head/shunting_blue_dark");
     public static final ModelResourceLocation SHUNTING_BLUE_LIT = standalone("block/head/shunting_blue_lit");
     public static final ModelResourceLocation SHUNTING_LUNAR_DARK = standalone("block/head/shunting_lunar_dark");
@@ -89,6 +101,7 @@ public final class CFRSignalModels {
             THREE_LIGHT_YELLOW_LIT,
             THREE_LIGHT_GREEN_DARK,
             THREE_LIGHT_GREEN_LIT,
+            TMV_HEAD,
             SHUNTING_BLUE_DARK,
             SHUNTING_BLUE_LIT,
             SHUNTING_LUNAR_DARK,
@@ -113,7 +126,9 @@ public final class CFRSignalModels {
             SEMAPHORE_PIVOT,
             SEMAPHORE_LINKAGE,
             SEMAPHORE_COUNTERWEIGHT,
-            SEMAPHORE_MECHANISM_HOUSING
+            SEMAPHORE_MECHANISM_HOUSING,
+            CROSSING_BASE, CROSSING_PIVOT, CROSSING_POST, CROSSING_ARM, CROSSING_ARM_ROOT, CROSSING_ARM_LAMP, CROSSING_AMBER,
+            CROSSING_RED, CROSSING_WHITE, CROSSING_WHITE_DARK, CROSSING_DARK
     );
 
     private CFRSignalModels() {

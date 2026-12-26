@@ -3,6 +3,9 @@ package ro.cfrsignals.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.simibubi.create.content.trains.signal.SignalBlockEntity.OverlayState;
+import com.simibubi.create.content.trains.track.TrackTargetingBehaviour;
+import com.simibubi.create.content.trains.track.TrackTargetingBehaviour.RenderedTrackOverlayType;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
@@ -10,6 +13,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -19,11 +23,13 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import ro.cfrsignals.block.CFRSignalBlock;
 import ro.cfrsignals.CFRSignals;
 import ro.cfrsignals.blockentity.CFRSignalBlockEntity;
+import ro.cfrsignals.client.model.CFRLadderModel;
 import ro.cfrsignals.client.model.CFRSignalModels;
 import ro.cfrsignals.client.model.CFRSignalVisualLayout;
 import ro.cfrsignals.config.CFRSignalConfiguration;
@@ -66,6 +72,51 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
 
         poseStack.pushPose();
         rotateToFacing(poseStack, facing);
+        renderAssembly(blockEntity, configuration, aspect, partialTick, poseStack, buffer,
+                packedLight, packedOverlay, shouldRenderIdentificationText(blockEntity));
+        poseStack.popPose();
+        renderTrackOverlay(blockEntity, poseStack, buffer, packedLight, packedOverlay);
+    }
+
+    private static void renderTrackOverlay(CFRSignalBlockEntity signal, PoseStack poseStack,
+            MultiBufferSource buffer, int packedLight, int packedOverlay) {
+        OverlayState overlay = signal.getTrackOverlay();
+        if (overlay == OverlayState.SKIP || signal.getLevel() == null || !signal.isCreateControlled()) {
+            return;
+        }
+        var target = signal.getTrackTargeting();
+        BlockPos track = target.getGlobalPosition();
+        BlockPos offset = track.subtract(signal.getBlockPos());
+        poseStack.pushPose();
+        poseStack.translate(offset.getX(), offset.getY(), offset.getZ());
+        TrackTargetingBehaviour.render(signal.getLevel(), track, target.getTargetDirection(),
+                target.getTargetBezier(), poseStack, buffer, packedLight, packedOverlay,
+                overlay == OverlayState.DUAL ? RenderedTrackOverlayType.DUAL_SIGNAL : RenderedTrackOverlayType.SIGNAL,
+                1.0F);
+        poseStack.popPose();
+    }
+
+    public void renderPreview(CFRSignalBlockEntity blockEntity, CFRSignalConfiguration draft,
+            PoseStack poseStack, MultiBufferSource buffer) {
+        CFRSignalAspect aspect = blockEntity.getAspect();
+        if (aspect == CFRSignalAspect.YELLOW && !draft.family().supportsYellow()) {
+            aspect = CFRSignalAspect.RED;
+        }
+        if (draft.mount() == SignalMount.MAST) {
+            poseStack.pushPose();
+            poseStack.translate(0, -1, 0);
+            renderInlinePoleSegment(draft, blockEntity, poseStack, buffer,
+                    LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            poseStack.popPose();
+        }
+        renderAssembly(blockEntity, draft, aspect, 0, poseStack, buffer, LightTexture.FULL_BRIGHT,
+                OverlayTexture.NO_OVERLAY, true);
+    }
+
+    private void renderAssembly(CFRSignalBlockEntity blockEntity, CFRSignalConfiguration configuration,
+            CFRSignalAspect aspect, float partialTick, PoseStack poseStack, MultiBufferSource buffer,
+            int packedLight, int packedOverlay, boolean showPlateText) {
+        poseStack.pushPose();
         if (configuration.mount() == SignalMount.WALL) {
             renderModel(
                     CFRSignalModels.WALL_BRACKET,
@@ -94,12 +145,16 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
             // Match the original mast connection: the head overlaps the top pole by half a block.
             poseStack.translate(0.0D, -0.5D, 0.0D);
         }
+        float headRotation = blockEntity.headRotationDegrees(configuration.facing());
+        if (headRotation != 0) {
+            rotateAroundPole(poseStack, headRotation);
+        }
         renderConfiguredHead(
                 configuration, aspect, 0.0D, 0.0D, blockEntity, partialTick,
                 poseStack, buffer, packedLight, packedOverlay
         );
         renderHeadIdentificationPlate(
-                configuration, blockEntity, poseStack, buffer, packedLight, packedOverlay
+                configuration, blockEntity, poseStack, buffer, packedLight, packedOverlay, showPlateText
         );
 
         poseStack.popPose();
@@ -130,6 +185,7 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
             renderSemaphore(
                     blockEntity,
                     configuration,
+                aspect,
                     partialTick,
                     poseStack,
                     buffer,
@@ -160,12 +216,21 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
                 0.0D,
                 CFRSignalVisualLayout.headForwardOffsetZ()
         );
-        poseStack.translate(0.5D, 0.0D, 0.5D);
-        float headScale = headScale(configuration);
-        poseStack.scale(headScale, headScale, headScale);
+        var layout = CFRSignalVisualLayout.headLayout(configuration);
+        poseStack.translate(0.5D, layout.originY(), 0.5D);
+        // Enlarge the face and lenses without moving the rear spine away from the pole.
+        poseStack.scale(layout.scale(), layout.scale(), 1.0F);
         poseStack.translate(-0.5D, 0.0D, -0.5D);
         renderFamilyHead(configuration.family(), aspect, blockEntity, poseStack, buffer, packedLight, packedOverlay);
-        renderAuxiliaryIndicator(configuration.auxiliaryIndicator(), blockEntity, poseStack, buffer, packedLight, packedOverlay);
+        renderAuxiliaryIndicator(
+                configuration.auxiliaryIndicator(),
+                configuration.family() == SignalFamily.TMV,
+                blockEntity,
+                poseStack,
+                buffer,
+                packedLight,
+                packedOverlay
+        );
 
         poseStack.popPose();
     }
@@ -288,6 +353,13 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
             mastModel = white ? CFRSignalModels.MAST_WHITE : CFRSignalModels.MAST_RED;
         }
         renderModel(mastModel, blockEntity, poseStack, buffer, packedLight, packedOverlay);
+        poseStack.pushPose();
+        ModelData ladderData = ModelData.EMPTY;
+        if (configuration.mount() == SignalMount.POLE_INLINE && blockEntity.getLevel() != null) {
+            int rotation = CFRSignalAssembly.inlineSupportRotation(blockEntity.getLevel(), blockEntity.getBlockPos());
+            rotateAroundPole(poseStack, -45F * rotation);
+            ladderData = CFRLadderModel.sectionData(blockEntity.getLevel(), blockEntity.getBlockPos());
+        }
         renderModel(
                 configuration.family() == SignalFamily.MECHANICAL_SEMAPHORE
                         ? CFRSignalModels.MECHANICAL_LADDER_SEGMENT
@@ -296,8 +368,10 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
                 poseStack,
                 buffer,
                 packedLight,
-                packedOverlay
+                packedOverlay,
+                ladderData
         );
+        poseStack.popPose();
     }
 
     private void renderBeam(
@@ -408,21 +482,15 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
             PoseStack poseStack,
             MultiBufferSource buffer,
             int packedLight,
-            int packedOverlay
+            int packedOverlay,
+            boolean showPlateText
     ) {
         if (!configuration.identificationPlateEnabled()) {
             return;
         }
         poseStack.pushPose();
         boolean wallMounted = configuration.mount() == SignalMount.WALL;
-        poseStack.translate(
-                0.0D,
-                CFRSignalVisualLayout.identificationPlateOffsetFromHead(
-                        configuration.mount(),
-                        configuration.identificationPlatePosition()
-                ),
-                0.0D
-        );
+        poseStack.translate(0.0D, CFRSignalVisualLayout.plateOffset(configuration), 0.0D);
         if (wallMounted) {
             renderModel(
                     CFRSignalModels.WALL_PLATE_BRACKET,
@@ -434,11 +502,7 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
             );
         }
         poseStack.translate(0.5D, 0.0D, 0.5D);
-        float plateScale = switch (configuration.mount()) {
-            case WALL -> 0.85F;
-            case CANTILEVER, POLE_INLINE -> CFRSignalVisualLayout.bridgeIdentificationPlateScale();
-            default -> CFRSignalVisualLayout.identificationPlateScale();
-        };
+        float plateScale = CFRSignalVisualLayout.plateScale(configuration.mount());
         poseStack.scale(plateScale, plateScale, plateScale);
         poseStack.translate(-0.5D, 0.0D, -0.5D);
         renderModel(
@@ -449,22 +513,10 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
                 packedLight,
                 packedOverlay
         );
-        if (shouldRenderIdentificationText(blockEntity)) {
+        if (showPlateText) {
             renderIdentificationText(configuration.identificationText(), poseStack, buffer, packedLight);
         }
         poseStack.popPose();
-    }
-
-    private static float headScale(CFRSignalConfiguration configuration) {
-        float scale = CFRSignalVisualLayout.modernHeadScale();
-        if (configuration.family() == SignalFamily.SHUNTING
-                || configuration.family() == SignalFamily.LEGACY_DWARF_ENTRY) {
-            scale *= 0.82F;
-        } else if (configuration.family() == SignalFamily.REPEATER
-                || configuration.family() == SignalFamily.EMERGENCY) {
-            scale *= 0.9F;
-        }
-        return scale;
     }
 
     private void renderFamilyHead(
@@ -480,7 +532,10 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
             case TWO_LIGHT -> renderTwoLightHead(
                     aspect, blockEntity, poseStack, buffer, packedLight, packedOverlay
             );
-            case THREE_LIGHT, TMV -> renderThreeLightHead(
+            case THREE_LIGHT -> renderThreeLightHead(
+                    aspect, blockEntity, poseStack, buffer, packedLight, packedOverlay
+            );
+            case TMV -> renderTmvHead(
                     aspect, blockEntity, poseStack, buffer, packedLight, packedOverlay
             );
             case SHUNTING -> renderShuntingHead(
@@ -533,6 +588,34 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
                 CFRSignalModels.THREE_LIGHT_YELLOW_DARK, blockEntity, poseStack, buffer, packedLight, packedOverlay);
         renderLamp(aspect == CFRSignalAspect.GREEN, CFRSignalModels.THREE_LIGHT_GREEN_LIT,
                 CFRSignalModels.THREE_LIGHT_GREEN_DARK, blockEntity, poseStack, buffer, packedLight, packedOverlay);
+    }
+
+    private void renderTmvHead(
+            CFRSignalAspect aspect,
+            CFRSignalBlockEntity blockEntity,
+            PoseStack poseStack,
+            MultiBufferSource buffer,
+            int packedLight,
+            int packedOverlay
+    ) {
+        renderModel(CFRSignalModels.TMV_HEAD, blockEntity, poseStack, buffer, packedLight, packedOverlay);
+        renderModel(CFRSignalModels.THREE_LIGHT_HOODS, blockEntity, poseStack, buffer, packedLight, packedOverlay);
+        renderLamp(aspect == CFRSignalAspect.RED, CFRSignalModels.THREE_LIGHT_RED_LIT,
+                CFRSignalModels.THREE_LIGHT_RED_DARK, blockEntity, poseStack, buffer, packedLight, packedOverlay);
+        renderLamp(aspect == CFRSignalAspect.YELLOW, CFRSignalModels.THREE_LIGHT_YELLOW_LIT,
+                CFRSignalModels.THREE_LIGHT_YELLOW_DARK, blockEntity, poseStack, buffer, packedLight, packedOverlay);
+        renderLamp(aspect == CFRSignalAspect.GREEN, CFRSignalModels.THREE_LIGHT_GREEN_LIT,
+                CFRSignalModels.THREE_LIGHT_GREEN_DARK, blockEntity, poseStack, buffer, packedLight, packedOverlay);
+        // A TMV installation is recognizable by its numeric speed display even when
+        // the current aspect does not require a number, so keep the dark panel fitted.
+        renderModel(
+                CFRSignalModels.AUXILIARY_INDICATOR_PANEL,
+                blockEntity,
+                poseStack,
+                buffer,
+                packedLight,
+                packedOverlay
+        );
     }
 
     private void renderShuntingHead(
@@ -595,6 +678,7 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
 
     private void renderAuxiliaryIndicator(
             AuxiliaryIndicator indicator,
+            boolean panelAlreadyRendered,
             CFRSignalBlockEntity blockEntity,
             PoseStack poseStack,
             MultiBufferSource buffer,
@@ -604,14 +688,16 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
         if (!indicator.visible()) {
             return;
         }
-        renderModel(
-                CFRSignalModels.AUXILIARY_INDICATOR_PANEL,
-                blockEntity,
-                poseStack,
-                buffer,
-                packedLight,
-                packedOverlay
-        );
+        if (!panelAlreadyRendered) {
+            renderModel(
+                    CFRSignalModels.AUXILIARY_INDICATOR_PANEL,
+                    blockEntity,
+                    poseStack,
+                    buffer,
+                    packedLight,
+                    packedOverlay
+            );
+        }
         String text = indicator.displayText();
         float scale = text.length() > 1 ? 0.022F : 0.027F;
         poseStack.pushPose();
@@ -636,13 +722,16 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
     private void renderSemaphore(
             CFRSignalBlockEntity blockEntity,
             CFRSignalConfiguration configuration,
+            CFRSignalAspect aspect,
             float partialTick,
             PoseStack poseStack,
             MultiBufferSource buffer,
             int packedLight,
             int packedOverlay
     ) {
-        float armAngle = blockEntity.getClientSemaphoreArmAngle(partialTick);
+        float armAngle = blockEntity.getConfiguration().family() == SignalFamily.MECHANICAL_SEMAPHORE
+                ? blockEntity.getClientSemaphoreArmAngle(partialTick)
+                : CFRSemaphoreAnimation.targetAngle(aspect);
         SignalHeadAlignment semaphoreAlignment = configuration.headAlignment();
 
         poseStack.pushPose();
@@ -659,14 +748,17 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
                 packedLight,
                 packedOverlay
         );
-        renderSemaphoreLamps(
-                blockEntity,
-                semaphoreAlignment,
-                poseStack,
-                buffer,
-                packedLight,
-                packedOverlay
-        );
+        if (configuration.showsSemaphoreLamps()) {
+            renderSemaphoreLamps(
+                    blockEntity,
+                    aspect,
+                    semaphoreAlignment,
+                    poseStack,
+                    buffer,
+                    packedLight,
+                    packedOverlay
+            );
+        }
 
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.75D, 0.5D);
@@ -740,6 +832,7 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
 
     private void renderSemaphoreLamps(
             CFRSignalBlockEntity blockEntity,
+            CFRSignalAspect aspect,
             SignalHeadAlignment semaphoreAlignment,
             PoseStack poseStack,
             MultiBufferSource buffer,
@@ -772,7 +865,7 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
                 packedOverlay
         );
         renderLamp(
-                blockEntity.getAspect() == CFRSignalAspect.RED,
+                aspect == CFRSignalAspect.RED,
                 CFRSignalModels.RED_LAMP_LIT,
                 CFRSignalModels.RED_LAMP_DARK,
                 blockEntity,
@@ -782,7 +875,7 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
                 packedOverlay
         );
         renderLamp(
-                blockEntity.getAspect() == CFRSignalAspect.GREEN,
+                aspect == CFRSignalAspect.GREEN,
                 CFRSignalModels.GREEN_LAMP_LIT,
                 CFRSignalModels.GREEN_LAMP_DARK,
                 blockEntity,
@@ -798,9 +891,11 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
             PoseStack poseStack,
             SignalHeadAlignment headAlignment
     ) {
-        if (headAlignment == SignalHeadAlignment.LEFT) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-        }
+        poseStack.scale(
+                CFRSignalVisualLayout.mechanicalArmScaleX(headAlignment),
+                1.0F,
+                1.0F
+        );
     }
 
     private void renderHeadMountingBracket(
@@ -870,6 +965,18 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
     }
 
     @Override
+    public AABB getRenderBoundingBox(CFRSignalBlockEntity signal) {
+        // NeoForge checks the renderer's bounds even for off-screen block entities.
+        AABB bounds = signal.getRenderBoundingBox();
+        if (signal.getTrackOverlay() == OverlayState.SKIP || signal.getLevel() == null) {
+            return bounds;
+        }
+        // The marker can be several blocks below the controller, or partway along a curve.
+        BlockPos marker = signal.getTrackTargeting().getPositionForMapMarker();
+        return bounds.minmax(new AABB(marker).inflate(1.0D));
+    }
+
+    @Override
     public boolean shouldRenderOffScreen(CFRSignalBlockEntity blockEntity) {
         // Mechanical arms and side-aligned heads extend outside the head block.
         return true;
@@ -918,6 +1025,10 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
             case WEST -> 90.0F;
             default -> 0.0F;
         };
+        rotateAroundPole(poseStack, rotation);
+    }
+
+    private static void rotateAroundPole(PoseStack poseStack, float rotation) {
         poseStack.translate(0.5D, 0.0D, 0.5D);
         poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
         poseStack.translate(-0.5D, 0.0D, -0.5D);
@@ -931,6 +1042,11 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
             int packedLight,
             int packedOverlay
     ) {
+        renderModel(location, blockEntity, poseStack, buffer, packedLight, packedOverlay, ModelData.EMPTY);
+    }
+
+    private void renderModel(ModelResourceLocation location, CFRSignalBlockEntity blockEntity,
+            PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, ModelData data) {
         ModelManager modelManager = Minecraft.getInstance().getModelManager();
         BakedModel model = modelManager.getModel(location);
         if (model == modelManager.getMissingModel()) {
@@ -953,7 +1069,7 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
                 1.0F,
                 packedLight,
                 packedOverlay,
-                ModelData.EMPTY,
+                data,
                 MODEL_RENDER_TYPE
         );
     }

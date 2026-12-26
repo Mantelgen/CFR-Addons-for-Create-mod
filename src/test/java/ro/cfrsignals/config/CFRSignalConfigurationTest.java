@@ -246,7 +246,7 @@ final class CFRSignalConfigurationTest {
         CFRSignalConfiguration restored = CFRSignalConfiguration.read(configuration.write());
 
         assertEquals(SignalFamily.MECHANICAL_SEMAPHORE, restored.family());
-        assertEquals(SignalHeadAlignment.RIGHT, restored.headAlignment());
+        assertEquals(SignalHeadAlignment.LEFT, restored.headAlignment());
         assertEquals(
                 CFRSignalConfiguration.MIN_RENDERED_MAST_HEIGHT + 1,
                 restored.renderedMastHeight()

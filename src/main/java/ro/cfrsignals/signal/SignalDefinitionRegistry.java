@@ -130,7 +130,7 @@ public final class SignalDefinitionRegistry extends SimpleJsonResourceReloadList
         addFallback(fallbacks, SignalFamily.REPEATER, "block/head/repeater_panel",
                 List.of(CFRSignalAspect.RED, CFRSignalAspect.YELLOW, CFRSignalAspect.GREEN), attachments,
                 SignalHeadAlignment.CENTER);
-        addFallback(fallbacks, SignalFamily.TMV, "block/head/three_light_backplate",
+        addFallback(fallbacks, SignalFamily.TMV, "block/head/tmv_backplate",
                 List.of(CFRSignalAspect.RED, CFRSignalAspect.YELLOW, CFRSignalAspect.GREEN), attachments,
                 SignalHeadAlignment.CENTER);
         addFallback(fallbacks, SignalFamily.EMERGENCY, "block/head/emergency_diamond",

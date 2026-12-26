@@ -1,0 +1,40 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "cfrsignals:block/crossing/zinc",
+    "enamel": "cfrsignals:block/crossing/enamel",
+    "ivory": "cfrsignals:block/crossing/ivory"
+  },
+  "elements": [
+    {
+      "name": "Red enamel band",
+      "from": [0, -0.8, -0.66], "to": [9.6, 0.8, 0.66],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#enamel" }
+      }
+    },
+    {
+      "name": "Ivory enamel band",
+      "from": [9.6, -0.8, -0.66], "to": [19.2, 0.8, 0.66],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#ivory" }
+      }
+    },
+    {
+      "name": "Reflector",
+      "from": [0.6, -0.29, -0.79], "to": [1.35, 0.29, -0.66],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#ivory" }
+      }
+    }
+  ]
+}

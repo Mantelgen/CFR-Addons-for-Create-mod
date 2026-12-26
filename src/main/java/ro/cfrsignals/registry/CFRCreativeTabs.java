@@ -22,6 +22,8 @@ public final class CFRCreativeTabs {
                         output.accept(CFRItems.SIGNAL_POLE.get());
                         output.accept(CFRItems.SIGNAL_BRIDGE_BEAM.get());
                         output.accept(CFRItems.SIGNAL_CONTROLLER.get());
+                        output.accept(CFRItems.LEVEL_CROSSING.get());
+                        output.accept(CFRItems.CROSSBUCK.get());
                     })
                     .build()
     );

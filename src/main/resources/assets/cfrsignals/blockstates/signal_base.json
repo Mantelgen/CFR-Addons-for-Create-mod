@@ -7,36 +7,92 @@
       "apply": { "model": "cfrsignals:block/mast/concrete_red_segment" }
     },
     {
-      "when": { "facing": "north" },
-      "apply": { "model": "cfrsignals:block/attachments/electrical_box" }
+      "when": { "OR": [
+        { "facing": "north", "rotation": "0" },
+        { "facing": "east", "rotation": "6" },
+        { "facing": "south", "rotation": "4" },
+        { "facing": "west", "rotation": "2" }
+      ] },
+      "apply": [
+        { "model": "cfrsignals:block/attachments/electrical_box" }
+      ]
     },
     {
-      "when": { "facing": "east" },
-      "apply": { "model": "cfrsignals:block/attachments/electrical_box", "y": 90 }
+      "when": { "OR": [
+        { "facing": "north", "rotation": "1" },
+        { "facing": "east", "rotation": "7" },
+        { "facing": "south", "rotation": "5" },
+        { "facing": "west", "rotation": "3" }
+      ] },
+      "apply": [
+        { "model": "cfrsignals:block/attachments/electrical_box_diagonal" }
+      ]
     },
     {
-      "when": { "facing": "south" },
-      "apply": { "model": "cfrsignals:block/attachments/electrical_box", "y": 180 }
+      "when": { "OR": [
+        { "facing": "north", "rotation": "2" },
+        { "facing": "east", "rotation": "0" },
+        { "facing": "south", "rotation": "6" },
+        { "facing": "west", "rotation": "4" }
+      ] },
+      "apply": [
+        { "model": "cfrsignals:block/attachments/electrical_box", "y": 90 }
+      ]
     },
     {
-      "when": { "facing": "west" },
-      "apply": { "model": "cfrsignals:block/attachments/electrical_box", "y": 270 }
+      "when": { "OR": [
+        { "facing": "north", "rotation": "3" },
+        { "facing": "east", "rotation": "1" },
+        { "facing": "south", "rotation": "7" },
+        { "facing": "west", "rotation": "5" }
+      ] },
+      "apply": [
+        { "model": "cfrsignals:block/attachments/electrical_box_diagonal", "y": 90 }
+      ]
     },
     {
-      "when": { "facing": "north" },
-      "apply": { "model": "cfrsignals:block/attachments/ladder_segment" }
+      "when": { "OR": [
+        { "facing": "north", "rotation": "4" },
+        { "facing": "east", "rotation": "2" },
+        { "facing": "south", "rotation": "0" },
+        { "facing": "west", "rotation": "6" }
+      ] },
+      "apply": [
+        { "model": "cfrsignals:block/attachments/electrical_box", "y": 180 }
+      ]
     },
     {
-      "when": { "facing": "east" },
-      "apply": { "model": "cfrsignals:block/attachments/ladder_segment", "y": 90 }
+      "when": { "OR": [
+        { "facing": "north", "rotation": "5" },
+        { "facing": "east", "rotation": "3" },
+        { "facing": "south", "rotation": "1" },
+        { "facing": "west", "rotation": "7" }
+      ] },
+      "apply": [
+        { "model": "cfrsignals:block/attachments/electrical_box_diagonal", "y": 180 }
+      ]
     },
     {
-      "when": { "facing": "south" },
-      "apply": { "model": "cfrsignals:block/attachments/ladder_segment", "y": 180 }
+      "when": { "OR": [
+        { "facing": "north", "rotation": "6" },
+        { "facing": "east", "rotation": "4" },
+        { "facing": "south", "rotation": "2" },
+        { "facing": "west", "rotation": "0" }
+      ] },
+      "apply": [
+        { "model": "cfrsignals:block/attachments/electrical_box", "y": 270 }
+      ]
     },
     {
-      "when": { "facing": "west" },
-      "apply": { "model": "cfrsignals:block/attachments/ladder_segment", "y": 270 }
+      "when": { "OR": [
+        { "facing": "north", "rotation": "7" },
+        { "facing": "east", "rotation": "5" },
+        { "facing": "south", "rotation": "3" },
+        { "facing": "west", "rotation": "1" }
+      ] },
+      "apply": [
+        { "model": "cfrsignals:block/attachments/electrical_box_diagonal", "y": 270 }
+      ]
     }
   ]
 }

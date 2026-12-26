@@ -13,7 +13,9 @@ public enum AuxiliaryIndicator {
     DIRECTION_F("F", DisplayColor.WHITE),
     TRACK_3("3", DisplayColor.GREEN),
     SHORT_DISTANCE("▼", DisplayColor.WHITE),
-    LEFT_TRACK("/", DisplayColor.WHITE);
+    LEFT_TRACK("/", DisplayColor.WHITE),
+    // Keep existing serialized IDs stable. NONE retains the original mechanical lamps.
+    SEMAPHORE_ARM_ONLY("", DisplayColor.WHITE);
 
     private final String displayText;
     private final DisplayColor displayColor;
@@ -36,7 +38,7 @@ public enum AuxiliaryIndicator {
     }
 
     public boolean visible() {
-        return this != NONE;
+        return !displayText.isEmpty();
     }
 
     public static AuxiliaryIndicator fromSerializedName(String name) {

@@ -6,11 +6,17 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import ro.cfrsignals.CFRSignals;
+import ro.cfrsignals.blockentity.CFRLevelCrossingBlockEntity;
 import ro.cfrsignals.blockentity.CFRSignalBlockEntity;
 
 public final class CFRBlockEntities {
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CFRSignals.MOD_ID);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CFRLevelCrossingBlockEntity>> LEVEL_CROSSING =
+            BLOCK_ENTITIES.register("level_crossing", () -> BlockEntityType.Builder.of(
+                    CFRLevelCrossingBlockEntity::new, CFRBlocks.LEVEL_CROSSING.get()
+            ).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CFRSignalBlockEntity>> SIGNAL_CONTROLLER =
             BLOCK_ENTITIES.register(

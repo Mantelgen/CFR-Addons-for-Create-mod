@@ -1,5 +1,5 @@
 {
-  "ambientocclusion": true,
+  "ambientocclusion": false,
   "textures": {
     "particle": "cfrsignals:block/mechanical/red_paint",
     "red": "cfrsignals:block/mechanical/red_paint",
@@ -7,29 +7,23 @@
   },
   "elements": [
     {
-      "from": [7.5, 10.75, 7], "to": [29.25, 13.25, 9],
+      "name": "Blade",
+      "from": [7.5, 10.5, 7.25], "to": [29.25, 13.5, 8.75],
       "faces": {
-        "down": { "texture": "#red" }, "up": { "texture": "#red" },
-        "north": { "texture": "#red" }, "south": { "texture": "#red" },
-        "west": { "texture": "#red" }, "east": { "texture": "#red" }
+        "north": { "uv": [0, 0, 16, 3], "texture": "#red" },
+        "south": { "uv": [0, 0, 16, 3], "texture": "#red" },
+        "up": { "uv": [0, 0, 16, 2], "texture": "#red" },
+        "down": { "uv": [0, 0, 16, 2], "texture": "#red" },
+        "east": { "uv": [0, 0, 2, 4], "texture": "#red" },
+        "west": { "uv": [0, 0, 2, 4], "texture": "#red" }
       }
     },
     {
-      "from": [8.5, 11.55, 6.85], "to": [29, 12.45, 7],
-      "shade": false,
+      "name": "White stripe",
+      "from": [8.5, 11.25, 7.2], "to": [29.25, 12.75, 8.8],
       "faces": {
-        "north": { "texture": "#white" }, "south": { "texture": "#white" },
-        "west": { "texture": "#white" }, "east": { "texture": "#white" },
-        "down": { "texture": "#white" }, "up": { "texture": "#white" }
-      }
-    },
-    {
-      "from": [8.5, 11.55, 9], "to": [29, 12.45, 9.15],
-      "shade": false,
-      "faces": {
-        "north": { "texture": "#white" }, "south": { "texture": "#white" },
-        "west": { "texture": "#white" }, "east": { "texture": "#white" },
-        "down": { "texture": "#white" }, "up": { "texture": "#white" }
+        "north": { "uv": [0, 0, 16, 1.5], "texture": "#white" },
+        "south": { "uv": [0, 0, 16, 1.5], "texture": "#white" }
       }
     }
   ]

@@ -10,7 +10,7 @@ Milestone 29 combines automated asset validation with a manual in-game inspectio
 - Every PNG decodes, has power-of-two dimensions, and contains no opaque missing-texture magenta pixels.
 - Every model element has positive size and remains within Minecraft's `-16..32` coordinate range.
 - No CFR block model declares `cullface`, preventing block-neighbor face removal from affecting standalone block-entity components.
-- The root semaphore arm and translated extension meet exactly; the round end overlaps the extension.
+- The root semaphore arm, translated extension and round end meet exactly. The white stripe and disc center are visible on both sides.
 - The identification plate face is in front of its body, its dynamic text is farther forward, and its bracket reaches the mast.
 - Centralized layout tests cover symmetric LEFT/RIGHT offsets, centered CENTER placement, plate scale/positions, text scaling, and the 48-block text cutoff.
 
@@ -31,6 +31,7 @@ For each representative assembly, inspect the front, rear, left, right, below, a
 ## Acceptance checklist
 
 - The complete assembly remains visible while orbiting the controller block; the tall mast and extended semaphore arm must not vanish at the edge of the camera frustum.
+- Stand beside a linked mast and tilt the camera down until the head leaves the screen. The track divider should remain visible at the boundary between the two track sections.
 - No surface uses the black/magenta missing-texture pattern.
 - Lamps remain horizontally centered and recessed inside their housing.
 - Modern head brackets and the mechanical saddle visibly connect to the mast.

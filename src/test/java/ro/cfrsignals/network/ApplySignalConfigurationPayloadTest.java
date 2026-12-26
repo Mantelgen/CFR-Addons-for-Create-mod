@@ -1,5 +1,6 @@
 package ro.cfrsignals.network;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -9,11 +10,32 @@ import ro.cfrsignals.config.CFRSignalConfiguration.SignalFamily;
 import ro.cfrsignals.config.CFRSignalConfiguration;
 import ro.cfrsignals.config.AuxiliaryIndicator;
 import ro.cfrsignals.config.IdentificationPlatePosition;
+import ro.cfrsignals.config.SignalFacing;
 import ro.cfrsignals.config.SignalFinish;
 import ro.cfrsignals.config.SignalHeadAlignment;
 import ro.cfrsignals.config.SignalMount;
 
 final class ApplySignalConfigurationPayloadTest {
+    @Test
+    void validatesFacingAndWallMountCompatibility() {
+        var config = CFRSignalConfiguration.defaults().withFacing(SignalFacing.RIGHT_45);
+        var open = new OpenSignalConfigurationPayload(BlockPos.ZERO, config);
+        assertEquals(SignalFacing.RIGHT_45.ordinal(), open.facingId());
+        assertTrue(facingPayload(SignalMount.MAST, open.facingId()).hasValidValues());
+        assertFalse(facingPayload(SignalMount.MAST, -1).hasValidValues());
+        assertFalse(facingPayload(SignalMount.MAST, 99).hasValidValues());
+        assertFalse(facingPayload(SignalMount.WALL, open.facingId()).hasValidValues());
+    }
+
+    private static ApplySignalConfigurationPayload facingPayload(SignalMount mount, int facingId) {
+        return new ApplySignalConfigurationPayload(
+                BlockPos.ZERO, SignalFamily.TWO_LIGHT.ordinal(), mount.hasElevatedSupport(),
+                mount.hasElevatedSupport(), true, "X4", SignalHeadAlignment.CENTER.ordinal(),
+                IdentificationPlatePosition.NORMAL.ordinal(), mount.ordinal(), SignalFinish.CLASSIC.ordinal(),
+                AuxiliaryIndicator.NONE.ordinal(), CFRSignalConfiguration.DEFAULT_CANTILEVER_SIGNAL_COUNT, facingId
+        );
+    }
+
     @Test
     void acceptsBoundedEditorValues() {
         var payload = new ApplySignalConfigurationPayload(
@@ -199,7 +221,8 @@ final class ApplySignalConfigurationPayloadTest {
                 mountId,
                 finishId,
                 auxiliaryIndicatorId,
-                cantileverSignalCount
+                cantileverSignalCount,
+                SignalFacing.STRAIGHT.ordinal()
         );
     }
 }

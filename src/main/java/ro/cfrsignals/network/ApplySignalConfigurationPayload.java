@@ -7,6 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import ro.cfrsignals.CFRSignals;
 import ro.cfrsignals.config.CFRSignalConfiguration;
+import ro.cfrsignals.config.SignalFacing;
 import ro.cfrsignals.config.CFRSignalConfiguration.SignalFamily;
 import ro.cfrsignals.config.AuxiliaryIndicator;
 import ro.cfrsignals.config.IdentificationPlatePosition;
@@ -27,7 +28,8 @@ public record ApplySignalConfigurationPayload(
         int mountId,
         int finishId,
         int auxiliaryIndicatorId,
-        int cantileverSignalCount
+        int cantileverSignalCount,
+        int facingId
 ) implements CustomPacketPayload {
     public static final Type<ApplySignalConfigurationPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(CFRSignals.MOD_ID, "apply_signal_configuration")
@@ -70,6 +72,26 @@ public record ApplySignalConfigurationPayload(
             AuxiliaryIndicator auxiliaryIndicator,
             int cantileverSignalCount
     ) {
+        this(position, family, ladderEnabled, electricalBoxEnabled, identificationPlateEnabled,
+                identificationText, headAlignment, identificationPlatePosition, mount, finish,
+                auxiliaryIndicator, cantileverSignalCount, SignalFacing.STRAIGHT);
+    }
+
+    public ApplySignalConfigurationPayload(
+            BlockPos position,
+            SignalFamily family,
+            boolean ladderEnabled,
+            boolean electricalBoxEnabled,
+            boolean identificationPlateEnabled,
+            String identificationText,
+            SignalHeadAlignment headAlignment,
+            IdentificationPlatePosition identificationPlatePosition,
+            SignalMount mount,
+            SignalFinish finish,
+            AuxiliaryIndicator auxiliaryIndicator,
+            int cantileverSignalCount,
+            SignalFacing facing
+    ) {
         this(
                 position,
                 family.ordinal(),
@@ -82,7 +104,8 @@ public record ApplySignalConfigurationPayload(
                 mount.ordinal(),
                 finish.ordinal(),
                 auxiliaryIndicator.ordinal(),
-                cantileverSignalCount
+                cantileverSignalCount,
+                facing.ordinal()
         );
     }
 
@@ -125,7 +148,7 @@ public record ApplySignalConfigurationPayload(
         this(position, familyId, ladderEnabled, electricalBoxEnabled, identificationPlateEnabled,
                 identificationText, headAlignmentId, identificationPlatePositionId,
                 SignalMount.MAST.ordinal(), SignalFinish.CLASSIC.ordinal(), AuxiliaryIndicator.NONE.ordinal(),
-                CFRSignalConfiguration.DEFAULT_CANTILEVER_SIGNAL_COUNT);
+                CFRSignalConfiguration.DEFAULT_CANTILEVER_SIGNAL_COUNT, SignalFacing.STRAIGHT.ordinal());
     }
 
     public boolean hasValidValues() {
@@ -135,6 +158,7 @@ public record ApplySignalConfigurationPayload(
                 && SignalMount.isValidNetworkId(mountId)
                 && SignalFinish.isValidNetworkId(finishId)
                 && AuxiliaryIndicator.isValidNetworkId(auxiliaryIndicatorId)
+                && SignalFacing.isValidNetworkId(facingId)
                 && cantileverSignalCount >= CFRSignalConfiguration.MIN_CANTILEVER_SIGNAL_COUNT
                 && cantileverSignalCount <= CFRSignalConfiguration.MAX_CANTILEVER_SIGNAL_COUNT
                 && CFRSignalConfiguration.isValidIdentificationText(identificationText)
@@ -154,6 +178,7 @@ public record ApplySignalConfigurationPayload(
                 && (!electricalBoxEnabled || SignalOptionCompatibility.supportsElectricalBox(family, mount))
                 && (!identificationPlateEnabled
                 || SignalOptionCompatibility.supportsIdentificationPlate(family))
+                && (mount != SignalMount.WALL || facingId == SignalFacing.STRAIGHT.ordinal())
                 && cantileverSignalCount == CFRSignalConfiguration.DEFAULT_CANTILEVER_SIGNAL_COUNT
                 && (SignalOptionCompatibility.supportsHeadAlignment(family, mount)
                 || alignment == CFRSignalConfiguration.defaultHeadAlignment(family));
@@ -167,6 +192,7 @@ public record ApplySignalConfigurationPayload(
                 buffer.readBoolean(),
                 buffer.readBoolean(),
                 buffer.readUtf(CFRSignalConfiguration.MAX_IDENTIFICATION_TEXT_LENGTH),
+                buffer.readVarInt(),
                 buffer.readVarInt(),
                 buffer.readVarInt(),
                 buffer.readVarInt(),
@@ -189,6 +215,7 @@ public record ApplySignalConfigurationPayload(
         buffer.writeVarInt(finishId);
         buffer.writeVarInt(auxiliaryIndicatorId);
         buffer.writeVarInt(cantileverSignalCount);
+        buffer.writeVarInt(facingId);
     }
 
     @Override

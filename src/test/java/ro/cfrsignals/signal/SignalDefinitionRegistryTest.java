@@ -2,6 +2,7 @@ package ro.cfrsignals.signal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -98,6 +99,15 @@ class SignalDefinitionRegistryTest {
 
         assertEquals(SignalFamily.values().length + 1, loaded.size());
         assertTrue(loaded.containsKey(CUSTOM_ID));
+    }
+
+    @Test
+    void tmvAndClassicThreeLightUseDistinctHeadDefinitions() {
+        SignalDefinition classic = SignalDefinitionRegistry.INSTANCE.defaultFor(SignalFamily.THREE_LIGHT);
+        SignalDefinition tmv = SignalDefinitionRegistry.INSTANCE.defaultFor(SignalFamily.TMV);
+
+        assertNotEquals(classic.head(), tmv.head());
+        assertEquals("cfrsignals:block/head/tmv_backplate", tmv.head().toString());
     }
 
     @Test

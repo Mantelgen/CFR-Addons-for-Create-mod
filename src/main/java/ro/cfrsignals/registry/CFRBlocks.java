@@ -8,6 +8,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import ro.cfrsignals.CFRSignals;
+import ro.cfrsignals.block.CFRCrossbuckBlock;
+import ro.cfrsignals.block.CFRLevelCrossingBlock;
 import ro.cfrsignals.block.CFRSignalBaseBlock;
 import ro.cfrsignals.block.CFRSignalBlock;
 import ro.cfrsignals.block.CFRSignalBridgeBeamBlock;
@@ -22,6 +24,24 @@ public final class CFRBlocks {
                     .mapColor(MapColor.METAL)
                     .strength(2.0F, 6.0F)
                     .sound(SoundType.METAL)
+    );
+
+    public static final DeferredBlock<CFRLevelCrossingBlock> LEVEL_CROSSING = BLOCKS.register(
+            "level_crossing",
+            () -> new CFRLevelCrossingBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion())
+    );
+
+    public static final DeferredBlock<CFRCrossbuckBlock> CROSSBUCK = BLOCKS.register(
+            "crossbuck",
+            () -> new CFRCrossbuckBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(1.0F, 4.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion())
     );
 
     public static final DeferredBlock<CFRSignalBlock> SIGNAL_CONTROLLER = BLOCKS.register(

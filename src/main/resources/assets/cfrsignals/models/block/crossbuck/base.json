@@ -1,0 +1,7 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {"particle": "cfrsignals:block/crossing/zinc", "pole": "cfrsignals:block/crossing/zinc", "steel": "cfrsignals:block/crossing/steel"},
+  "elements": [
+    {"from": [7.24, 0, 7.24], "to": [8.76, 16, 8.76], "faces": {"north": {"texture": "#pole", "uv": [0, 0, 2, 16]}, "east": {"texture": "#pole", "uv": [0, 0, 2, 16]}, "south": {"texture": "#pole", "uv": [0, 0, 2, 16]}, "west": {"texture": "#pole", "uv": [0, 0, 2, 16]}, "up": {"texture": "#pole", "uv": [0, 0, 2, 2]}, "down": {"texture": "#pole", "uv": [0, 0, 2, 2]}}}
+  ]
+}

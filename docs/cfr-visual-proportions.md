@@ -1,13 +1,12 @@
 # CFR visual proportions
 
-The renderer uses one controller block entity and repeats static mast and ladder models; the visible signal is not a multiblock stack of block entities.
+The controller renders the head and its indicators. Separate base and pole blocks carry the cabinet and ladder.
 
 ## World scale
 
-- Modern signals render at least five one-block mast segments. Mechanical signals add one segment and render at least six.
-- The modern head origin is 4.5 blocks above a default controller. After the shared 1.2 scale, the two-light head reaches about 5.66 blocks and the three-light head about 5.89 blocks, so both read as roughly six-block signals while remaining inside the renderer's existing bounds.
-- The mast's widest reinforcing ribs span 3 model units (0.1875 blocks). The modern housing renders 8.4 model units wide (0.525 blocks), keeping a clear tall-mast/head relationship without making the head disappear at gameplay distance.
-- Lenses render 2.4 model units across (0.15 blocks). The backing housing therefore remains substantially wider than each lamp.
+- Two-light, three-light and TMV heads use a 1.6 scale across the face. The two-light body measures 0.75 blocks wide by 1.5 blocks high. The three-light body is 1.95 blocks high.
+- The front-facing lenses measure 0.2 blocks across. The mast's widest reinforcing ribs span 0.1875 blocks.
+- Mast, wall and inline heads grow upward from the lower mount. Bridge heads hang from the collar and extend downward. The preview frames the head, optional panel and plate using their combined height.
 
 ## Family proportions
 
@@ -15,13 +14,15 @@ The two-light housing remains a compact 15-model-unit body with lamp centers sep
 
 Both families use the same authored 7-unit housing width and the same lens diameter, then receive one shared renderer scale. This preserves a recognizable CFR family while giving the three-light head the extra vertical length it needs.
 
+TMV is not an alias of the classic three-light head. It uses three visibly separated modular lamp pods on a narrow rear spine and always carries the dark numeric speed-display enclosure below the lamps. Configured speed and next-speed values illuminate that fitted display instead of adding a second overlapping panel.
+
 ## Secondary components
 
-- Ladder rails are 0.45 model units thick and 4.5 units across, with smaller rungs and close mast standoffs.
+- The ladder slopes away from the pole by 1.5 model units per block toward the ground. The two standoffs on each section extend from the mast to the rails. Inline sections follow the same slope.
 - The electrical cabinet is 3.5 units wide and 7 units tall, with a separate door, handle, hinges, and mast strap.
 - The concrete foundation remains broad at 13 units so the tall, slender assembly still has a clear structural footing.
 - Every modern housing is moved 3.5 model units toward its visible front. Its rear casing stops just ahead of the pole while the longer mounting spine reaches back into the pole hardware.
-- Side mounting uses a centralized 3.5-model-unit lateral offset and a physical bracket reshaped to bridge the new forward position. Center alignment remains the modern default.
+- Side mounting uses a 5-model-unit lateral offset. Center alignment remains the modern default.
 
 ## Geometry budget
 

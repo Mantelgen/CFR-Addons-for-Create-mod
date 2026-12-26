@@ -1,0 +1,326 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "cfrsignals:block/crossing/zinc",
+    "concrete": "cfrsignals:block/mast/concrete",
+    "steel": "cfrsignals:block/crossing/steel",
+    "graphite": "cfrsignals:block/crossing/graphite",
+    "zinc": "cfrsignals:block/crossing/zinc",
+    "ivory": "cfrsignals:block/crossing/ivory",
+    "enamel": "cfrsignals:block/crossing/enamel"
+  },
+  "elements": [
+    {
+      "name": "Concrete footing",
+      "from": [1, 0, 1], "to": [15, 2.4, 15],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#concrete" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#concrete" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#concrete" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#concrete" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#concrete" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#concrete" }
+      }
+    },
+    {
+      "name": "Grouted top",
+      "from": [2, 2.4, 2], "to": [14, 2.9, 14],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#concrete" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#concrete" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#concrete" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#concrete" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#concrete" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#concrete" }
+      }
+    },
+    {
+      "name": "Anchored mast plate",
+      "from": [4.8, 2.9, 4.8], "to": [11.2, 3.55, 11.2],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#steel" }
+      }
+    },
+    {
+      "name": "Cast lower collar",
+      "from": [6, 3.55, 6], "to": [10, 5.25, 10],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#graphite" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#graphite" }
+      }
+    },
+    {
+      "name": "Galvanized mast",
+      "from": [6.8, 5.25, 6.8], "to": [9.2, 32, 9.2],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#zinc" }
+      }
+    },
+    {
+      "name": "Lower mast sleeve",
+      "from": [6.55, 4.95, 6.55], "to": [9.45, 8.5, 9.45],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#steel" }
+      }
+    },
+    {
+      "name": "Junction box",
+      "from": [5, 8, 4], "to": [11, 14, 7],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#zinc" }
+      }
+    },
+    {
+      "name": "Box rain lip",
+      "from": [4.7, 13.4, 3.65], "to": [11.3, 14.4, 7.3],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#zinc" }
+      }
+    },
+    {
+      "name": "Box cover",
+      "from": [5.3, 8.4, 3.65], "to": [10.7, 13.3, 4],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#ivory" }
+      }
+    },
+    {
+      "name": "Cover latch",
+      "from": [9.5, 10, 3.4], "to": [10.1, 11, 3.65],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#steel" }
+      }
+    },
+    {
+      "name": "Sign clamp",
+      "from": [6.25, 19, 5.4], "to": [9.75, 22.5, 9.6],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#steel" }
+      }
+    },
+    {
+      "name": "Sign standoff",
+      "from": [7, 19.5, 4], "to": [9, 22.5, 5.4],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#steel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#steel" }
+      }
+    },
+    {
+      "name": "STOP sign",
+      "from": [5.95, 17.35, 3.5], "to": [10.05, 18.35, 3.75],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#ivory" }
+      }
+    },
+    {
+      "name": "STOP sign",
+      "from": [5.2, 18.35, 3.5], "to": [10.8, 18.95, 3.75],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#ivory" }
+      }
+    },
+    {
+      "name": "STOP sign",
+      "from": [4.35, 18.95, 3.5], "to": [11.65, 23.05, 3.75],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#ivory" }
+      }
+    },
+    {
+      "name": "STOP sign",
+      "from": [5.2, 23.05, 3.5], "to": [10.8, 23.65, 3.75],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#ivory" }
+      }
+    },
+    {
+      "name": "STOP sign",
+      "from": [5.95, 23.65, 3.5], "to": [10.05, 24.65, 3.75],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#ivory" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#ivory" }
+      }
+    },
+    {
+      "name": "STOP sign",
+      "from": [6.27, 17.67, 3.25], "to": [9.73, 18.67, 3.5],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#enamel" }
+      }
+    },
+    {
+      "name": "STOP sign",
+      "from": [5.52, 18.67, 3.25], "to": [10.48, 19.27, 3.5],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#enamel" }
+      }
+    },
+    {
+      "name": "STOP sign",
+      "from": [4.67, 19.27, 3.25], "to": [11.33, 22.73, 3.5],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#enamel" }
+      }
+    },
+    {
+      "name": "STOP sign",
+      "from": [5.52, 22.73, 3.25], "to": [10.48, 23.33, 3.5],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#enamel" }
+      }
+    },
+    {
+      "name": "STOP sign",
+      "from": [6.27, 23.33, 3.25], "to": [9.73, 24.33, 3.5],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#enamel" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#enamel" }
+      }
+    },
+    {
+      "name": "Anchor bolt",
+      "from": [5.12, 3.55, 5.12], "to": [5.680000000000001, 3.92, 5.680000000000001],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#zinc" }
+      }
+    },
+    {
+      "name": "Anchor bolt",
+      "from": [5.12, 3.55, 10.32], "to": [5.680000000000001, 3.92, 10.879999999999999],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#zinc" }
+      }
+    },
+    {
+      "name": "Anchor bolt",
+      "from": [10.32, 3.55, 5.12], "to": [10.879999999999999, 3.92, 5.680000000000001],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#zinc" }
+      }
+    },
+    {
+      "name": "Anchor bolt",
+      "from": [10.32, 3.55, 10.32], "to": [10.879999999999999, 3.92, 10.879999999999999],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#zinc" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#zinc" }
+      }
+    }
+  ]
+}

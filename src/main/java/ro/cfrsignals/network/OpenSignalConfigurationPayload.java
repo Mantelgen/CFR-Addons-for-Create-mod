@@ -7,6 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import ro.cfrsignals.CFRSignals;
 import ro.cfrsignals.config.CFRSignalConfiguration;
+import ro.cfrsignals.config.SignalFacing;
 
 public record OpenSignalConfigurationPayload(
         BlockPos position,
@@ -20,7 +21,8 @@ public record OpenSignalConfigurationPayload(
         int mountId,
         int finishId,
         int auxiliaryIndicatorId,
-        int cantileverSignalCount
+        int cantileverSignalCount,
+        int facingId
 ) implements CustomPacketPayload {
     public static final Type<OpenSignalConfigurationPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(CFRSignals.MOD_ID, "open_signal_configuration")
@@ -41,7 +43,8 @@ public record OpenSignalConfigurationPayload(
                 configuration.mount().ordinal(),
                 configuration.finish().ordinal(),
                 configuration.auxiliaryIndicator().ordinal(),
-                configuration.cantileverSignalCount()
+                configuration.cantileverSignalCount(),
+                configuration.facing().ordinal()
         );
     }
 
@@ -53,6 +56,7 @@ public record OpenSignalConfigurationPayload(
                 buffer.readBoolean(),
                 buffer.readBoolean(),
                 buffer.readUtf(CFRSignalConfiguration.MAX_IDENTIFICATION_TEXT_LENGTH),
+                buffer.readVarInt(),
                 buffer.readVarInt(),
                 buffer.readVarInt(),
                 buffer.readVarInt(),
@@ -75,6 +79,7 @@ public record OpenSignalConfigurationPayload(
         buffer.writeVarInt(finishId);
         buffer.writeVarInt(auxiliaryIndicatorId);
         buffer.writeVarInt(cantileverSignalCount);
+        buffer.writeVarInt(facingId);
     }
 
     @Override

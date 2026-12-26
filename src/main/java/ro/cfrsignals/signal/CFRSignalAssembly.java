@@ -8,6 +8,7 @@ import ro.cfrsignals.block.CFRSignalBaseBlock;
 import ro.cfrsignals.block.CFRSignalBlock;
 import ro.cfrsignals.block.CFRSignalBridgeBeamBlock;
 import ro.cfrsignals.block.CFRSignalPoleBlock;
+import ro.cfrsignals.block.CFRSignalSupportBlock;
 import ro.cfrsignals.blockentity.CFRSignalBlockEntity;
 import ro.cfrsignals.config.SignalMount;
 import ro.cfrsignals.registry.CFRBlocks;
@@ -114,6 +115,12 @@ public final class CFRSignalAssembly {
         }
         return level.getBlockEntity(position) instanceof CFRSignalBlockEntity signal
                 && signal.getConfiguration().mount() == SignalMount.POLE_INLINE;
+    }
+
+    public static int inlineSupportRotation(BlockGetter level, BlockPos headPosition) {
+        BlockState below = level.getBlockState(headPosition.below());
+        return below.getBlock() instanceof CFRSignalSupportBlock
+                ? below.getValue(CFRSignalSupportBlock.ROTATION) : 0;
     }
 
     /** Chooses the alternating color for the mast segment rendered through an inline head. */

@@ -10,6 +10,7 @@ import ro.cfrsignals.registry.CFRBlocks;
 import ro.cfrsignals.registry.CFRBlockEntities;
 import ro.cfrsignals.registry.CFRCreativeTabs;
 import ro.cfrsignals.registry.CFRItems;
+import ro.cfrsignals.registry.CFRSounds;
 import ro.cfrsignals.network.CFRNetwork;
 import ro.cfrsignals.signal.SignalDefinitionRegistry;
 
@@ -22,6 +23,7 @@ public final class CFRSignals {
         CFRBlocks.register(modEventBus);
         CFRBlockEntities.register(modEventBus);
         CFRItems.register(modEventBus);
+        CFRSounds.register(modEventBus);
         CFRCreativeTabs.register(modEventBus);
         modEventBus.addListener(CFRNetwork::registerServerPayloads);
         NeoForge.EVENT_BUS.addListener(CFRSignals::registerReloadListeners);
