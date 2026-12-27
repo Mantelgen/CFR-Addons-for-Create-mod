@@ -1,0 +1,7 @@
+{
+  "multipart": [
+    {"when":{"axis":"x"},"apply":{"model":"cfrsignals:block/catenary/gantry_beam"}},
+    {"when":{"axis":"z"},"apply":{"model":"cfrsignals:block/catenary/gantry_beam","y":90}},
+    {"when":{"supported":"true"},"apply":{"model":"cfrsignals:block/catenary/gantry_shoe"}}
+  ]
+}

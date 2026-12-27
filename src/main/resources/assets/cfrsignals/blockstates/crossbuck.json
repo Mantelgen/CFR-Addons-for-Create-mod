@@ -1,37 +1,21 @@
 {
-  "variants": {
-    "half=lower": {
-      "model": "cfrsignals:block/crossbuck/base"
-    },
-    "half=upper,rotation=0": {
-      "model": "cfrsignals:block/crossbuck/head"
-    },
-    "half=upper,rotation=1": {
-      "model": "cfrsignals:block/crossbuck/head_diagonal"
-    },
-    "half=upper,rotation=2": {
-      "model": "cfrsignals:block/crossbuck/head",
-      "y": 90
-    },
-    "half=upper,rotation=3": {
-      "model": "cfrsignals:block/crossbuck/head_diagonal",
-      "y": 90
-    },
-    "half=upper,rotation=4": {
-      "model": "cfrsignals:block/crossbuck/head",
-      "y": 180
-    },
-    "half=upper,rotation=5": {
-      "model": "cfrsignals:block/crossbuck/head_diagonal",
-      "y": 180
-    },
-    "half=upper,rotation=6": {
-      "model": "cfrsignals:block/crossbuck/head",
-      "y": 270
-    },
-    "half=upper,rotation=7": {
-      "model": "cfrsignals:block/crossbuck/head_diagonal",
-      "y": 270
-    }
-  }
+  "multipart": [
+    {"when": {"half": "lower"}, "apply": {"model": "cfrsignals:block/crossbuck/base"}},
+    {"when": {"half": "upper", "rotation": "0"}, "apply": {"model": "cfrsignals:block/crossbuck/head"}},
+    {"when": {"half": "upper", "rotation": "0", "stop": "true"}, "apply": {"model": "cfrsignals:block/crossbuck/stop"}},
+    {"when": {"half": "upper", "rotation": "1"}, "apply": {"model": "cfrsignals:block/crossbuck/head_diagonal"}},
+    {"when": {"half": "upper", "rotation": "1", "stop": "true"}, "apply": {"model": "cfrsignals:block/crossbuck/stop_diagonal"}},
+    {"when": {"half": "upper", "rotation": "2"}, "apply": {"model": "cfrsignals:block/crossbuck/head", "y": 90}},
+    {"when": {"half": "upper", "rotation": "2", "stop": "true"}, "apply": {"model": "cfrsignals:block/crossbuck/stop", "y": 90}},
+    {"when": {"half": "upper", "rotation": "3"}, "apply": {"model": "cfrsignals:block/crossbuck/head_diagonal", "y": 90}},
+    {"when": {"half": "upper", "rotation": "3", "stop": "true"}, "apply": {"model": "cfrsignals:block/crossbuck/stop_diagonal", "y": 90}},
+    {"when": {"half": "upper", "rotation": "4"}, "apply": {"model": "cfrsignals:block/crossbuck/head", "y": 180}},
+    {"when": {"half": "upper", "rotation": "4", "stop": "true"}, "apply": {"model": "cfrsignals:block/crossbuck/stop", "y": 180}},
+    {"when": {"half": "upper", "rotation": "5"}, "apply": {"model": "cfrsignals:block/crossbuck/head_diagonal", "y": 180}},
+    {"when": {"half": "upper", "rotation": "5", "stop": "true"}, "apply": {"model": "cfrsignals:block/crossbuck/stop_diagonal", "y": 180}},
+    {"when": {"half": "upper", "rotation": "6"}, "apply": {"model": "cfrsignals:block/crossbuck/head", "y": 270}},
+    {"when": {"half": "upper", "rotation": "6", "stop": "true"}, "apply": {"model": "cfrsignals:block/crossbuck/stop", "y": 270}},
+    {"when": {"half": "upper", "rotation": "7"}, "apply": {"model": "cfrsignals:block/crossbuck/head_diagonal", "y": 270}},
+    {"when": {"half": "upper", "rotation": "7", "stop": "true"}, "apply": {"model": "cfrsignals:block/crossbuck/stop_diagonal", "y": 270}}
+  ]
 }

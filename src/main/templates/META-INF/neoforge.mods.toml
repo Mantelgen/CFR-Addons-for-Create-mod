@@ -10,6 +10,9 @@ description='''
 Romanian railway signals built as an addon for Create's railway signalling system.
 '''
 
+[[mixins]]
+config="cfrsignals.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ISI",
+    " CI",
+    "I  "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_nugget"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "C": {
+      "item": "minecraft:terracotta"
+    }
+  },
+  "result": {
+    "id": "cfrsignals:catenary_cantilever",
+    "count": 2
+  }
+}

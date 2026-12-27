@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {"particle": "cfrsignals:block/catenary/galvanized"},
+  "children": {
+    "upper_clevis": {"parent":"cfrsignals:block/catenary/cantilever_clevis","transform":{"origin":"center","translation":[0.09375,1.675,0]}},
+    "upper_insulator": {"parent":"cfrsignals:block/catenary/cantilever_insulator","transform":{"origin":"center","translation":[0.195625,1.675,0]}},
+    "boom": {"parent":"cfrsignals:block/catenary/cantilever_tube","transform":{"origin":"center","translation":[0.46875,1.675,0],"scale":[3.025,1,1]}},
+    "lower_clevis": {"parent":"cfrsignals:block/catenary/cantilever_clevis","transform":{"origin":"center","translation":[0.09375,-0.2,0],"rotation":[0,0,31.02235]}},
+    "lower_insulator": {"parent":"cfrsignals:block/catenary/cantilever_insulator","transform":{"origin":"center","translation":[0.1810535,-0.1474964,0],"rotation":[0,0,31.02235]}},
+    "brace": {"parent":"cfrsignals:block/catenary/cantilever_tube","transform":{"origin":"center","translation":[0.41297,-0.0080238,0],"rotation":[0,0,31.02235],"scale":[3.2959638,1.05,1.05]}},
+    "brace_joint": {"parent":"cfrsignals:block/catenary/cantilever_steady_joint","transform":{"origin":"center","translation":[3.2107198,1.6745196,0],"rotation":[0,0,31.02235],"scale":[0.68,0.78,0.85]}},
+    "registration_joint": {"parent":"cfrsignals:block/catenary/cantilever_steady_joint","transform":{"origin":"center","translation":[1.4239979,0.6,0]}},
+    "steady_arm": {"parent":"cfrsignals:block/catenary/cantilever_tube","transform":{"origin":"center","translation":[1.4571229,0.6,0],"scale":[2.0366271,0.67,0.67]}},
+    "wire_arm_drop_link": {"parent":"cfrsignals:block/catenary/cantilever_tube","transform":{"origin":"center","translation":[3.4,0.6,0],"rotation":[0,0,105.4267946],"scale":[1.0573032,0.42,0.42]}},
+    "wire_mounts": {"parent":"cfrsignals:block/catenary/cantilever_wire_mounts","transform":{"origin":"center","translation":[3.5,0,0]}},
+    "messenger_mount": {"parent":"cfrsignals:block/catenary/cantilever_messenger_mount","transform":{"origin":"center","translation":[3.5,0.5,0]}}
+  }
+}

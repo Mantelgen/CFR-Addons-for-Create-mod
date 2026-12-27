@@ -7,11 +7,13 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import ro.cfrsignals.CFRSignals;
 import ro.cfrsignals.client.model.CFRLadderModel;
 import ro.cfrsignals.client.model.CFRSignalModels;
 import ro.cfrsignals.client.ponder.CFRPonderPlugin;
+import ro.cfrsignals.client.renderer.CFRCrossingCoverage;
 import ro.cfrsignals.client.renderer.CFRLevelCrossingRenderer;
 import ro.cfrsignals.client.renderer.CFRSignalRenderer;
 import ro.cfrsignals.registry.CFRBlockEntities;
@@ -28,6 +30,7 @@ public final class CFRSignalsClient {
         modEventBus.addListener(this::registerAdditionalModels);
         modEventBus.addListener(CFRLadderModel::register);
         modEventBus.addListener(this::registerClientPayloads);
+        NeoForge.EVENT_BUS.addListener(CFRCrossingCoverage::tick);
     }
 
     private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -43,7 +46,7 @@ public final class CFRSignalsClient {
     }
 
     private void registerClientPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("11")
+        event.registrar("14")
                 .playToClient(
                         OpenSignalConfigurationPayload.TYPE,
                         OpenSignalConfigurationPayload.STREAM_CODEC,
@@ -53,6 +56,9 @@ public final class CFRSignalsClient {
                 )
                 .playToClient(CrossingConfigurationPayload.Open.TYPE, CrossingConfigurationPayload.Open.STREAM_CODEC,
                         (payload, context) -> context.enqueueWork(() ->
-                                Minecraft.getInstance().setScreen(new CFRCrossingConfigurationScreen(payload))));
+                                Minecraft.getInstance().setScreen(new CFRCrossingConfigurationScreen(payload))))
+                .playToClient(CrossingConfigurationPayload.Coverage.TYPE,
+                        CrossingConfigurationPayload.Coverage.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> CFRCrossingCoverage.show(payload)));
     }
 }

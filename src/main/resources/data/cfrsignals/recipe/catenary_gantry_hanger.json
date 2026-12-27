@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B",
+    "T",
+    "N"
+  ],
+  "key": {
+    "B": {
+      "item": "cfrsignals:catenary_gantry_beam"
+    },
+    "T": {
+      "item": "minecraft:terracotta"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "result": {
+    "id": "cfrsignals:catenary_gantry_hanger",
+    "count": 1
+  }
+}

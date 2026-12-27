@@ -1,4 +1,249 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": { "layer0": "cfrsignals:item/crossbuck" }
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "cfrsignals:block/crossing/zinc",
+    "pole": "cfrsignals:block/crossing/zinc",
+    "red": "cfrsignals:block/crossing/enamel",
+    "white": "cfrsignals:block/crossing/ivory"
+  },
+  "elements": [
+    {
+      "name": "Galvanized post",
+      "from": [7.05, -5, 7.25],
+      "to": [8.95, 19, 9.15],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#pole"
+        },
+        "south": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#pole"
+        },
+        "east": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#pole"
+        },
+        "west": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#pole"
+        },
+        "up": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#pole"
+        },
+        "down": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#pole"
+        }
+      }
+    },
+    {
+      "name": "Rear mounting plate",
+      "from": [6, 14, 7],
+      "to": [10, 20, 7.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#pole"
+        },
+        "south": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#pole"
+        },
+        "east": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#pole"
+        },
+        "west": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#pole"
+        },
+        "up": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#pole"
+        },
+        "down": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#pole"
+        }
+      }
+    },
+    {
+      "name": "Rising board",
+      "from": [-3, 15.2, 6],
+      "to": [19, 18.8, 7.05],
+      "rotation": {
+        "origin": [8, 17, 7],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#red"
+        },
+        "south": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#red"
+        },
+        "east": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#red"
+        },
+        "west": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#red"
+        },
+        "up": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#red"
+        },
+        "down": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#red"
+        }
+      }
+    },
+    {
+      "name": "Rising board reflective stripe",
+      "from": [-1.6, 16.3, 5.91],
+      "to": [17.6, 17.7, 6],
+      "rotation": {
+        "origin": [8, 17, 7],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#white"
+        },
+        "south": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#white"
+        },
+        "east": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#white"
+        },
+        "west": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#white"
+        },
+        "up": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#white"
+        },
+        "down": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#white"
+        }
+      }
+    },
+    {
+      "name": "Falling board",
+      "from": [-3, 15.2, 4.9],
+      "to": [19, 18.8, 5.95],
+      "rotation": {
+        "origin": [8, 17, 7],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#red"
+        },
+        "south": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#red"
+        },
+        "east": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#red"
+        },
+        "west": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#red"
+        },
+        "up": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#red"
+        },
+        "down": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#red"
+        }
+      }
+    },
+    {
+      "name": "Falling board reflective stripe",
+      "from": [-1.6, 16.3, 4.8100000000000005],
+      "to": [17.6, 17.7, 4.9],
+      "rotation": {
+        "origin": [8, 17, 7],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#white"
+        },
+        "south": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#white"
+        },
+        "east": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#white"
+        },
+        "west": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#white"
+        },
+        "up": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#white"
+        },
+        "down": {
+          "uv": [0, 0, 8, 8],
+          "texture": "#white"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [18, 198, 0],
+      "translation": [-0.308, -0.435, 0],
+      "scale": [0.491, 0.491, 0.491]
+    },
+    "ground": {
+      "rotation": [0, 198, 0],
+      "translation": [-0.076, 2.774, -0.234],
+      "scale": [0.241, 0.241, 0.241]
+    },
+    "fixed": {
+      "rotation": [0, 198, 0],
+      "translation": [-0.148, -0.441, -0.457],
+      "scale": [0.471, 0.471, 0.471]
+    },
+    "thirdperson_righthand": {
+      "rotation": [65, 18, 0],
+      "translation": [0.1, 1.097, -0.138],
+      "scale": [0.316, 0.316, 0.316]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 198, 0],
+      "translation": [-0.142, -0.421, -0.437],
+      "scale": [0.45, 0.45, 0.45]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 18, 0],
+      "translation": [0.142, -0.421, 0.437],
+      "scale": [0.45, 0.45, 0.45]
+    }
+  }
 }

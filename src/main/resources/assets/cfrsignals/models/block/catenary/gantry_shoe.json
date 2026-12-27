@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "cfrsignals:block/catenary/galvanized",
+    "metal": "cfrsignals:block/catenary/galvanized",
+    "zinc": "cfrsignals:block/catenary/gantry_steel",
+    "web": "cfrsignals:block/catenary/recessed_zinc"
+  },
+  "elements": [
+    {"name":"Galvanized west flange","from":[6.3,0,6.5635],"to":[6.8695,11.55,9.4365],"faces":{"north":{"uv":[7,0,9,16],"texture":"#metal"},"east":{"uv":[4.5,0,11.5,16],"texture":"#metal"},"south":{"uv":[7,0,9,16],"texture":"#metal"},"west":{"uv":[4.5,0,11.5,16],"texture":"#metal"},"up":{"uv":[7,0,9,7],"texture":"#metal"},"down":{"uv":[7,0,9,7],"texture":"#metal"}}},
+    {"name":"Galvanized east flange","from":[9.1305,0,6.5635],"to":[9.7,11.55,9.4365],"faces":{"north":{"uv":[7,0,9,16],"texture":"#metal"},"east":{"uv":[4.5,0,11.5,16],"texture":"#metal"},"south":{"uv":[7,0,9,16],"texture":"#metal"},"west":{"uv":[4.5,0,11.5,16],"texture":"#metal"},"up":{"uv":[7,0,9,7],"texture":"#metal"},"down":{"uv":[7,0,9,7],"texture":"#metal"}}},
+    {"name":"Continuous H-section web","from":[6.8695,0,7.59625],"to":[9.1305,11.55,8.40375],"faces":{"north":{"uv":[5,0,11,16],"texture":"#web"},"east":{"uv":[7,0,9,16],"texture":"#web"},"south":{"uv":[5,0,11,16],"texture":"#web"},"west":{"uv":[7,0,9,16],"texture":"#web"},"up":{"uv":[5,0,11,2],"texture":"#web"},"down":{"uv":[5,0,11,2],"texture":"#web"}}},
+    {"name":"Mast mounting collar","from":[5.95,0,6.1],"to":[10.05,1.15,9.9],"faces":{"north":{"uv":[2,2,14,14],"texture":"#metal"},"south":{"uv":[2,2,14,14],"texture":"#metal"},"west":{"uv":[2,2,14,14],"texture":"#metal"},"east":{"uv":[2,2,14,14],"texture":"#metal"},"up":{"uv":[2,2,14,14],"texture":"#metal"},"down":{"uv":[2,2,14,14],"texture":"#metal"}}},
+    {"name":"Bolted top saddle","from":[5.65,11.4,5.65],"to":[10.35,12.12,10.35],"faces":{"north":{"uv":[2,2,14,14],"texture":"#metal"},"south":{"uv":[2,2,14,14],"texture":"#metal"},"west":{"uv":[2,2,14,14],"texture":"#metal"},"east":{"uv":[2,2,14,14],"texture":"#metal"},"up":{"uv":[2,2,14,14],"texture":"#metal"},"down":{"uv":[2,2,14,14],"texture":"#metal"}}},
+    {"name":"Transverse bearing plate","from":[4.29,12.12,4.1],"to":[11.71,12.8,11.9],"faces":{"north":{"uv":[2,2,14,14],"texture":"#zinc"},"south":{"uv":[2,2,14,14],"texture":"#zinc"},"west":{"uv":[2,2,14,14],"texture":"#zinc"},"east":{"uv":[2,2,14,14],"texture":"#zinc"},"up":{"uv":[2,2,14,14],"texture":"#zinc"},"down":{"uv":[2,2,14,14],"texture":"#zinc"}}}
+  ]
+}

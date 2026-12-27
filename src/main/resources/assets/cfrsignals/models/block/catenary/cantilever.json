@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {"particle": "cfrsignals:block/catenary/galvanized"},
+  "children": {
+    "head": {"parent":"cfrsignals:block/catenary/cantilever_head"},
+    "arm": {"parent":"cfrsignals:block/catenary/cantilever_arm"}
+  }
+}

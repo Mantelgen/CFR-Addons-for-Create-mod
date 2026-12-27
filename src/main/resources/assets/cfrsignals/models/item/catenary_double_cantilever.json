@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "cfrsignals:block/catenary/galvanized"
+  },
+  "children": {
+    "mast": {
+      "parent": "cfrsignals:block/catenary/cantilever_head"
+    },
+    "right_arm": {
+      "parent": "cfrsignals:block/catenary/cantilever_arm_2"
+    },
+    "left_arm": {
+      "parent": "cfrsignals:block/catenary/cantilever_arm_2",
+      "transform": {
+        "origin": "center",
+        "rotation": [0, 180, 0]
+      }
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [19, 205, 0],
+      "translation": [0, -3.065, 0],
+      "scale": [0.217, 0.217, 0.217]
+    },
+    "ground": {
+      "rotation": [0, 205, 0],
+      "translation": [0, 1.487, 0],
+      "scale": [0.102, 0.102, 0.102]
+    },
+    "fixed": {
+      "rotation": [0, 205, 0],
+      "translation": [0, -2.954, 0],
+      "scale": [0.198, 0.198, 0.198]
+    },
+    "thirdperson_righthand": {
+      "rotation": [65, 25, 0],
+      "translation": [0, 0.663, -1.796],
+      "scale": [0.133, 0.133, 0.133]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 205, 0],
+      "translation": [0, -2.918, 0],
+      "scale": [0.196, 0.196, 0.196]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 25, 0],
+      "translation": [0, -2.918, 0],
+      "scale": [0.196, 0.196, 0.196]
+    }
+  }
+}

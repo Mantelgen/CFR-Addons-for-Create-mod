@@ -1,4 +1,98 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": { "layer0": "cfrsignals:item/level_crossing" }
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "cfrsignals:block/crossing/zinc"
+  },
+  "children": {
+    "foundation": {
+      "parent": "cfrsignals:block/crossing/base"
+    },
+    "post": {
+      "parent": "cfrsignals:block/crossing/post",
+      "transform": {
+        "origin": "center",
+        "translation": [0, 2, 0]
+      }
+    },
+    "left_lamp": {
+      "parent": "cfrsignals:block/crossing/red",
+      "transform": {
+        "origin": "corner",
+        "translation": [-0.05, 2.5, 0.09375]
+      }
+    },
+    "right_lamp": {
+      "parent": "cfrsignals:block/crossing/red",
+      "transform": {
+        "origin": "corner",
+        "translation": [1.05, 2.5, 0.09375]
+      }
+    },
+    "idle_lamp": {
+      "parent": "cfrsignals:block/crossing/white_dark",
+      "transform": {
+        "origin": "corner",
+        "translation": [0.5, 3.5625, 0.09375],
+        "scale": [0.89, 0.89, 1]
+      }
+    },
+    "motor": {
+      "parent": "cfrsignals:block/crossing/pivot"
+    },
+    "hinge": {
+      "parent": "cfrsignals:block/crossing/arm_root",
+      "transform": {
+        "origin": "corner",
+        "translation": [0.9375, 1.10625, 0.65625]
+      }
+    },
+    "barrier": {
+      "parent": "cfrsignals:block/crossing/arm",
+      "transform": {
+        "origin": "corner",
+        "translation": [0.9375, 1.10625, 0.65625],
+        "scale": [1.18, 1, 1]
+      }
+    },
+    "tip_lamp": {
+      "parent": "cfrsignals:block/crossing/arm_lamp",
+      "transform": {
+        "origin": "corner",
+        "translation": [2.28, 1.10625, 0.65625]
+      }
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [20, 197, 0],
+      "translation": [1.747, -4.397, 0],
+      "scale": [0.216, 0.216, 0.216]
+    },
+    "ground": {
+      "rotation": [0, 197, 0],
+      "translation": [0.872, 0.507, -0.482],
+      "scale": [0.108, 0.108, 0.108]
+    },
+    "fixed": {
+      "rotation": [0, 197, 0],
+      "translation": [1.702, -4.867, -0.941],
+      "scale": [0.212, 0.212, 0.212]
+    },
+    "thirdperson_righthand": {
+      "rotation": [65, 17, 0],
+      "translation": [-1.141, -0.451, -2.692],
+      "scale": [0.142, 0.142, 0.142]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 197, 0],
+      "translation": [1.681, -4.808, -0.929],
+      "scale": [0.209, 0.209, 0.209]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 17, 0],
+      "translation": [-1.681, -4.808, 0.929],
+      "scale": [0.209, 0.209, 0.209]
+    }
+  }
 }

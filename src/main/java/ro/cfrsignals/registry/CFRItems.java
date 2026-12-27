@@ -36,6 +36,21 @@ public final class CFRItems {
             "crossbuck", CFRBlocks.CROSSBUCK
     );
 
+    public static final DeferredItem<BlockItem> CATENARY_BASE =
+            ITEMS.registerSimpleBlockItem("catenary_base", CFRBlocks.CATENARY_BASE);
+    public static final DeferredItem<BlockItem> CATENARY_MAST =
+            ITEMS.registerSimpleBlockItem("catenary_mast", CFRBlocks.CATENARY_MAST);
+    public static final DeferredItem<BlockItem> CATENARY_CANTILEVER =
+            ITEMS.registerSimpleBlockItem("catenary_cantilever", CFRBlocks.CATENARY_CANTILEVER);
+    public static final DeferredItem<BlockItem> CATENARY_DOUBLE_CANTILEVER =
+            ITEMS.registerSimpleBlockItem("catenary_double_cantilever", CFRBlocks.CATENARY_DOUBLE_CANTILEVER);
+    public static final DeferredItem<BlockItem> CATENARY_GANTRY_COLUMN =
+            ITEMS.registerSimpleBlockItem("catenary_gantry_column", CFRBlocks.CATENARY_GANTRY_COLUMN);
+    public static final DeferredItem<BlockItem> CATENARY_GANTRY_BEAM =
+            ITEMS.registerSimpleBlockItem("catenary_gantry_beam", CFRBlocks.CATENARY_GANTRY_BEAM);
+    public static final DeferredItem<BlockItem> CATENARY_GANTRY_HANGER =
+            ITEMS.registerSimpleBlockItem("catenary_gantry_hanger", CFRBlocks.CATENARY_GANTRY_HANGER);
+
     public static final DeferredItem<BlockItem> SIGNAL_BASE = ITEMS.registerSimpleBlockItem(
             "signal_base",
             CFRBlocks.SIGNAL_BASE

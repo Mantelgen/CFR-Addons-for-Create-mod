@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {"particle": "cfrsignals:block/catenary/galvanized"},
+  "transform": {"origin":"center","rotation":[0,-45,0]},
+  "children": {
+    "upper_clevis": {"parent":"cfrsignals:block/catenary/cantilever_clevis","transform":{"origin":"center","translation":[0.09375,1.675,0]}},
+    "upper_insulator": {"parent":"cfrsignals:block/catenary/cantilever_insulator","transform":{"origin":"center","translation":[0.195625,1.675,0]}},
+    "boom": {"parent":"cfrsignals:block/catenary/cantilever_tube","transform":{"origin":"center","translation":[0.46875,1.675,0],"scale":[4.4747475,1,1]}},
+    "lower_clevis": {"parent":"cfrsignals:block/catenary/cantilever_clevis","transform":{"origin":"center","translation":[0.09375,-0.2,0],"rotation":[0,0,22.371441]}},
+    "lower_insulator": {"parent":"cfrsignals:block/catenary/cantilever_insulator","transform":{"origin":"center","translation":[0.1879575,-0.1612254,0],"rotation":[0,0,22.371441]}},
+    "brace": {"parent":"cfrsignals:block/catenary/cantilever_tube","transform":{"origin":"center","translation":[0.4382141,-0.058223,0],"rotation":[0,0,22.371441],"scale":[4.5948617,1.05,1.05]}},
+    "brace_joint": {"parent":"cfrsignals:block/catenary/cantilever_steady_joint","transform":{"origin":"center","translation":[4.6583495,1.6787309,0],"rotation":[0,0,22.371441],"scale":[0.68,0.78,0.85]}},
+    "registration_joint": {"parent":"cfrsignals:block/catenary/cantilever_steady_joint","transform":{"origin":"center","translation":[2.0374448,0.6,0]}},
+    "steady_arm": {"parent":"cfrsignals:block/catenary/cantilever_tube","transform":{"origin":"center","translation":[2.0705698,0.6,0],"scale":[2.8729277,0.67,0.67]}},
+    "wire_arm_drop_link": {"parent":"cfrsignals:block/catenary/cantilever_tube","transform":{"origin":"center","translation":[4.8497475,0.6,0],"rotation":[0,0,105.1084359],"scale":[1.0790471,0.42,0.42]}},
+    "wire_mounts": {"parent":"cfrsignals:block/catenary/cantilever_wire_mounts","transform":{"origin":"center","translation":[4.9497475,0,0]}},
+    "messenger_mount": {"parent":"cfrsignals:block/catenary/cantilever_messenger_mount","transform":{"origin":"center","translation":[4.9497475,0.5,0]}}
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "cfrsignals:catenary_gantry_beam",
+          "properties": {
+            "panel_offset": "4"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cfrsignals:catenary_gantry_beam"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "cfrsignals:blocks/catenary_gantry_beam"
+}

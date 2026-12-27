@@ -3,9 +3,13 @@ package ro.cfrsignals.railway;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.simibubi.create.Create;
+import com.simibubi.create.content.trains.entity.Train;
+import com.simibubi.create.content.trains.graph.TrackGraph;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -23,6 +27,8 @@ public final class CFRCrossingGroups extends SavedData {
     private static final Factory<CFRCrossingGroups> FACTORY =
             new Factory<>(CFRCrossingGroups::new, CFRCrossingGroups::load);
     private final Map<BlockPos, Group> groups = new HashMap<>();
+    private final Map<TrackGraph, List<Train>> trainsByGraph = new IdentityHashMap<>();
+    private long trainIndexTick = Long.MIN_VALUE;
 
     public static CFRCrossingGroups get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY, "cfr_crossing_groups");
@@ -31,6 +37,28 @@ public final class CFRCrossingGroups extends SavedData {
     public Group groupAt(BlockPos pos) {
         Group group = groups.get(pos);
         return group == null ? new Group(List.of(pos), DEFAULT_RANGE) : group;
+    }
+
+    public Group groupAt(BlockPos pos, Group fallback) {
+        return groups.getOrDefault(pos, fallback);
+    }
+
+    public Iterable<Train> trainsOn(TrackGraph graph, long time) {
+        var trains = Create.RAILWAYS.trains.values();
+        if (trains.size() <= 1) {
+            return trains;
+        }
+        // Create ticks trains after the level's block entities. Share the lookup within that phase.
+        if (time != trainIndexTick) {
+            trainsByGraph.clear();
+            for (Train train : trains) {
+                if (train.graph != null && !train.derailed) {
+                    trainsByGraph.computeIfAbsent(train.graph, key -> new ArrayList<>()).add(train);
+                }
+            }
+            trainIndexTick = time;
+        }
+        return trainsByGraph.getOrDefault(graph, List.of());
     }
 
     public boolean link(BlockPos source, BlockPos target) {

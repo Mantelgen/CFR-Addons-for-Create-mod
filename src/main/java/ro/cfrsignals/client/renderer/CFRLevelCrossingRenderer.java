@@ -1,6 +1,7 @@
 package ro.cfrsignals.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.createmod.ponder.api.level.PonderLevel;
 import net.minecraft.client.gui.Font;
@@ -11,20 +12,21 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import ro.cfrsignals.block.CFRLevelCrossingBlock;
 import ro.cfrsignals.blockentity.CFRLevelCrossingBlockEntity;
 import ro.cfrsignals.client.model.CFRSignalModels;
 import ro.cfrsignals.config.CFRCrossingSettings;
+import ro.cfrsignals.railway.CFRCrossingBarrier;
 
 public final class CFRLevelCrossingRenderer implements BlockEntityRenderer<CFRLevelCrossingBlockEntity> {
     private static final float OPEN_ANGLE = 90;
-    private static final double ARM_PIVOT_X = 15.0 / 16;
     private static final double ARM_PIVOT_Y = 17.7 / 16;
-    private static final double ARM_PIVOT_Z = 10.5 / 16;
     private static final double SEGMENT_LENGTH = 1.2;
     private static final RenderType MODEL_LAYER = RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS);
     private final BlockRenderDispatcher blocks;
@@ -44,7 +46,7 @@ public final class CFRLevelCrossingRenderer implements BlockEntityRenderer<CFRLe
         long time = crossing.getLevel() instanceof PonderLevel demo
                 ? demo.scene.getCurrentTime() : crossing.getLevel().getGameTime();
         pose.pushPose();
-        float yaw = 180 - state.getValue(CFRLevelCrossingBlock.FACING).toYRot();
+        float yaw = CFRCrossingBarrier.baseYaw(state.getValue(CFRLevelCrossingBlock.FACING));
         float arm = ponder ? crossing.previewArmProgress(partialTick) : crossing.armProgress(partialTick);
         renderModel(crossing, crossing.settings(), state.getValue(CFRLevelCrossingBlock.BARRIER), warning,
                 ponder || crossing.isLinked(), time, arm, yaw, pose, buffer, light, overlay);
@@ -95,14 +97,17 @@ public final class CFRLevelCrossingRenderer implements BlockEntityRenderer<CFRLe
             pose.scale(-1, 1, 1);
         }
         draw(CFRSignalModels.CROSSING_PIVOT, crossing, pose, buffer, light, overlay);
-        pose.translate(ARM_PIVOT_X, ARM_PIVOT_Y, ARM_PIVOT_Z);
+        pose.translate(CFRCrossingBarrier.PIVOT_X, ARM_PIVOT_Y, CFRCrossingBarrier.PIVOT_Z);
         pose.mulPose(Axis.ZP.rotationDegrees(OPEN_ANGLE * (1 - arm)));
         draw(CFRSignalModels.CROSSING_ARM_ROOT, crossing, pose, buffer, light, overlay);
         int segments = (int) Math.ceil(settings.length() / SEGMENT_LENGTH);
+        var armModel = blocks.getBlockModelShaper().getModelManager().getModel(CFRSignalModels.CROSSING_ARM);
+        var armVertices = buffer.getBuffer(MODEL_LAYER);
+        var state = crossing.getBlockState();
         pose.pushPose();
         pose.scale((float) (settings.length() / (segments * SEGMENT_LENGTH)), 1, 1);
         for (int segment = 0; segment < segments; segment++) {
-            draw(CFRSignalModels.CROSSING_ARM, crossing, pose, buffer, light, overlay);
+            draw(armModel, state, pose, armVertices, light, overlay);
             pose.translate(SEGMENT_LENGTH, 0, 0);
         }
         pose.popPose();
@@ -147,9 +152,12 @@ public final class CFRLevelCrossingRenderer implements BlockEntityRenderer<CFRLe
     private void draw(ModelResourceLocation id, CFRLevelCrossingBlockEntity crossing, PoseStack pose,
             MultiBufferSource buffer, int light, int overlay) {
         var model = blocks.getBlockModelShaper().getModelManager().getModel(id);
-        var layer = RenderType.cutout();
-        blocks.getModelRenderer().renderModel(pose.last(), buffer.getBuffer(MODEL_LAYER), crossing.getBlockState(),
-                model, 1, 1, 1, light, overlay, ModelData.EMPTY, layer);
+        draw(model, crossing.getBlockState(), pose, buffer.getBuffer(MODEL_LAYER), light, overlay);
+    }
+
+    private void draw(BakedModel model, BlockState state, PoseStack pose, VertexConsumer vertices, int light, int overlay) {
+        blocks.getModelRenderer().renderModel(pose.last(), vertices, state,
+                model, 1, 1, 1, light, overlay, ModelData.EMPTY, RenderType.cutout());
     }
 
     @Override

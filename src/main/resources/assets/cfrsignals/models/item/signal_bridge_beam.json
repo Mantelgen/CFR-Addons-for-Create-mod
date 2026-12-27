@@ -1,6 +1,58 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
   "textures": {
-    "layer0": "cfrsignals:item/signal_bridge_beam"
+    "particle": "cfrsignals:block/crossing/steel"
+  },
+  "children": {
+    "left": {
+      "parent": "cfrsignals:block/mount/overhead_beam_segment",
+      "transform": {
+        "origin": "center",
+        "translation": [-0.5, 0, 0]
+      }
+    },
+    "right": {
+      "parent": "cfrsignals:block/mount/overhead_beam_segment",
+      "transform": {
+        "origin": "center",
+        "translation": [0.5, 0, 0]
+      }
+    },
+    "bracket": {
+      "parent": "cfrsignals:block/mount/bridge_post_connector"
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [22, 220, 0],
+      "translation": [0, -0.413, 0],
+      "scale": [0.504, 0.504, 0.504]
+    },
+    "ground": {
+      "rotation": [0, 220, 0],
+      "translation": [0, 3.21, 0],
+      "scale": [0.21, 0.21, 0.21]
+    },
+    "fixed": {
+      "rotation": [0, 220, 0],
+      "translation": [0, 0.41, 0],
+      "scale": [0.41, 0.41, 0.41]
+    },
+    "thirdperson_righthand": {
+      "rotation": [65, 40, 0],
+      "translation": [0, 1.616, 0.249],
+      "scale": [0.275, 0.275, 0.275]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 220, 0],
+      "translation": [0, 0.405, 0],
+      "scale": [0.405, 0.405, 0.405]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 40, 0],
+      "translation": [0, 0.405, 0],
+      "scale": [0.405, 0.405, 0.405]
+    }
   }
 }

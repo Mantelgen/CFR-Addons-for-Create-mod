@@ -29,6 +29,21 @@ connector, extend one side for an L-shaped cantilever or both sides for a
 T-shaped bridge. Put luminous heads directly below the beam and mechanical
 semaphores directly above it.
 
+## Catenary mast
+
+| Part | Ingredients | Yields |
+| --- | --- | ---: |
+| Base | 3 smooth stone, 3 iron sheets and 1 iron nugget | 3 |
+| Mast section | 2 iron sheets and 1 iron bar | 6 |
+| Cantilever | 1 iron sheet, 4 iron nuggets and 1 terracotta | 2 |
+| Double cantilever | 2 single cantilevers, placed anywhere in the crafting grid | 1 |
+| Gantry beam | 3 iron sheets over 3 iron nuggets | 6 |
+| Gantry hanger | Gantry beam, terracotta and iron nugget in a vertical column | 1 |
+
+Place the base, stack mast sections and cap them with the cantilever. Create's
+wrench rotates the assembled mast in 45° steps.
+For a gantry, span two masts with beam sections and place a hanger above each track center.
+
 ## Configuration wrench
 
 Use Create's native wrench on a placed CFR signal head to open its configuration.

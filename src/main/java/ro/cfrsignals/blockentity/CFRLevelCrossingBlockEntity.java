@@ -24,8 +24,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import ro.cfrsignals.block.CFRLevelCrossingBlock;
 import ro.cfrsignals.config.CFRCrossingSettings;
+import ro.cfrsignals.railway.CFRCrossingBarrier;
 import ro.cfrsignals.railway.CFRCrossingCycle;
 import ro.cfrsignals.railway.CFRCrossingGroups;
 import ro.cfrsignals.railway.CFRLevelCrossing;
@@ -35,6 +38,7 @@ import ro.cfrsignals.registry.CFRSounds;
 public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
     private static final int CLEAR_DELAY = 20;
     private static final int BELL_INTERVAL = 16;
+    private final CFRCrossingGroups.Group standaloneGroup;
     private List<CFRLevelCrossing> tracks = List.of();
     private final Map<BlockPos, Set<UUID>> previouslyApproaching = new HashMap<>();
     private CFRCrossingGroups.Group scannedGroup;
@@ -50,13 +54,56 @@ public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
     private float automaticAngle;
     private float previousPreviewArm;
     private float previewArm;
+    private CFRCrossingSettings collisionSettings;
+    private float collisionYaw;
+    private VoxelShape fence = Shapes.empty();
+    private boolean collisionLoaded;
+    private boolean collisionRegistered;
 
     public CFRLevelCrossingBlockEntity(BlockPos pos, BlockState state) {
         super(CFRBlockEntities.LEVEL_CROSSING.get(), pos, state);
+        standaloneGroup = new CFRCrossingGroups.Group(List.of(worldPosition), CFRCrossingGroups.DEFAULT_RANGE);
     }
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (!isRemoved()) {
+            collisionLoaded = true;
+            updateCollisionRegistration();
+        }
+    }
+
+    @Override
+    public void remove() {
+        collisionLoaded = false;
+        updateCollisionRegistration();
+        super.remove();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        collisionLoaded = false;
+        updateCollisionRegistration();
+        super.onChunkUnloaded();
+    }
+
+    private void updateCollisionRegistration() {
+        // Register at the start of the warning. Collision queries still check the exact arm position.
+        boolean active = collisionLoaded && cycle.warning();
+        if (active == collisionRegistered) {
+            return;
+        }
+        if (active) {
+            CFRCrossingBarrier.register(level, worldPosition);
+        } else {
+            CFRCrossingBarrier.unregister(level, worldPosition);
+        }
+        collisionRegistered = active;
     }
 
     @Override
@@ -69,26 +116,40 @@ public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
         if (lastUpdate == time) {
             return;
         }
-        var group = crossingGroup(serverLevel);
-        var members = group.posts().stream().filter(serverLevel::isLoaded).map(serverLevel::getBlockEntity)
-                .filter(CFRLevelCrossingBlockEntity.class::isInstance)
-                .map(CFRLevelCrossingBlockEntity.class::cast).toList();
-        updateCrossing(time, group, members);
+        var groups = CFRCrossingGroups.get(serverLevel);
+        var group = crossingGroup(serverLevel, groups);
+        updateCrossing(time, groups, group, loadedMembers(serverLevel, group));
     }
 
-    private void updateCrossing(long time, CFRCrossingGroups.Group group, List<CFRLevelCrossingBlockEntity> members) {
+    private List<CFRLevelCrossingBlockEntity> loadedMembers(ServerLevel level, CFRCrossingGroups.Group group) {
+        if (group.posts().size() == 1) {
+            return List.of(this);
+        }
+        return group.posts().stream().filter(level::isLoaded).map(level::getBlockEntity)
+                .filter(CFRLevelCrossingBlockEntity.class::isInstance)
+                .map(CFRLevelCrossingBlockEntity.class::cast).toList();
+    }
+
+    public CFRLevelCrossing.Coverage trackCoverage(ServerLevel level, CFRCrossingGroups.Group group) {
+        var members = loadedMembers(level, group);
+        for (var member : members) {
+            member.refreshTracks(level.getGameTime(), group, members);
+        }
+        return CFRLevelCrossing.coverage(members.stream().flatMap(member -> member.tracks.stream()).toList());
+    }
+
+    private void updateCrossing(long time, CFRCrossingGroups groups, CFRCrossingGroups.Group group,
+            List<CFRLevelCrossingBlockEntity> members) {
         CFRCrossingCycle current = cycle;
         boolean hasTrack = false;
         boolean occupied = false;
         long holdUntil = 0;
-        Vec3 center = Vec3.ZERO;
         for (var member : members) {
             member.lastUpdate = time;
             member.refreshTracks(time, group, members);
             hasTrack |= !member.tracks.isEmpty();
-            occupied |= member.isOccupied();
+            occupied |= member.isOccupied(groups, time);
             holdUntil = Math.max(holdUntil, member.clearAfter);
-            center = center.add(Vec3.atCenterOf(member.worldPosition));
             if (member.cycle.warning() && (!current.warning() || member.cycle.start() < current.start())) {
                 current = member.cycle;
             }
@@ -102,6 +163,10 @@ public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
             member.publish(next, hasTrack, time);
         }
         if (next.warning() && (time - next.start()) % BELL_INTERVAL == 0) {
+            Vec3 center = Vec3.ZERO;
+            for (var member : members) {
+                center = center.add(Vec3.atCenterOf(member.worldPosition));
+            }
             Vec3 bell = center.scale(1.0 / members.size());
             level.playSound(null, bell.x, bell.y + 2, bell.z, CFRSounds.CROSSING_BELL.get(), SoundSource.BLOCKS,
                     0.65F, 1.65F);
@@ -125,11 +190,11 @@ public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
         }
     }
 
-    private boolean isOccupied() {
+    private boolean isOccupied(CFRCrossingGroups groups, long time) {
         boolean occupied = false;
         for (CFRLevelCrossing track : tracks) {
             var previous = previouslyApproaching.getOrDefault(track.rail(), Set.of());
-            var detection = track.detect(previous);
+            var detection = track.detect(previous, groups.trainsOn(track.graph(), time));
             occupied |= detection.occupied();
             if (!previous.equals(detection.approaching())) {
                 if (detection.approaching().isEmpty()) {
@@ -153,6 +218,7 @@ public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
         float angle = tracks.isEmpty() ? 0 : tracks.getFirst().automaticAngle();
         if (changed || !cycle.equals(next) || linked != hasTrack || automaticAngle != angle) {
             cycle = next;
+            updateCollisionRegistration();
             linked = hasTrack;
             automaticAngle = angle;
             notifyUpdate();
@@ -174,12 +240,15 @@ public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
     }
 
     public CFRCrossingGroups.Group crossingGroup(ServerLevel serverLevel) {
-        var groups = CFRCrossingGroups.get(serverLevel);
+        return crossingGroup(serverLevel, CFRCrossingGroups.get(serverLevel));
+    }
+
+    private CFRCrossingGroups.Group crossingGroup(ServerLevel serverLevel, CFRCrossingGroups groups) {
         if (legacyPartner != null && serverLevel.isLoaded(legacyPartner)) {
             if (serverLevel.getBlockEntity(legacyPartner) instanceof CFRLevelCrossingBlockEntity other
                     && worldPosition.equals(other.legacyPartner)
-                    && groups.groupAt(worldPosition).posts().size() == 1
-                    && groups.groupAt(legacyPartner).posts().size() == 1) {
+                    && groups.groupAt(worldPosition, standaloneGroup).posts().size() == 1
+                    && groups.groupAt(legacyPartner, other.standaloneGroup).posts().size() == 1) {
                 groups.link(worldPosition, other.worldPosition);
                 other.legacyPartner = null;
                 other.setChanged();
@@ -187,7 +256,7 @@ public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
             legacyPartner = null;
             setChanged();
         }
-        return groups.groupAt(worldPosition);
+        return groups.groupAt(worldPosition, standaloneGroup);
     }
 
     public boolean isLinked() {
@@ -219,9 +288,26 @@ public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
         return cycle.progress(level.getGameTime(), partialTick);
     }
 
+    public VoxelShape barrierCollision() {
+        var state = getBlockState();
+        if (isRemoved() || !state.getValue(CFRLevelCrossingBlock.BARRIER) || !cycle.warning() || armProgress(0) < 1) {
+            return Shapes.empty();
+        }
+        float yaw = CFRCrossingBarrier.baseYaw(state.getValue(CFRLevelCrossingBlock.FACING))
+                + settings.angle(automaticAngle);
+        if (!settings.equals(collisionSettings) || yaw != collisionYaw) {
+            fence = CFRCrossingBarrier.shape(worldPosition, yaw, settings.rightSide(), settings.length());
+            collisionSettings = settings;
+            collisionYaw = yaw;
+        }
+        return fence;
+    }
+
     /** Ponder has no live railway graph, so its timeline supplies the arm position. */
     public void setPreviewArm(float progress) {
-        previousPreviewArm = previewArm;
+        // Ponder stops supplying samples when the arm reaches its endpoint.
+        // Hold that endpoint instead of interpolating the final step on every frame.
+        previousPreviewArm = progress <= 0 || progress >= 1 ? progress : previewArm;
         previewArm = progress;
     }
 
@@ -280,5 +366,6 @@ public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
                 }
             }
         }
+        updateCollisionRegistration();
     }
 }

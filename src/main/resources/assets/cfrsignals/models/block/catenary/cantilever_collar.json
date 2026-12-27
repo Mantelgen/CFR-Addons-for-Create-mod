@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "cfrsignals:block/catenary/galvanized",
+    "metal": "cfrsignals:block/catenary/galvanized",
+    "web": "cfrsignals:block/catenary/recessed_zinc",
+    "dark": "cfrsignals:block/catenary/steel",
+    "bolts": "cfrsignals:block/catenary/fasteners"
+  },
+  "elements": [
+    {"name":"West lower bracket backing","from":[5.79,3.37,6.7],"to":[6.42,6.21,9.3],"faces":{"north":{"uv":[0,0,16,16],"texture":"#bolts"},"east":{"uv":[0,0,16,16],"texture":"#bolts"},"south":{"uv":[0,0,16,16],"texture":"#bolts"},"west":{"uv":[0,0,16,16],"texture":"#bolts"},"up":{"uv":[0,0,16,16],"texture":"#bolts"},"down":{"uv":[0,0,16,16],"texture":"#bolts"}}},
+    {"name":"East lower bracket backing","from":[9.58,3.37,6.7],"to":[10.21,6.21,9.3],"faces":{"north":{"uv":[0,0,16,16],"texture":"#bolts"},"east":{"uv":[0,0,16,16],"texture":"#bolts"},"south":{"uv":[0,0,16,16],"texture":"#bolts"},"west":{"uv":[0,0,16,16],"texture":"#bolts"},"up":{"uv":[0,0,16,16],"texture":"#bolts"},"down":{"uv":[0,0,16,16],"texture":"#bolts"}}},
+    {"name":"Lower front clamp strap","from":[6.164,4.24,6.453],"to":[9.836,5.32,6.64425],"faces":{"north":{"uv":[3.5,0,12.5,2],"texture":"#dark"},"east":{"uv":[7.5,0,8.5,2],"texture":"#dark"},"south":{"uv":[3.5,0,12.5,2],"texture":"#dark"},"west":{"uv":[7.5,0,8.5,2],"texture":"#dark"},"up":{"uv":[3.5,0,12.5,1],"texture":"#dark"},"down":{"uv":[3.5,0,12.5,1],"texture":"#dark"}}},
+    {"name":"Lower rear clamp strap","from":[6.164,4.24,9.35575],"to":[9.836,5.32,9.547],"faces":{"north":{"uv":[3.5,0,12.5,2],"texture":"#dark"},"east":{"uv":[7.5,0,8.5,2],"texture":"#dark"},"south":{"uv":[3.5,0,12.5,2],"texture":"#dark"},"west":{"uv":[7.5,0,8.5,2],"texture":"#dark"},"up":{"uv":[3.5,0,12.5,1],"texture":"#dark"},"down":{"uv":[3.5,0,12.5,1],"texture":"#dark"}}}
+  ]
+}

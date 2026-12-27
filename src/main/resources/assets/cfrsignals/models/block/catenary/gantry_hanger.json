@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "cfrsignals:block/catenary/galvanized"
+  },
+  "children": {
+    "beam": {
+      "parent": "cfrsignals:block/catenary/gantry_beam"
+    },
+    "hanger": {
+      "parent": "cfrsignals:block/catenary/gantry_drop"
+    }
+  }
+}

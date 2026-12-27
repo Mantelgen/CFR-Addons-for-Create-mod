@@ -1,6 +1,56 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
   "textures": {
-    "layer0": "cfrsignals:item/signal_controller"
+    "particle": "cfrsignals:block/signal/bracket"
+  },
+  "children": {
+    "backplate": {
+      "parent": "cfrsignals:block/head/two_light_backplate"
+    },
+    "hoods": {
+      "parent": "cfrsignals:block/head/two_light_hoods"
+    },
+    "bracket": {
+      "parent": "cfrsignals:block/head/center_mount_bracket"
+    },
+    "red": {
+      "parent": "cfrsignals:block/head/lamp_red_lit"
+    },
+    "green": {
+      "parent": "cfrsignals:block/head/lamp_green_dark"
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [18, 199, 0],
+      "translation": [0.241, -0.259, 0],
+      "scale": [0.833, 0.833, 0.833]
+    },
+    "ground": {
+      "rotation": [0, 199, 0],
+      "translation": [-0.041, 3.0, -0.118],
+      "scale": [0.25, 0.25, 0.25]
+    },
+    "fixed": {
+      "rotation": [0, 199, 0],
+      "translation": [-0.106, 0, -0.307],
+      "scale": [0.65, 0.65, 0.65]
+    },
+    "thirdperson_righthand": {
+      "rotation": [65, 19, 0],
+      "translation": [0.054, 1.359, 0.066],
+      "scale": [0.33, 0.33, 0.33]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 199, 0],
+      "translation": [-0.073, 0, -0.213],
+      "scale": [0.45, 0.45, 0.45]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 19, 0],
+      "translation": [0.073, 0, 0.213],
+      "scale": [0.45, 0.45, 0.45]
+    }
   }
 }

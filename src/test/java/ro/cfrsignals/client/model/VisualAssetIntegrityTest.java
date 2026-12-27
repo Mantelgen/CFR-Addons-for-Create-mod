@@ -390,25 +390,41 @@ final class VisualAssetIntegrityTest {
     }
 
     @Test
-    void creativeInventoryItemsUseDedicatedPixelArt() throws IOException {
+    void creativeInventoryItemsUseFittedThreeDimensionalModels() throws IOException {
         for (String id : List.of("signal_base", "signal_pole", "signal_bridge_beam", "signal_controller",
-                "level_crossing")) {
+                "level_crossing", "crossbuck", "catenary_base", "catenary_mast", "catenary_cantilever",
+                "catenary_double_cantilever", "catenary_gantry_beam", "catenary_gantry_hanger")) {
             JsonObject item = readJson(ASSET_ROOT.resolve("models/item/" + id + ".json"));
-            assertEquals("minecraft:item/generated", item.get("parent").getAsString());
-            assertEquals("cfrsignals:item/" + id, item.getAsJsonObject("textures").get("layer0").getAsString());
-            BufferedImage icon = ImageIO.read(TEXTURE_ROOT.resolve("item/" + id + ".png").toFile());
-            assertNotNull(icon);
-            assertEquals(16, icon.getWidth());
-            assertEquals(16, icon.getHeight());
-            assertEquals(0, icon.getRGB(0, 0) >>> 24);
-            int visiblePixels = 0;
-            for (int pixel : icon.getRGB(0, 0, 16, 16, null, 0, 16)) {
-                if ((pixel >>> 24) == 255) {
-                    visiblePixels++;
+            assertNotNull(item.getAsJsonObject("display").getAsJsonObject("gui"), id);
+            assertTrue(hasInventoryGeometry(item, new HashSet<>()), id + " lacks 3D geometry");
+        }
+    }
+
+    private static boolean hasInventoryGeometry(JsonObject model, Set<String> parents) throws IOException {
+        JsonArray elements = model.getAsJsonArray("elements");
+        if (elements != null) {
+            return !elements.isEmpty();
+        }
+        JsonObject children = model.getAsJsonObject("children");
+        if (children != null) {
+            for (JsonElement child : children.asMap().values()) {
+                if (!hasInventoryGeometry(child.getAsJsonObject(), parents)) {
+                    return false;
                 }
             }
-            assertTrue(visiblePixels >= 64, id + " has too little visible detail");
+            return !children.isEmpty();
         }
+        if (!model.has("parent")) {
+            return false;
+        }
+        String parent = model.get("parent").getAsString();
+        if (!parent.startsWith("cfrsignals:") || !parents.add(parent)) {
+            return false;
+        }
+        Path path = ASSET_ROOT.resolve("models").resolve(parent.substring("cfrsignals:".length()) + ".json");
+        boolean hasGeometry = hasInventoryGeometry(readJson(path), parents);
+        parents.remove(parent);
+        return hasGeometry;
     }
 
     @Test

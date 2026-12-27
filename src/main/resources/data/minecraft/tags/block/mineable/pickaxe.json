@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "cfrsignals:catenary_base",
+    "cfrsignals:catenary_mast",
+    "cfrsignals:catenary_cantilever",
+    "cfrsignals:catenary_double_cantilever",
+    "cfrsignals:catenary_gantry_column",
+    "cfrsignals:catenary_gantry_beam",
+    "cfrsignals:catenary_gantry_hanger"
+  ]
+}

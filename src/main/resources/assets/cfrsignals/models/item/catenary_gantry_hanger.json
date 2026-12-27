@@ -1,0 +1,35 @@
+{
+  "parent": "cfrsignals:block/catenary/gantry_hanger",
+  "display": {
+    "gui": {
+      "rotation": [19, 205, 0],
+      "translation": [-3.659, -0.126, 0],
+      "scale": [0.278, 0.278, 0.278]
+    },
+    "ground": {
+      "rotation": [0, 205, 0],
+      "translation": [-1.825, 3.039, 0.851],
+      "scale": [0.142, 0.142, 0.142]
+    },
+    "fixed": {
+      "rotation": [0, 205, 0],
+      "translation": [-3.564, 0.076, 1.662],
+      "scale": [0.277, 0.277, 0.277]
+    },
+    "thirdperson_righthand": {
+      "rotation": [65, 25, 0],
+      "translation": [2.39, 2.532, -0.425],
+      "scale": [0.185, 0.185, 0.185]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 205, 0],
+      "translation": [-3.52, 0.075, 1.642],
+      "scale": [0.273, 0.273, 0.273]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 25, 0],
+      "translation": [3.52, 0.075, -1.642],
+      "scale": [0.273, 0.273, 0.273]
+    }
+  }
+}

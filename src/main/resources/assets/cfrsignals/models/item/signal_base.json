@@ -1,6 +1,25 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
   "textures": {
-    "layer0": "cfrsignals:item/signal_base"
+    "particle": "cfrsignals:block/mast/concrete"
+  },
+  "children": {
+    "footing": {
+      "parent": "cfrsignals:block/mast/concrete_base"
+    },
+    "mast": {
+      "parent": "cfrsignals:block/mast/concrete_red_segment"
+    },
+    "cabinet": {
+      "parent": "cfrsignals:block/attachments/electrical_box"
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [22, 210, 0],
+      "translation": [0, 0.952, 0],
+      "scale": [0.709, 0.709, 0.709]
+    }
   }
 }

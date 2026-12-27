@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "cfrsignals:catenary_cantilever"
+    },
+    {
+      "item": "cfrsignals:catenary_cantilever"
+    }
+  ],
+  "result": {
+    "id": "cfrsignals:catenary_double_cantilever",
+    "count": 1
+  }
+}

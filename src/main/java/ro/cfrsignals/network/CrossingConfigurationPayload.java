@@ -1,5 +1,7 @@
 package ro.cfrsignals.network;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -8,8 +10,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import ro.cfrsignals.CFRSignals;
 import ro.cfrsignals.config.CFRCrossingSettings;
+import ro.cfrsignals.railway.CFRCrossingGroups;
+import ro.cfrsignals.railway.CFRLevelCrossing;
 
 public final class CrossingConfigurationPayload {
+    public static final double COVERAGE_VIEW_DISTANCE =
+            CFRCrossingGroups.MAX_RANGE * Math.sqrt(2) + CFRCrossingGroups.MAX_SPAN + 16;
+
     private CrossingConfigurationPayload() {
     }
 
@@ -62,6 +69,37 @@ public final class CrossingConfigurationPayload {
 
         @Override
         public Type<Link> type() {
+            return TYPE;
+        }
+    }
+
+    public record RequestCoverage(BlockPos pos) implements CustomPacketPayload {
+        public static final Type<RequestCoverage> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(CFRSignals.MOD_ID, "request_crossing_coverage"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, RequestCoverage> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, RequestCoverage::pos, RequestCoverage::new
+        );
+
+        @Override
+        public Type<RequestCoverage> type() {
+            return TYPE;
+        }
+    }
+
+    public record Coverage(BlockPos anchor, List<BlockPos> posts, List<BlockPos> rails, List<BlockPos> warningStarts)
+            implements CustomPacketPayload {
+        public static final Type<Coverage> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(CFRSignals.MOD_ID, "crossing_coverage"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Coverage> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, Coverage::anchor,
+                BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list(CFRCrossingGroups.MAX_POSTS)), Coverage::posts,
+                BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list(CFRLevelCrossing.MAX_COVERAGE_BLOCKS)), Coverage::rails,
+                BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list(CFRLevelCrossing.MAX_COVERAGE_BLOCKS)), Coverage::warningStarts,
+                Coverage::new
+        );
+
+        @Override
+        public Type<Coverage> type() {
             return TYPE;
         }
     }

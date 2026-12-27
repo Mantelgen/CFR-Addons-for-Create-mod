@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"cfrsignals:block/catenary/galvanized","metal":"cfrsignals:block/catenary/galvanized","bolts":"cfrsignals:block/catenary/fasteners"},
+  "elements": [
+    {"name":"Bolted end plate","from":[7.86,6.62,6.729],"to":[9.05,9.38,9.271],"faces":{"north":{"uv":[0,0,16,16],"texture":"#bolts"},"east":{"uv":[0,0,16,16],"texture":"#bolts"},"south":{"uv":[0,0,16,16],"texture":"#bolts"},"west":{"uv":[0,0,16,16],"texture":"#bolts"},"up":{"uv":[0,0,16,16],"texture":"#bolts"},"down":{"uv":[0,0,16,16],"texture":"#bolts"}}},
+    {"name":"Pin and socket","from":[8.93,7.05,7.1226],"to":[9.83,8.95,8.8774],"faces":{"north":{"uv":[7.5,0,8.5,2],"texture":"#metal"},"east":{"uv":[6.5,0,9.5,2],"texture":"#metal"},"south":{"uv":[7.5,0,8.5,2],"texture":"#metal"},"west":{"uv":[6.5,0,9.5,2],"texture":"#metal"},"up":{"uv":[7.5,0,8.5,3],"texture":"#metal"},"down":{"uv":[7.5,0,8.5,3],"texture":"#metal"}}}
+  ]
+}

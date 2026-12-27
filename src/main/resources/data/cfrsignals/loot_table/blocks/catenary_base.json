@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cfrsignals:catenary_base"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "cfrsignals:blocks/catenary_base"
+}

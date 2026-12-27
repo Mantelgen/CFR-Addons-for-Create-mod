@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"cfrsignals:block/catenary/galvanized","metal":"cfrsignals:block/catenary/galvanized","bolts":"cfrsignals:block/catenary/fasteners"},
+  "elements": [
+    {"name":"Steady arm clamp","from":[7.05,6.66,6.65],"to":[8.95,9.34,9.35],"faces":{"north":{"uv":[0,0,16,16],"texture":"#bolts"},"east":{"uv":[0,0,16,16],"texture":"#bolts"},"south":{"uv":[0,0,16,16],"texture":"#bolts"},"west":{"uv":[0,0,16,16],"texture":"#bolts"},"up":{"uv":[0,0,16,16],"texture":"#bolts"},"down":{"uv":[0,0,16,16],"texture":"#bolts"}}},
+    {"name":"Forged steady arm pin","from":[8.95,7.32,7.32],"to":[9.63,8.68,8.68],"faces":{"north":{"uv":[7.5,0,8.5,2],"texture":"#metal"},"east":{"uv":[7,0,9,2],"texture":"#metal"},"south":{"uv":[7.5,0,8.5,2],"texture":"#metal"},"west":{"uv":[7,0,9,2],"texture":"#metal"},"up":{"uv":[7.5,0,8.5,2],"texture":"#metal"},"down":{"uv":[7.5,0,8.5,2],"texture":"#metal"}}}
+  ]
+}

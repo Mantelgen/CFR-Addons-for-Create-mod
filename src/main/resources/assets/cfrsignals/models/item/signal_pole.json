@@ -1,6 +1,57 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
   "textures": {
-    "layer0": "cfrsignals:item/signal_pole"
+    "particle": "cfrsignals:block/mast/red_paint"
+  },
+  "children": {
+    "red": {
+      "parent": "cfrsignals:block/mast/concrete_red_segment",
+      "transform": {
+        "origin": "center",
+        "translation": [0, -0.25, 0],
+        "scale": [1.25, 0.5, 1.25]
+      }
+    },
+    "white": {
+      "parent": "cfrsignals:block/mast/concrete_white_segment",
+      "transform": {
+        "origin": "center",
+        "translation": [0, 0.25, 0],
+        "scale": [1.25, 0.5, 1.25]
+      }
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [22, 205, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.813, 0.813, 0.813]
+    },
+    "ground": {
+      "rotation": [0, 205, 0],
+      "translation": [0, 3.0, 0],
+      "scale": [0.25, 0.25, 0.25]
+    },
+    "fixed": {
+      "rotation": [0, 205, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.65, 0.65, 0.65]
+    },
+    "thirdperson_righthand": {
+      "rotation": [65, 25, 0],
+      "translation": [0, 1.5, 0],
+      "scale": [0.33, 0.33, 0.33]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 205, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.45, 0.45, 0.45]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 25, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.45, 0.45, 0.45]
+    }
   }
 }

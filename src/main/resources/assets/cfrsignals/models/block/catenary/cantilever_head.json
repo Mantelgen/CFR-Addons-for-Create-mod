@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {"particle": "cfrsignals:block/catenary/galvanized"},
+  "children": {
+    "mast": {"parent":"cfrsignals:block/catenary/mast","transform":{"origin":"center","translation":[0,0.909375,0],"scale":[1,2.81875,1]}},
+    "lower_collar": {"parent":"cfrsignals:block/catenary/cantilever_collar"},
+    "upper_collar": {"parent":"cfrsignals:block/catenary/cantilever_collar","transform":{"origin":"center","translation":[0,1.875,0]}},
+    "top": {"parent":"cfrsignals:block/catenary/cantilever_mast_top","transform":{"origin":"center","translation":[0,2.125,0]}}
+  }
+}

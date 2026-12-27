@@ -9,7 +9,6 @@ import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.UUID;
 
-import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.entity.TravellingPoint;
 import com.simibubi.create.content.trains.graph.TrackEdge;
@@ -26,37 +25,48 @@ import ro.cfrsignals.config.SignalFacing;
 
 /** Reads Create's railway graph without inserting a signal or splitting a signal group. */
 public final class CFRLevelCrossing {
+    public static final int MAX_COVERAGE_BLOCKS = 8192;
     private static final int SEARCH_DISTANCE = 6;
     private static final double MAX_ROAD_OFFSET = 12;
     private static final double CLEARANCE = 4;
     private static final double DISTANCE_EPSILON = 1e-6;
+    private static final double BOUNDARY_SAMPLE_OFFSET = 0.001;
     private final TrackGraph graph;
     private final TrackNode first;
     private final TrackNode second;
+    private final TrackEdge crossingEdge;
     private final double position;
     private final double distanceScale;
     private final float automaticAngle;
     private final BlockPos rail;
     private final int range;
-    private final Map<TrackNode, Double> distances = new HashMap<>();
+    private Map<TrackNode, Double> distances;
 
     private CFRLevelCrossing(TrackGraphLocation location, TrackNode first, TrackNode second, TrackEdge edge,
             double projectedPosition, float automaticAngle, BlockPos rail, int range) {
         graph = location.graph;
         this.first = first;
         this.second = second;
+        crossingEdge = edge;
         distanceScale = distanceScale(edge);
         position = projectedPosition * distanceScale;
         this.automaticAngle = automaticAngle;
         this.rail = rail;
         this.range = range;
+    }
+
+    private Map<TrackNode, Double> distances() {
+        if (distances != null) {
+            return distances;
+        }
         // Walk outward in both directions. The distance is along the rails, including curves.
+        var discovered = new HashMap<TrackNode, Double>();
         var queue = new PriorityQueue<NodeDistance>();
         queue.add(new NodeDistance(first, position));
-        queue.add(new NodeDistance(second, edge.getLength() * distanceScale - position));
+        queue.add(new NodeDistance(second, crossingEdge.getLength() * distanceScale - position));
         while (!queue.isEmpty()) {
             var next = queue.remove();
-            if (distances.putIfAbsent(next.node, next.distance) != null) {
+            if (discovered.putIfAbsent(next.node, next.distance) != null) {
                 continue;
             }
             var connections = graph.getConnectionsFrom(next.node);
@@ -67,11 +77,13 @@ public final class CFRLevelCrossing {
                 TrackEdge connection = entry.getValue();
                 double length = next.distance + connection.getLength() * distanceScale(connection);
                 if (length <= range + DISTANCE_EPSILON && !connection.isInterDimensional()
-                        && !distances.containsKey(entry.getKey())) {
+                        && !discovered.containsKey(entry.getKey())) {
                     queue.add(new NodeDistance(entry.getKey(), length));
                 }
             }
         }
+        distances = discovered;
+        return distances;
     }
 
     public static List<CFRLevelCrossing> find(Level level, BlockPos post, Direction facing, SignalFacing orientation,
@@ -239,10 +251,88 @@ public final class CFRLevelCrossing {
         return rail;
     }
 
-    public Detection detect(Set<UUID> previouslyApproaching) {
-        var approaching = new HashSet<UUID>();
+    public TrackGraph graph() {
+        return graph;
+    }
+
+    public static Coverage coverage(List<CFRLevelCrossing> tracks) {
+        Set<BlockPos> blocks = new HashSet<>();
+        Set<BlockPos> warningStarts = new HashSet<>();
+        for (var track : tracks) {
+            track.addCoverage(blocks, warningStarts, tracks);
+        }
+        blocks.removeAll(warningStarts);
+        return new Coverage(blocks.stream().sorted().toList(), warningStarts.stream().sorted().toList());
+    }
+
+    private void addCoverage(Set<BlockPos> blocks, Set<BlockPos> warningStarts, List<CFRLevelCrossing> tracks) {
+        double length = crossingEdge.getLength();
+        double start = (position - range) / distanceScale;
+        double end = (position + range) / distanceScale;
+        sampleCoverage(blocks, crossingEdge, Math.max(0, start), Math.min(length, end));
+        markWarningStart(warningStarts, tracks, first, second, crossingEdge, start, 1);
+        markWarningStart(warningStarts, tracks, first, second, crossingEdge, end, -1);
+        for (var entry : distances().entrySet()) {
+            double remaining = range - entry.getValue();
+            if (remaining <= 0 || blocks.size() >= MAX_COVERAGE_BLOCKS) {
+                continue;
+            }
+            var connections = graph.getConnectionsFrom(entry.getKey());
+            if (connections == null) {
+                continue;
+            }
+            for (var connection : connections.entrySet()) {
+                TrackEdge edge = connection.getValue();
+                if (!edge.isInterDimensional() && edge != crossingEdge
+                        && !(entry.getKey() == second && connection.getKey() == first)) {
+                    double limit = remaining / distanceScale(edge);
+                    sampleCoverage(blocks, edge, 0, Math.min(edge.getLength(), limit));
+                    markWarningStart(warningStarts, tracks, entry.getKey(), connection.getKey(), edge, limit, -1);
+                }
+            }
+        }
+    }
+
+    private void markWarningStart(Set<BlockPos> warningStarts, List<CFRLevelCrossing> tracks,
+            TrackNode from, TrackNode to, TrackEdge edge, double positionOnEdge, int direction) {
+        double length = edge.getLength();
+        if (length <= DISTANCE_EPSILON || positionOnEdge < -DISTANCE_EPSILON
+                || positionOnEdge > length + DISTANCE_EPSILON || warningStarts.size() >= MAX_COVERAGE_BLOCKS) {
+            return;
+        }
+        // Check the direction of approach on either side of the threshold. Another
+        // linked post may already cover this approach before it reaches this point.
+        double inside = positionOnEdge + direction * BOUNDARY_SAMPLE_OFFSET;
+        double outside = positionOnEdge - direction * BOUNDARY_SAMPLE_OFFSET;
+        if (!warningFor(from, to, edge, inside, direction, 0)
+                || tracks.stream().anyMatch(track -> track.graph == graph
+                        && track.warningFor(from, to, edge, outside, direction, 0))) {
+            return;
+        }
+        warningStarts.add(coverageBlock(edge, Math.clamp(inside, 0, length) / length));
+    }
+
+    private void sampleCoverage(Set<BlockPos> blocks, TrackEdge edge, double start, double end) {
+        double length = edge.getLength();
+        if (length <= DISTANCE_EPSILON) {
+            return;
+        }
+        int samples = Math.max(1, (int) Math.ceil((end - start) * 3));
+        for (int i = 0; i <= samples && blocks.size() < MAX_COVERAGE_BLOCKS; i++) {
+            double position = Math.fma(i / (double) samples, end - start, start);
+            blocks.add(coverageBlock(edge, position / length));
+        }
+    }
+
+    private BlockPos coverageBlock(TrackEdge edge, double fraction) {
+        Vec3 point = edge.getPosition(graph, fraction);
+        return BlockPos.containing(point.x, point.y + BOUNDARY_SAMPLE_OFFSET, point.z);
+    }
+
+    public Detection detect(Set<UUID> previouslyApproaching, Iterable<Train> trains) {
+        Set<UUID> approaching = null;
         boolean occupied = false;
-        for (Train train : Create.RAILWAYS.trains.values()) {
+        for (Train train : trains) {
             if (train.graph != graph || train.derailed) {
                 continue;
             }
@@ -252,6 +342,9 @@ public final class CFRLevelCrossing {
                 var trailing = carriage.getTrailingPoint();
                 double holdRadius = waiting ? range : 0;
                 if (warningFor(leading, train.speed, holdRadius) || warningFor(trailing, train.speed, holdRadius)) {
+                    if (approaching == null) {
+                        approaching = new HashSet<>();
+                    }
                     approaching.add(train.id);
                     occupied = true;
                     break;
@@ -260,18 +353,22 @@ public final class CFRLevelCrossing {
                         || crossingOffset(leading) * crossingOffset(trailing) < 0;
             }
         }
-        return new Detection(approaching, occupied);
+        return approaching == null ? (occupied ? Detection.OCCUPIED : Detection.CLEAR) : new Detection(approaching, true);
     }
 
     private double crossingOffset(TravellingPoint point) {
         if (point == null || point.edge == null) {
             return Double.NaN;
         }
-        if (point.node1 == first && point.node2 == second) {
-            return point.position * distanceScale - position;
+        return crossingOffset(point.node1, point.node2, point.edge, point.position);
+    }
+
+    private double crossingOffset(TrackNode from, TrackNode to, TrackEdge edge, double positionOnEdge) {
+        if (from == first && to == second) {
+            return positionOnEdge * distanceScale - position;
         }
-        if (point.node1 == second && point.node2 == first) {
-            return (point.edge.getLength() - point.position) * distanceScale - position;
+        if (from == second && to == first) {
+            return (edge.getLength() - positionOnEdge) * distanceScale - position;
         }
         return Double.NaN;
     }
@@ -280,14 +377,20 @@ public final class CFRLevelCrossing {
         if (point == null || point.edge == null || point.edge.isInterDimensional()) {
             return false;
         }
-        double offset = crossingOffset(point);
+        return warningFor(point.node1, point.node2, point.edge, point.position, speed, holdRadius);
+    }
+
+    private boolean warningFor(TrackNode from, TrackNode to, TrackEdge edge, double positionOnEdge,
+            double speed, double holdRadius) {
+        double offset = crossingOffset(from, to, edge, positionOnEdge);
         if (!Double.isNaN(offset)) {
-            return withinWarningZone(offset, point.node1 == first ? speed : -speed, range, holdRadius);
+            return withinWarningZone(offset, from == first ? speed : -speed, range, holdRadius);
         }
-        double scale = distanceScale(point.edge);
-        return withinWarningZoneOnEdge(distances.getOrDefault(point.node1, Double.POSITIVE_INFINITY),
-                distances.getOrDefault(point.node2, Double.POSITIVE_INFINITY),
-                point.edge.getLength() * scale, point.position * scale, speed, range, holdRadius);
+        double scale = distanceScale(edge);
+        var distances = distances();
+        return withinWarningZoneOnEdge(distances.getOrDefault(from, Double.POSITIVE_INFINITY),
+                distances.getOrDefault(to, Double.POSITIVE_INFINITY),
+                edge.getLength() * scale, positionOnEdge * scale, speed, range, holdRadius);
     }
 
     static boolean withinWarningZone(double distance, double speed, int range, double holdRadius) {
@@ -309,6 +412,11 @@ public final class CFRLevelCrossing {
     }
 
     public record Detection(Set<UUID> approaching, boolean occupied) {
+        private static final Detection CLEAR = new Detection(Set.of(), false);
+        private static final Detection OCCUPIED = new Detection(Set.of(), true);
+    }
+
+    public record Coverage(List<BlockPos> rails, List<BlockPos> warningStarts) {
     }
 
     public record PostOrientation(BlockPos pos, Vec3 front) {

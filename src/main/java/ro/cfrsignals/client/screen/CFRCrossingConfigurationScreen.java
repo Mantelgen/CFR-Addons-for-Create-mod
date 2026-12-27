@@ -1,47 +1,32 @@
 package ro.cfrsignals.client.screen;
 
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.IntStream;
 
-import com.mojang.math.Axis;
-import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.widget.IconButton;
-import net.createmod.catnip.gui.AbstractSimiScreen;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector3f;
-import org.lwjgl.glfw.GLFW;
 import ro.cfrsignals.blockentity.CFRLevelCrossingBlockEntity;
+import ro.cfrsignals.client.renderer.CFRCrossingCoverage;
 import ro.cfrsignals.client.renderer.CFRLevelCrossingRenderer;
 import ro.cfrsignals.config.CFRCrossingSettings;
 import ro.cfrsignals.config.SignalFacing;
 import ro.cfrsignals.network.CrossingConfigurationPayload;
+import ro.cfrsignals.railway.CFRCrossingBarrier;
 import ro.cfrsignals.railway.CFRCrossingGroups;
 
-public final class CFRCrossingConfigurationScreen extends AbstractSimiScreen {
+public final class CFRCrossingConfigurationScreen extends CFRConfigurationScreen {
     private static final String KEY = "screen.cfrsignals.crossing.";
-    private static final String SIGNAL_KEY = "screen.cfrsignals.signal_configuration.";
-    private static final int WIDTH = 300;
-    private static final int HEIGHT = 202;
-    private static final int FOOTER = 178;
-    private static final int PREVIEW_BOTTOM = FOOTER - 3;
-    private static final int PREVIEW_X = 126;
+    private static final int RANGE_SPAN = CFRCrossingGroups.MAX_RANGE - CFRCrossingGroups.MIN_RANGE;
     private static final List<Integer> LENGTHS = IntStream.rangeClosed(
             CFRCrossingSettings.MIN_LENGTH, CFRCrossingSettings.MAX_LENGTH).boxed().toList();
 
     private final CrossingConfigurationPayload.Open initial;
-    private CycleButton<Boolean> barrierButton;
-    private CycleButton<Integer> lengthButton;
-    private CycleButton<Boolean> sideButton;
-    private CycleButton<SignalFacing> facingButton;
-    private AbstractSliderButton rangeSlider;
     private boolean barrier;
     private int length;
     private boolean right;
@@ -61,78 +46,76 @@ public final class CFRCrossingConfigurationScreen extends AbstractSimiScreen {
 
     @Override
     protected void init() {
-        setWindowSize(WIDTH, HEIGHT);
         super.init();
-        int x = guiLeft + 10;
-        int y = guiTop;
-        barrierButton = addRenderableWidget(CycleButton.<Boolean>builder(
-                        value -> Component.translatable(KEY + (value ? "with_barrier" : "lights_only")))
-                .withValues(true, false).withInitialValue(barrier).displayOnlyValue()
-                .create(x, y + 31, 106, 17, Component.translatable(KEY + "mode"), (button, value) -> {
-                    barrier = value;
-                    updateWidgets();
-                }));
-        lengthButton = addRenderableWidget(CycleButton.<Integer>builder(
-                        value -> Component.translatable(KEY + "blocks", value))
-                .withValues(LENGTHS).withInitialValue(length).displayOnlyValue()
-                .create(x, y + 62, 106, 17, Component.translatable(KEY + "length"), (button, value) -> length = value));
-        sideButton = addRenderableWidget(CycleButton.<Boolean>builder(
-                        value -> Component.translatable(KEY + (value ? "right" : "left")))
-                .withValues(false, true).withInitialValue(right).displayOnlyValue()
-                .create(x, y + 93, 106, 17, Component.translatable(KEY + "side"), (button, value) -> right = value));
-        sideButton.setTooltip(Tooltip.create(Component.translatable(KEY + "side.tooltip")));
-        facingButton = addRenderableWidget(CycleButton.<SignalFacing>builder(
-                        value -> Component.translatable(SIGNAL_KEY + "facing." + value.getSerializedName()))
-                .withValues(SignalFacing.values()).withInitialValue(facing).displayOnlyValue()
-                .create(x, y + 124, 106, 17, Component.translatable(KEY + "angle"), (button, value) -> facing = value));
-        facingButton.setTooltip(Tooltip.create(Component.translatable(KEY + "angle.tooltip")));
-        int rangeSpan = CFRCrossingGroups.MAX_RANGE - CFRCrossingGroups.MIN_RANGE;
-        rangeSlider = addRenderableWidget(new AbstractSliderButton(x, y + 155, 106, 17,
-                Component.translatable(KEY + "blocks", range), (range - CFRCrossingGroups.MIN_RANGE) / (double) rangeSpan) {
-            @Override
-            protected void updateMessage() {
-                setMessage(Component.translatable(KEY + "blocks", range));
-            }
+        int left = guiLeft + LEFT;
+        int top = guiTop + PREVIEW_TOP;
+        addRenderableWidget(new Choice(left, top, 67, modeName(true), barrier, () -> selectMode(true)));
+        addRenderableWidget(new Choice(left + 69, top, 68, modeName(false), !barrier, () -> selectMode(false)));
 
-            @Override
-            protected void applyValue() {
-                range = CFRCrossingGroups.MIN_RANGE + (int) Math.round(value * rangeSpan);
-            }
-        });
-        rangeSlider.setTooltip(Tooltip.create(Component.translatable(KEY + "range.tooltip")));
-        IconButton back = new IconButton(guiLeft + WIDTH - 51, guiTop + FOOTER + 3, AllIcons.I_CONFIG_BACK);
-        back.setToolTip(Component.translatable(SIGNAL_KEY + "cancel.tooltip"));
-        back.withCallback(this::onClose);
-        addRenderableWidget(back);
-        IconButton apply = new IconButton(guiLeft + WIDTH - 28, guiTop + FOOTER + 3, AllIcons.I_CONFIRM);
-        apply.green = true;
-        apply.setToolTip(Component.translatable(SIGNAL_KEY + "apply.tooltip"));
-        apply.withCallback(this::applyChanges);
-        addRenderableWidget(apply);
-        var link = Button.builder(Component.translatable(KEY + "link"), button -> changeLink(false))
-                .bounds(x, guiTop + FOOTER + 4, 88, 16).build();
-        link.setTooltip(Tooltip.create(Component.translatable(KEY + "link.tooltip")));
-        addRenderableWidget(link);
-        if (initial.postCount() > 1) {
-            var unlink = Button.builder(Component.translatable(KEY + "unlink"), button -> changeLink(true))
-                    .bounds(x + 94, guiTop + FOOTER + 4, 88, 16).build();
-            unlink.setTooltip(Tooltip.create(Component.translatable(KEY + "unlink.tooltip")));
-            addRenderableWidget(unlink);
+        addValue(0, "length", LENGTHS, length, CFRCrossingConfigurationScreen::blockCount,
+                value -> length = value, barrier);
+        addValue(1, "side", List.of(false, true), right,
+                value -> Component.translatable(KEY + (value ? "right" : "left")), value -> right = value, barrier)
+                .setTooltip(Tooltip.create(Component.translatable(KEY + "side.tooltip")));
+        addValue(2, "angle", List.of(SignalFacing.values()), facing,
+                value -> Component.translatable(SIGNAL_KEY + "facing." + value.getSerializedName()),
+                value -> facing = value, true)
+                .setTooltip(Tooltip.create(Component.translatable(KEY + "angle.tooltip")));
+        var approach = addRenderableWidget(new RangeSlider());
+        approach.setTooltip(Tooltip.create(Component.translatable(KEY + "range.tooltip")));
+        addValue(4, barrier ? "preview" : "preview_status", List.of(false, true), lowered,
+                this::previewStateName, value -> lowered = value, true);
+
+        boolean linked = initial.postCount() > 1;
+        addAction(left, guiTop + 124, linked ? 67 : LIST_WIDTH, "link", "link.tooltip", () -> changeLink(false));
+        if (linked) {
+            addAction(left + 69, guiTop + 124, 68, "unlink", "unlink.tooltip", () -> changeLink(true));
         }
-        addRenderableWidget(CycleButton.<Boolean>builder(
-                        value -> Component.translatable(KEY + (value ? "lowered" : "raised")))
-                .withValues(true, false).withInitialValue(lowered).displayOnlyValue()
-                .create(guiLeft + PREVIEW_X + 5, y + PREVIEW_BOTTOM - 20, 80, 16, Component.translatable(KEY + "preview"),
-                        (button, value) -> lowered = value));
-        updateWidgets();
+        boolean showingCoverage = CFRCrossingCoverage.showing(initial.pos());
+        addAction(left, guiTop + 141, LIST_WIDTH, showingCoverage ? "hide_coverage" : "show_coverage",
+                showingCoverage ? "coverage.hide" : "coverage.show", this::toggleCoverage);
+
+        addFooterButtons();
     }
 
-    private void updateWidgets() {
-        lengthButton.active = barrier;
-        sideButton.active = barrier;
+    private <T> CreateValueButton<T> addValue(int row, String label, List<T> values, T current,
+            Function<T, Component> formatter, Consumer<T> responder, boolean enabled) {
+        var control = new CreateValueButton<>(guiLeft + LEFT, rowY(row), LIST_WIDTH, ROW_HEIGHT,
+                values, current, formatter, responder, Component.translatable(KEY + label));
+        control.active = enabled;
+        return addRenderableWidget(control);
     }
 
-    private void applyChanges() {
+    private void addAction(int x, int y, int width, String label, String tooltip, Runnable action) {
+        var button = new Choice(x, y, width, Component.translatable(KEY + label), false, action);
+        button.setTooltip(Tooltip.create(Component.translatable(KEY + tooltip)));
+        addRenderableWidget(button);
+    }
+
+    private void selectMode(boolean withBarrier) {
+        if (barrier != withBarrier) {
+            barrier = withBarrier;
+            rebuildWidgets();
+        }
+    }
+
+    private static Component modeName(boolean withBarrier) {
+        return Component.translatable(KEY + (withBarrier ? "with_barrier" : "lights_only"));
+    }
+
+    private static Component blockCount(int value) {
+        return Component.translatable(KEY + "blocks", value);
+    }
+
+    private Component previewStateName(boolean warning) {
+        if (barrier) {
+            return Component.translatable(KEY + (warning ? "lowered" : "raised"));
+        }
+        return Component.translatable(KEY + (warning ? "preview_warning" : "preview_clear"));
+    }
+
+    @Override
+    protected void applyChanges() {
         sendChanges();
         onClose();
     }
@@ -149,77 +132,74 @@ public final class CFRCrossingConfigurationScreen extends AbstractSimiScreen {
         onClose();
     }
 
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
-            applyChanges();
-            return true;
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+    private void toggleCoverage() {
+        sendChanges();
+        CFRCrossingCoverage.toggle(initial.pos());
+        onClose();
     }
 
     @Override
     protected void renderWindow(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        CFRSignalConfigurationScreen.drawScheduleFrame(graphics, guiLeft, guiTop, WIDTH, HEIGHT, FOOTER);
-        graphics.drawString(font, title, guiLeft + 10, guiTop + 4, 0xFF3D3834, false);
-        String coordinates = initial.pos().toShortString();
-        graphics.drawString(font, coordinates, guiLeft + WIDTH - 10 - font.width(coordinates), guiTop + 4,
-                0xFF554F48, false);
-        drawLabel(graphics, barrierButton, "mode");
-        drawLabel(graphics, lengthButton, "length");
-        drawLabel(graphics, sideButton, "side");
-        drawLabel(graphics, facingButton, "angle");
-        drawLabel(graphics, rangeSlider, "range");
-        int x = guiLeft + PREVIEW_X;
-        int y = guiTop + 21;
-        int rightEdge = guiLeft + WIDTH - 9;
-        graphics.fill(x, y, rightEdge, guiTop + PREVIEW_BOTTOM, 0xFF4A626C);
-        graphics.fill(x + 1, y + 1, rightEdge - 1, guiTop + PREVIEW_BOTTOM - 1, 0xFF233B46);
-        for (int line = x + 12; line < rightEdge - 1; line += 12) {
-            graphics.fill(line, y + 1, line + 1, guiTop + PREVIEW_BOTTOM - 2, 0xFF2D4854);
-        }
-        for (int line = y + 12; line < guiTop + PREVIEW_BOTTOM - 2; line += 12) {
-            graphics.fill(x + 1, line, rightEdge - 1, line + 1, 0xFF2D4854);
-        }
-        renderPreview(graphics, x + 2, y + 2, rightEdge - 2, guiTop + PREVIEW_BOTTOM - 22);
-        if (initial.postCount() > 1) {
-            var count = Component.translatable(KEY + "post_count", initial.postCount());
-            graphics.drawString(font, count, rightEdge - 6 - font.width(count), guiTop + PREVIEW_BOTTOM - 16,
-                    0xFFC9DEE5, false);
-        }
+        drawConfigurationFrame(graphics, initial.pos());
+        var group = initial.postCount() > 1 ? Component.translatable(KEY + "post_count", initial.postCount())
+                : Component.translatable(KEY + "single_post");
+        graphics.drawString(font, group, guiLeft + LEFT + 4, guiTop + 113, 0xFFD8E5E8, false);
+        drawPreviewFrame(graphics, modeName(barrier));
+        renderPreview(graphics);
     }
 
-    private void drawLabel(GuiGraphics graphics, AbstractWidget button, String key) {
-        graphics.drawString(font, Component.translatable(KEY + key), button.getX(), button.getY() - 10,
-                button.active ? 0xFFF2F0EA : 0xFFB4B5B6, false);
-    }
-
-    private void renderPreview(GuiGraphics graphics, int left, int top, int rightEdge, int bottom) {
-        Minecraft client = Minecraft.getInstance();
-        if (client.level == null
-                || !(client.level.getBlockEntity(initial.pos()) instanceof CFRLevelCrossingBlockEntity crossing)
-                || !(client.getBlockEntityRenderDispatcher().getRenderer(crossing) instanceof CFRLevelCrossingRenderer renderer)) {
+    private void renderPreview(GuiGraphics graphics) {
+        if (minecraft.level == null
+                || !(minecraft.level.getBlockEntity(initial.pos()) instanceof CFRLevelCrossingBlockEntity crossing)
+                || !(minecraft.getBlockEntityRenderDispatcher().getRenderer(crossing) instanceof CFRLevelCrossingRenderer renderer)) {
             return;
         }
         var settings = new CFRCrossingSettings(length, right, facing);
-        float extent = barrier && !lowered ? Math.max(3.9F, length + 1.1F) : 3.9F;
-        float scale = Math.min((bottom - top - 8F) / extent,
-                barrier && lowered ? (rightEdge - left - 12F) / (length + 2) : 24);
-        float xOffset = barrier && lowered ? (0.4375F + length / 2F) * (right ? -1 : 1) : 0;
-        var center = new Vector3f(xOffset, extent / 2, 0);
+        float extent = barrier && !lowered ? Math.max(3.9F, length + 1.25F) : 3.9F;
+        float scale = Math.min((VIEWPORT_BOTTOM - VIEWPORT_TOP - 12F) / extent,
+                barrier && lowered ? (PREVIEW_WIDTH - 18F) / (length + 2) : 26);
+        float xOffset = barrier && lowered ? (float) ((CFRCrossingBarrier.PIVOT_X - 0.5 + length) / 2) : 0;
+        var center = new Vector3f(right ? -xOffset : xOffset, extent / 2, 0);
         center.rotateY((float) Math.toRadians(settings.angle(crossing.automaticAngle())));
 
-        graphics.enableScissor(left, top, rightEdge, bottom);
-        graphics.pose().pushPose();
-        graphics.pose().translate((left + rightEdge) / 2F, (top + bottom) / 2F, 300);
-        graphics.pose().scale(-scale, -scale, -scale);
-        graphics.pose().mulPose(Axis.XP.rotationDegrees(-12));
-        graphics.pose().mulPose(Axis.YP.rotationDegrees(-17));
+        beginPreview(graphics, scale);
         graphics.pose().translate(-0.5F - center.x, -center.y, -0.5F - center.z);
-        var buffer = client.renderBuffers().bufferSource();
+        var buffer = minecraft.renderBuffers().bufferSource();
         renderer.renderPreview(crossing, settings, barrier, lowered, graphics.pose(), buffer);
         buffer.endBatch();
-        graphics.pose().popPose();
-        graphics.disableScissor();
+        endPreview(graphics);
+    }
+
+    private final class RangeSlider extends AbstractSliderButton {
+        RangeSlider() {
+            super(guiLeft + LEFT + VALUE_COLUMN, rowY(3), LIST_WIDTH - VALUE_COLUMN - 1, ROW_HEIGHT,
+                    blockCount(range), (range - CFRCrossingGroups.MIN_RANGE) / (double) RANGE_SPAN);
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(blockCount(range));
+        }
+
+        @Override
+        protected void applyValue() {
+            range = CFRCrossingGroups.MIN_RANGE + (int) Math.round(value * RANGE_SPAN);
+        }
+
+        @Override
+        public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            int x = getX();
+            int y = getY();
+            drawSettingRow(graphics, x - VALUE_COLUMN, y, Component.translatable(KEY + "range"), true, isFocused());
+            panel(graphics, x, y + 1, width, height - 2, isHoveredOrFocused() ? 0xFF9EADBA : 0xFF65696B,
+                    0xFF303437, 0xFF292D30);
+            drawFittedText(graphics, getMessage(), x + 5, y + 2, width - 10, BRASS, true);
+            int start = x + 4;
+            int end = x + width - 4;
+            int handle = start + (int) Math.round((end - start) * value);
+            graphics.fill(start, y + 11, end, y + 12, 0xFF5C6265);
+            graphics.fill(start, y + 11, handle, y + 12, BRASS);
+            graphics.fill(handle - 1, y + 10, handle + 1, y + 13, BRASS);
+        }
     }
 }

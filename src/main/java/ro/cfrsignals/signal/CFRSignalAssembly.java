@@ -23,12 +23,13 @@ public final class CFRSignalAssembly {
     }
 
     public static Result inspect(BlockGetter level, BlockPos headPosition, Direction headFacing) {
-        BlockPos.MutableBlockPos cursor = headPosition.below().mutable();
+        BlockPos.MutableBlockPos cursor = headPosition.mutable().move(Direction.DOWN);
+        var poleBlock = CFRBlocks.SIGNAL_POLE.get();
+        BlockState support = level.getBlockState(cursor);
         int poles = 0;
 
-        while (level.getBlockState(cursor).is(CFRBlocks.SIGNAL_POLE.get())) {
-            BlockState pole = level.getBlockState(cursor);
-            if (pole.getValue(CFRSignalPoleBlock.FACING) != headFacing) {
+        while (support.is(poleBlock)) {
+            if (support.getValue(CFRSignalPoleBlock.FACING) != headFacing) {
                 return new Result(Status.MISALIGNED, poles);
             }
             poles++;
@@ -36,17 +37,17 @@ public final class CFRSignalAssembly {
                 return new Result(Status.TOO_TALL, poles);
             }
             cursor.move(Direction.DOWN);
+            support = level.getBlockState(cursor);
         }
 
         if (poles < MIN_POLES) {
             return new Result(Status.NO_POLE, poles);
         }
 
-        BlockState base = level.getBlockState(cursor);
-        if (!base.is(CFRBlocks.SIGNAL_BASE.get())) {
+        if (!support.is(CFRBlocks.SIGNAL_BASE.get())) {
             return new Result(Status.NO_BASE, poles);
         }
-        if (base.getValue(CFRSignalBaseBlock.FACING) != headFacing) {
+        if (support.getValue(CFRSignalBaseBlock.FACING) != headFacing) {
             return new Result(Status.MISALIGNED, poles);
         }
         return new Result(Status.COMPLETE, poles);
@@ -71,17 +72,18 @@ public final class CFRSignalAssembly {
             return new Result(Status.MISALIGNED, 0);
         }
 
-        BlockPos.MutableBlockPos cursor = headPosition.below().mutable();
+        BlockPos.MutableBlockPos cursor = headPosition.mutable().move(Direction.DOWN);
         int supportSegments = 0;
         int physicalPoles = 0;
+        BlockState state;
         while (true) {
-            BlockState state = level.getBlockState(cursor);
+            state = level.getBlockState(cursor);
             if (state.is(CFRBlocks.SIGNAL_POLE.get())) {
                 if (state.getValue(CFRSignalPoleBlock.FACING) != headFacing) {
                     return new Result(Status.MISALIGNED, physicalPoles);
                 }
                 physicalPoles++;
-            } else if (isInlineHead(level, cursor)) {
+            } else if (isInlineHead(level, cursor, state)) {
                 if (state.getValue(CFRSignalBlock.FACING) != headFacing) {
                     return new Result(Status.MISALIGNED, physicalPoles);
                 }
@@ -98,18 +100,20 @@ public final class CFRSignalAssembly {
         if (physicalPoles < MIN_POLES) {
             return new Result(Status.NO_POLE, physicalPoles);
         }
-        BlockState base = level.getBlockState(cursor);
-        if (!base.is(CFRBlocks.SIGNAL_BASE.get())) {
+        if (!state.is(CFRBlocks.SIGNAL_BASE.get())) {
             return new Result(Status.NO_BASE, physicalPoles);
         }
-        if (base.getValue(CFRSignalBaseBlock.FACING) != headFacing) {
+        if (state.getValue(CFRSignalBaseBlock.FACING) != headFacing) {
             return new Result(Status.MISALIGNED, physicalPoles);
         }
         return new Result(Status.COMPLETE, physicalPoles);
     }
 
     public static boolean isInlineHead(BlockGetter level, BlockPos position) {
-        BlockState state = level.getBlockState(position);
+        return isInlineHead(level, position, level.getBlockState(position));
+    }
+
+    private static boolean isInlineHead(BlockGetter level, BlockPos position, BlockState state) {
         if (!state.is(CFRBlocks.SIGNAL_CONTROLLER.get())) {
             return false;
         }

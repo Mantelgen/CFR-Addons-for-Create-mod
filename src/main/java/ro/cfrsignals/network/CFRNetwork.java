@@ -1,5 +1,6 @@
 package ro.cfrsignals.network;
 
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -8,6 +9,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import ro.cfrsignals.blockentity.CFRSignalBlockEntity;
@@ -27,12 +29,13 @@ public final class CFRNetwork {
     private static final double MAX_CONFIGURATION_DISTANCE_SQUARED = 64.0D;
     private static final int LINK_SELECTION_TICKS = 20 * 60;
     private static final Map<ServerPlayer, LinkSelection> LINK_SELECTIONS = new WeakHashMap<>();
+    private static final Map<ServerPlayer, Integer> LAST_COVERAGE_REQUEST = new WeakHashMap<>();
 
     private CFRNetwork() {
     }
 
     public static void registerServerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("11")
+        event.registrar("14")
                 .playToServer(
                         ApplySignalConfigurationPayload.TYPE,
                         ApplySignalConfigurationPayload.STREAM_CODEC,
@@ -49,7 +52,40 @@ public final class CFRNetwork {
                             if (context.player() instanceof ServerPlayer player) {
                                 selectCrossingLink(player, payload);
                             }
+                        }))
+                .playToServer(CrossingConfigurationPayload.RequestCoverage.TYPE,
+                        CrossingConfigurationPayload.RequestCoverage.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> {
+                            if (context.player() instanceof ServerPlayer player) {
+                                sendCoverage(player, payload.pos());
+                            }
                         }));
+    }
+
+    private static void sendCoverage(ServerPlayer player, BlockPos pos) {
+        double maximum = CrossingConfigurationPayload.COVERAGE_VIEW_DISTANCE;
+        if (player.distanceToSqr(Vec3.atCenterOf(pos)) > maximum * maximum) {
+            return;
+        }
+        var level = player.serverLevel();
+        int tick = level.getServer().getTickCount();
+        Integer previous = LAST_COVERAGE_REQUEST.get(player);
+        if (previous != null && tick - previous < 10) {
+            return;
+        }
+        LAST_COVERAGE_REQUEST.put(player, tick);
+        if (!level.isLoaded(pos)) {
+            return;
+        }
+        if (level.getBlockEntity(pos) instanceof CFRLevelCrossingBlockEntity crossing) {
+            var group = crossing.crossingGroup(level);
+            var coverage = crossing.trackCoverage(level, group);
+            PacketDistributor.sendToPlayer(player, new CrossingConfigurationPayload.Coverage(
+                    pos, group.posts(), coverage.rails(), coverage.warningStarts()));
+        } else {
+            PacketDistributor.sendToPlayer(player,
+                    new CrossingConfigurationPayload.Coverage(pos, List.of(), List.of(), List.of()));
+        }
     }
 
     public static void openCrossingConfiguration(ServerPlayer player, CFRLevelCrossingBlockEntity crossing) {

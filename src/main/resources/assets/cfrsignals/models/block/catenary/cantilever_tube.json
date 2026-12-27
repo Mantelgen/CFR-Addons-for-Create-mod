@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"cfrsignals:block/catenary/galvanized","metal":"cfrsignals:block/catenary/galvanized","web":"cfrsignals:block/catenary/recessed_zinc"},
+  "elements": [
+    {"name":"Tube barrel","from":[8,7.14,6.78],"to":[24,8.86,9.22],"faces":{"north":{"uv":[0,0,16,2],"texture":"#metal"},"east":{"uv":[6.5,0,9.5,2],"texture":"#metal"},"south":{"uv":[0,0,16,2],"texture":"#metal"},"west":{"uv":[6.5,0,9.5,2],"texture":"#metal"},"up":{"uv":[0,0,16,3],"texture":"#metal"},"down":{"uv":[0,0,16,3],"texture":"#metal"}}},
+    {"name":"Upper tube facet","from":[8,8.86,7.16],"to":[24,9.22,8.84],"faces":{"north":{"uv":[0,0,16,1],"texture":"#metal"},"east":{"uv":[7,0,9,1],"texture":"#metal"},"south":{"uv":[0,0,16,1],"texture":"#metal"},"west":{"uv":[7,0,9,1],"texture":"#metal"},"up":{"uv":[0,0,16,2],"texture":"#metal"},"down":{"uv":[0,0,16,2],"texture":"#metal"}}},
+    {"name":"Lower tube facet","from":[8,6.78,7.16],"to":[24,7.14,8.84],"faces":{"north":{"uv":[0,0,16,1],"texture":"#web"},"east":{"uv":[7,0,9,1],"texture":"#web"},"south":{"uv":[0,0,16,1],"texture":"#web"},"west":{"uv":[7,0,9,1],"texture":"#web"},"up":{"uv":[0,0,16,2],"texture":"#web"},"down":{"uv":[0,0,16,2],"texture":"#web"}}}
+  ]
+}

@@ -72,6 +72,47 @@ Inline mechanical semaphores project their complete mechanism forward from the
 continuous pole. Only the housing's rear mounting edge overlaps the mast, so the
 pole remains visually continuous without passing through the mechanism.
 
+## Catenary masts
+
+Find the **CFR Catenary Base**, **CFR Catenary Mast**, **CFR Catenary Cantilever**
+and **CFR Double Catenary Cantilever** in the CFR Signals tab. Place the
+concrete footing while facing the track, stack galvanized H-profile sections
+to the desired height, and cap the mast with a cantilever. The top boom
+carries the messenger wire clamp, and the lower steady arm positions the
+contact wire clamp. A short auxiliary arm projects from the mast above the
+boom. Leave two blocks of headroom above the cantilever block for the mast
+extension and its cap.
+
+Arms start at three track tiles. Right-click a cantilever with an empty hand
+to lengthen it by half a tile, or sneak-right-click to shorten it. On a
+double cantilever, click the side of the arm you want to adjust. The range
+is one to five tiles on straight arms and half a tile to five tiles on
+diagonal arms. A diagonal tile advances one block on each horizontal axis.
+
+For two parallel tracks with five block columns between the track center
+blocks, place the mast in the middle column and use the double cantilever.
+That leaves three columns between the edges of tracks that each occupy three
+columns. Each end lines up over one track center. Right-click any mast piece
+with Create's wrench to turn the assembly in 45° steps.
+
+For three or more tracks, join two existing **CFR Catenary Masts** with
+**Gantry Beam** sections. Use the beam as the cap on each mast. Place a
+**Gantry Hanger** section above the center of each track. Leave one block of
+headroom above the truss blocks for the upper chord.
+Right-click either end of a beam with an empty hand to add a panel. Hold
+Shift and right-click to remove the outermost panel on that side. Each beam
+supports up to four extra panels per side. Use more beams and hangers to
+build longer spans.
+The wire position is one block below the hanger block. Turn a hanger twice
+with Create's wrench to move the bracket to the other side of the wire.
+
+With **Create: Electro Energetics** installed, right-click a cantilever or
+gantry hanger with its **Catenary Holder** to mount the holder at the wire
+position. Use a whole-tile reach on cantilevers, then connect holders along
+each track with the **Copper Wire Spool**. The resulting catenary belongs
+to Electro Energetics and can be used by its pantographs. Holders are placed
+blocks with their own wires, so set the reach and orientation before wiring.
+
 ## Development requirements
 
 - Java 21

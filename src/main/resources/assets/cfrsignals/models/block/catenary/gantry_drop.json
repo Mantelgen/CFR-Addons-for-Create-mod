@@ -1,0 +1,62 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "cfrsignals:block/catenary/galvanized"
+  },
+  "transform": {
+    "origin": "center",
+    "scale": [
+      2.15,
+      1,
+      1.22
+    ]
+  },
+  "children": {
+    "frame": {
+      "parent": "cfrsignals:block/catenary/gantry_drop_frame"
+    },
+    "diagonal_brace": {
+      "parent": "cfrsignals:block/catenary/cantilever_tube",
+      "transform": {
+        "origin": "center",
+        "translation": [
+          -0.83125,
+          -1.40625,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          60.6422465
+        ],
+        "scale": [
+          1.7210212,
+          0.58,
+          0.58
+        ]
+      }
+    },
+    "registration_link": {
+      "parent": "cfrsignals:block/catenary/cantilever_tube",
+      "transform": {
+        "origin": "center",
+        "translation": [
+          -0.3225,
+          -0.501875,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          -54.818526
+        ],
+        "scale": [
+          0.6193939,
+          0.37,
+          0.37
+        ]
+      }
+    }
+  }
+}

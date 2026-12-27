@@ -16,8 +16,14 @@ A crossing with a detected track flashes its white lamp when clear. **Approach r
 
 Each barrier plays a motor sound when it starts moving and a clack when it reaches either end. Linked posts share one bell. The crossing sounds use Minecraft's **Blocks** volume slider and support subtitles.
 
-The crossing reads Create's train positions and rail graph. It leaves railway signal groups intact. The arm is animated scenery and the redstone output can drive other equipment. The warning distances and delays are tuned for Minecraft.
+Choose **Coverage** in a crossing's wrench menu to show linked posts in green, monitored track in blue and warning entry points in amber. An approaching train triggers the lights and bell at an amber marker. The arms begin to lower one second later, so their exact lowering point along the track depends on train speed. The outlines stay open as you walk along the line. Use the same button on any post in the group to hide them.
+
+A fully lowered arm blocks players and mobs like a fence. The collision follows the arm's length, mounting side and angle, and clears when the arm starts to rise.
+
+The crossing reads Create's train positions and rail graph. The redstone output can drive other equipment. The warning distances and delays are tuned for Minecraft.
 
 ## Passive crossing
 
-The **CFR Crossing Crossbuck** is a sign for passive single-track crossings. Its shallow white X and red border follow the [Romanian A47 sign](https://attotrafic.ro/ro_RO/products/a47-trecere-la-nivel-cu-o-cale-ferata-simpla-fara-bariere-clasa-i) and the style photographed at [Pescăruș halt](https://www.forumrulote.ro/topic/5928-23-august-halta-pescarus/). Place it on a solid surface with two blocks of vertical space. Right-click it with Create's wrench to turn it 45°. Craft two posts with an iron sheet, two red dyes and a white dye.
+The **CFR Crossing Crossbuck** is a sign for passive single-track crossings. Its shallow white X and red border follow the Romanian A47 sign. [A47 sign reference](https://attotrafic.ro/ro_RO/products/a47-trecere-la-nivel-cu-o-cale-ferata-simpla-fara-bariere-clasa-i) · [Pescăruș halt photo](https://www.forumrulote.ro/topic/5928-23-august-halta-pescarus/)
+
+Place it on a solid surface with three blocks of vertical space. Sneak-right-click with an empty hand to toggle the white STOP plate. Right-click with Create's wrench to turn the post 45°. Craft two posts with an iron sheet, two red dyes and a white dye.

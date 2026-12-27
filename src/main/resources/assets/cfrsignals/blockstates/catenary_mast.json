@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "rotation=0": {
+      "model": "cfrsignals:block/catenary/mast"
+    },
+    "rotation=1": {
+      "model": "cfrsignals:block/catenary/mast_diagonal"
+    },
+    "rotation=2": {
+      "model": "cfrsignals:block/catenary/mast",
+      "y": 90
+    },
+    "rotation=3": {
+      "model": "cfrsignals:block/catenary/mast_diagonal",
+      "y": 90
+    },
+    "rotation=4": {
+      "model": "cfrsignals:block/catenary/mast",
+      "y": 180
+    },
+    "rotation=5": {
+      "model": "cfrsignals:block/catenary/mast_diagonal",
+      "y": 180
+    },
+    "rotation=6": {
+      "model": "cfrsignals:block/catenary/mast",
+      "y": 270
+    },
+    "rotation=7": {
+      "model": "cfrsignals:block/catenary/mast_diagonal",
+      "y": 270
+    }
+  }
+}

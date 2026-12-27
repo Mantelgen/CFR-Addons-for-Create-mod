@@ -1,5 +1,7 @@
 package ro.cfrsignals.registry;
 
+import java.util.function.Function;
+
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -8,6 +10,9 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import ro.cfrsignals.CFRSignals;
+import ro.cfrsignals.block.CFRCatenaryBlock;
+import ro.cfrsignals.block.CFRCatenaryGantryBlock;
+import ro.cfrsignals.block.CFRCatenaryGantryBeamBlock;
 import ro.cfrsignals.block.CFRCrossbuckBlock;
 import ro.cfrsignals.block.CFRLevelCrossingBlock;
 import ro.cfrsignals.block.CFRSignalBaseBlock;
@@ -43,6 +48,23 @@ public final class CFRBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion())
     );
+
+    public static final DeferredBlock<CFRCatenaryBlock> CATENARY_BASE =
+            catenary("catenary_base", properties -> new CFRCatenaryBlock(properties, CFRCatenaryBlock.Part.FOOTING),
+                    MapColor.STONE, SoundType.STONE);
+    public static final DeferredBlock<CFRCatenaryBlock> CATENARY_MAST =
+            catenary("catenary_mast", properties -> new CFRCatenaryBlock(properties, CFRCatenaryBlock.Part.MAST),
+                    MapColor.METAL, SoundType.METAL);
+    public static final DeferredBlock<CFRCatenaryBlock> CATENARY_CANTILEVER =
+            catenary("catenary_cantilever", CFRCatenaryBlock.Cantilever::new, MapColor.METAL, SoundType.METAL);
+    public static final DeferredBlock<CFRCatenaryBlock> CATENARY_DOUBLE_CANTILEVER =
+            catenary("catenary_double_cantilever", CFRCatenaryBlock.DoubleCantilever::new, MapColor.METAL, SoundType.METAL);
+    // Keep the old column ID so its placed blocks can load as ordinary masts.
+    public static final DeferredBlock<CFRCatenaryBlock> CATENARY_GANTRY_COLUMN =
+            catenary("catenary_gantry_column", properties -> new CFRCatenaryBlock(properties, CFRCatenaryBlock.Part.MAST),
+                    MapColor.METAL, SoundType.METAL);
+    public static final DeferredBlock<CFRCatenaryGantryBlock> CATENARY_GANTRY_BEAM = gantry("catenary_gantry_beam", false);
+    public static final DeferredBlock<CFRCatenaryGantryBlock> CATENARY_GANTRY_HANGER = gantry("catenary_gantry_hanger", true);
 
     public static final DeferredBlock<CFRSignalBlock> SIGNAL_CONTROLLER = BLOCKS.register(
             "signal_controller",
@@ -81,6 +103,20 @@ public final class CFRBlocks {
     );
 
     private CFRBlocks() {
+    }
+
+    private static DeferredBlock<CFRCatenaryBlock> catenary(String name, Function<BlockBehaviour.Properties, CFRCatenaryBlock> factory,
+            MapColor color, SoundType sound) {
+        return BLOCKS.register(name, () -> factory.apply(BlockBehaviour.Properties.of()
+                .mapColor(color).strength(2.5F, 6.0F).sound(sound).noOcclusion()));
+    }
+
+    private static DeferredBlock<CFRCatenaryGantryBlock> gantry(String name, boolean hanger) {
+        return BLOCKS.register(name, () -> {
+            var properties = BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion();
+            return hanger ? new CFRCatenaryGantryBlock.Hanger(properties) : new CFRCatenaryGantryBeamBlock(properties);
+        });
     }
 
     public static void register(IEventBus modEventBus) {

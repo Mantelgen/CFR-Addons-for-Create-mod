@@ -1,0 +1,11 @@
+{
+  "parent": "cfrsignals:block/catenary/base",
+  "transform": {
+    "origin": "center",
+    "rotation": [
+      0,
+      -45,
+      0
+    ]
+  }
+}
