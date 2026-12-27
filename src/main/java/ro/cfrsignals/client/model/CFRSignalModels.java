@@ -60,6 +60,8 @@ public final class CFRSignalModels {
     public static final ModelResourceLocation EMERGENCY_LAMP_DARK = standalone("block/head/emergency_lamp_dark");
     public static final ModelResourceLocation EMERGENCY_LAMP_LIT = standalone("block/head/emergency_lamp_lit");
     public static final ModelResourceLocation AUXILIARY_INDICATOR_PANEL = standalone("block/head/auxiliary_indicator_panel");
+    public static final ModelResourceLocation PANEL_LUGS = standalone("block/head/panel_lugs");
+    public static final ModelResourceLocation SIDE_PLATE_SUPPORT = standalone("block/attachments/side_plate_support");
     public static final ModelResourceLocation HEAD_SIDE_MOUNT_BRACKET = standalone("block/head/side_mount_bracket");
     public static final ModelResourceLocation HEAD_CENTER_MOUNT_BRACKET = standalone("block/head/center_mount_bracket");
     public static final ModelResourceLocation LADDER_SEGMENT = standalone("block/attachments/ladder_segment");
@@ -114,6 +116,8 @@ public final class CFRSignalModels {
             EMERGENCY_LAMP_DARK,
             EMERGENCY_LAMP_LIT,
             AUXILIARY_INDICATOR_PANEL,
+            PANEL_LUGS,
+            SIDE_PLATE_SUPPORT,
             HEAD_SIDE_MOUNT_BRACKET,
             HEAD_CENTER_MOUNT_BRACKET,
             LADDER_SEGMENT,

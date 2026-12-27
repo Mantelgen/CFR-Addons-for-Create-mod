@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "mount=post,rotation=0": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_post"
+    },
+    "mount=post,rotation=1": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_post_diagonal"
+    },
+    "mount=post,rotation=2": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_post",
+      "y": 90
+    },
+    "mount=post,rotation=3": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_post_diagonal",
+      "y": 90
+    },
+    "mount=post,rotation=4": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_post",
+      "y": 180
+    },
+    "mount=post,rotation=5": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_post_diagonal",
+      "y": 180
+    },
+    "mount=post,rotation=6": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_post",
+      "y": 270
+    },
+    "mount=post,rotation=7": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_post_diagonal",
+      "y": 270
+    },
+    "mount=wall,rotation=0": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_wall"
+    },
+    "mount=wall,rotation=1": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_wall"
+    },
+    "mount=wall,rotation=2": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_wall",
+      "y": 90
+    },
+    "mount=wall,rotation=3": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_wall",
+      "y": 90
+    },
+    "mount=wall,rotation=4": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_wall",
+      "y": 180
+    },
+    "mount=wall,rotation=5": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_wall",
+      "y": 180
+    },
+    "mount=wall,rotation=6": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_wall",
+      "y": 270
+    },
+    "mount=wall,rotation=7": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_wall",
+      "y": 270
+    },
+    "mount=mast,rotation=0": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_mast"
+    },
+    "mount=mast,rotation=1": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_mast"
+    },
+    "mount=mast,rotation=2": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_mast",
+      "y": 90
+    },
+    "mount=mast,rotation=3": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_mast",
+      "y": 90
+    },
+    "mount=mast,rotation=4": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_mast",
+      "y": 180
+    },
+    "mount=mast,rotation=5": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_mast",
+      "y": 180
+    },
+    "mount=mast,rotation=6": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_mast",
+      "y": 270
+    },
+    "mount=mast,rotation=7": {
+      "model": "cfrsignals:block/trackside/kilometre_marker_mast",
+      "y": 270
+    }
+  }
+}

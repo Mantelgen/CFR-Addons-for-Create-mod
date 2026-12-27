@@ -14,6 +14,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import ro.cfrsignals.blockentity.CFRSignalBlockEntity;
 import ro.cfrsignals.blockentity.CFRLevelCrossingBlockEntity;
+import ro.cfrsignals.blockentity.CFRTracksideSignBlockEntity;
 import ro.cfrsignals.block.CFRLevelCrossingBlock;
 import ro.cfrsignals.config.CFRSignalConfiguration.SignalFamily;
 import ro.cfrsignals.config.AuxiliaryIndicator;
@@ -22,10 +23,12 @@ import ro.cfrsignals.config.SignalFacing;
 import ro.cfrsignals.config.SignalFinish;
 import ro.cfrsignals.config.SignalHeadAlignment;
 import ro.cfrsignals.config.SignalMount;
+import ro.cfrsignals.config.TracksideInscription;
 import ro.cfrsignals.railway.CFRCrossingGroups;
 import ro.cfrsignals.registry.CFRItems;
 
 public final class CFRNetwork {
+    public static final String VERSION = "15";
     private static final double MAX_CONFIGURATION_DISTANCE_SQUARED = 64.0D;
     private static final int LINK_SELECTION_TICKS = 20 * 60;
     private static final Map<ServerPlayer, LinkSelection> LINK_SELECTIONS = new WeakHashMap<>();
@@ -35,7 +38,7 @@ public final class CFRNetwork {
     }
 
     public static void registerServerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("14")
+        event.registrar(VERSION)
                 .playToServer(
                         ApplySignalConfigurationPayload.TYPE,
                         ApplySignalConfigurationPayload.STREAM_CODEC,
@@ -59,7 +62,52 @@ public final class CFRNetwork {
                             if (context.player() instanceof ServerPlayer player) {
                                 sendCoverage(player, payload.pos());
                             }
+                        }))
+                .playToServer(TracksideSignPayload.Apply.TYPE, TracksideSignPayload.Apply.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> {
+                            if (context.player() instanceof ServerPlayer player) {
+                                applyTracksideSign(player, payload);
+                            }
                         }));
+    }
+
+    public static void openTracksideSign(ServerPlayer player, CFRTracksideSignBlockEntity sign) {
+        if (canEditTracksideSign(player, sign.getBlockPos())) {
+            PacketDistributor.sendToPlayer(player, new TracksideSignPayload.Open(sign.getBlockPos(), sign.inscription()));
+        }
+    }
+
+    private static void applyTracksideSign(ServerPlayer player, TracksideSignPayload.Apply payload) {
+        BlockPos pos = payload.pos();
+        var level = player.serverLevel();
+        if (!canEditTracksideSign(player, pos) || !(level.getBlockEntity(pos) instanceof CFRTracksideSignBlockEntity sign)) {
+            return;
+        }
+        TracksideInscription.parse(sign.kind(), payload.inscription().first(), payload.inscription().second())
+                .ifPresent(value -> {
+                    if (!sign.kind().board()) {
+                        sign.setInscription(value);
+                        return;
+                    }
+                    var previous = sign.inscription();
+                    player.getTextFilter().processStreamMessage(value.first()).whenCompleteAsync((text, failure) -> {
+                        if (player.isRemoved() || player.serverLevel() != level || !canEditTracksideSign(player, pos)
+                                || level.getBlockEntity(pos) != sign || sign.inscription() != previous) {
+                            return;
+                        }
+                        if (failure != null || text.isFiltered()) {
+                            player.displayClientMessage(Component.translatable("screen.cfrsignals.trackside.rejected"), true);
+                        } else {
+                            sign.setInscription(value);
+                        }
+                    }, level.getServer());
+                });
+    }
+
+    private static boolean canEditTracksideSign(ServerPlayer player, BlockPos pos) {
+        return player.mayBuild() && !player.isSpectator()
+                && player.distanceToSqr(Vec3.atCenterOf(pos)) <= MAX_CONFIGURATION_DISTANCE_SQUARED
+                && player.serverLevel().isLoaded(pos) && player.serverLevel().mayInteract(player, pos);
     }
 
     private static void sendCoverage(ServerPlayer player, BlockPos pos) {

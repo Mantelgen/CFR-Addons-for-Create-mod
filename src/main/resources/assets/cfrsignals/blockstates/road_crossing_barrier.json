@@ -1,0 +1,356 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "half": "lower"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/lower"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "0",
+        "stripes": "0"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_0"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "0",
+        "stripes": "1"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_1"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "0",
+        "stripes": "2"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_2"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "0",
+        "stripes": "3"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_3"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "1",
+        "stripes": "0"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_0_diagonal"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "1",
+        "stripes": "1"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_1_diagonal"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "1",
+        "stripes": "2"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_2_diagonal"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "1",
+        "stripes": "3"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_3_diagonal"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "2",
+        "stripes": "0"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "2",
+        "stripes": "1"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "2",
+        "stripes": "2"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "2",
+        "stripes": "3"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "3",
+        "stripes": "0"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_0_diagonal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "3",
+        "stripes": "1"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_1_diagonal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "3",
+        "stripes": "2"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_2_diagonal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "3",
+        "stripes": "3"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_3_diagonal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "4",
+        "stripes": "0"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "4",
+        "stripes": "1"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "4",
+        "stripes": "2"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "4",
+        "stripes": "3"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "5",
+        "stripes": "0"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_0_diagonal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "5",
+        "stripes": "1"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_1_diagonal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "5",
+        "stripes": "2"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_2_diagonal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "5",
+        "stripes": "3"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_3_diagonal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "6",
+        "stripes": "0"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "6",
+        "stripes": "1"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "6",
+        "stripes": "2"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "6",
+        "stripes": "3"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "7",
+        "stripes": "0"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_0_diagonal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "7",
+        "stripes": "1"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_1_diagonal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "7",
+        "stripes": "2"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_2_diagonal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "rotation": "7",
+        "stripes": "3"
+      },
+      "apply": {
+        "model": "cfrsignals:block/road_sign/barrier_3_diagonal",
+        "y": 270
+      }
+    }
+  ]
+}

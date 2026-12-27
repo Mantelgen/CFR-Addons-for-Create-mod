@@ -122,7 +122,7 @@ abstract class CFRConfigurationScreen extends AbstractSimiScreen {
         graphics.pose().popPose();
     }
 
-    private static void drawScheduleFrame(GuiGraphics graphics, int x, int y, int width, int height, int footerTop) {
+    protected static void drawScheduleFrame(GuiGraphics graphics, int x, int y, int width, int height, int footerTop) {
         // The schedule footer includes a baked slot and confirm button. Use the clean
         // title strip at both ends, stretching only the solid center of each slice.
         drawFrameBar(graphics, x, y, width, HEADER_HEIGHT);

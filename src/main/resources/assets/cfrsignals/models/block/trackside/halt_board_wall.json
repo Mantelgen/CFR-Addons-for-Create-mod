@@ -1,0 +1,9 @@
+{
+  "textures": {"particle": "cfrsignals:block/trackside/halt_fascia", "face": "cfrsignals:block/trackside/halt_fascia", "steel": "cfrsignals:block/catenary/steel", "zinc": "cfrsignals:block/catenary/galvanized"},
+  "elements": [
+    {"from": [-8.333333333333334,7.65,15.25],"to": [-6.333333333333334,10.35,16],"faces": {"north": {"texture": "#zinc","uv": [0,0,16,16]},"south": {"texture": "#zinc","uv": [0,0,16,16]},"east": {"texture": "#zinc","uv": [0,0,16,16]},"west": {"texture": "#zinc","uv": [0,0,16,16]},"up": {"texture": "#zinc","uv": [0,0,16,16]},"down": {"texture": "#zinc","uv": [0,0,16,16]}}},
+    {"from": [7.0,7.65,15.25],"to": [9.0,10.35,16],"faces": {"north": {"texture": "#zinc","uv": [0,0,16,16]},"south": {"texture": "#zinc","uv": [0,0,16,16]},"east": {"texture": "#zinc","uv": [0,0,16,16]},"west": {"texture": "#zinc","uv": [0,0,16,16]},"up": {"texture": "#zinc","uv": [0,0,16,16]},"down": {"texture": "#zinc","uv": [0,0,16,16]}}},
+    {"from": [22.333333333333336,7.65,15.25],"to": [24.333333333333336,10.35,16],"faces": {"north": {"texture": "#zinc","uv": [0,0,16,16]},"south": {"texture": "#zinc","uv": [0,0,16,16]},"east": {"texture": "#zinc","uv": [0,0,16,16]},"west": {"texture": "#zinc","uv": [0,0,16,16]},"up": {"texture": "#zinc","uv": [0,0,16,16]},"down": {"texture": "#zinc","uv": [0,0,16,16]}}},
+    {"from": [-15.0,2,14],"to": [31.0,16,15.25],"faces": {"north": {"texture": "#face","uv": [0,0,16,16]},"south": {"texture": "#steel","uv": [0,0,16,16]},"east": {"texture": "#steel","uv": [0,0,16,16]},"west": {"texture": "#steel","uv": [0,0,16,16]},"up": {"texture": "#steel","uv": [0,0,16,16]},"down": {"texture": "#steel","uv": [0,0,16,16]}}}
+  ]
+}

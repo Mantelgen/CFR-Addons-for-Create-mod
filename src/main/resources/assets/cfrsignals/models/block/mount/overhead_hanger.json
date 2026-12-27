@@ -1,16 +1,22 @@
 {
   "ambientocclusion": true,
-  "textures": { "particle": "cfrsignals:block/signal/modern_gray", "metal": "cfrsignals:block/signal/modern_gray" },
+  "textures": {"particle": "cfrsignals:block/signal/modern_gray", "metal": "cfrsignals:block/signal/modern_gray"},
   "elements": [
-    { "from": [7, 15, 7], "to": [9, 30, 9], "faces": {
-      "down": { "uv": [0, 0, 16, 16], "texture": "#metal" }, "up": { "uv": [0, 0, 16, 16], "texture": "#metal" },
-      "north": { "uv": [0, 0, 16, 16], "texture": "#metal" }, "south": { "uv": [0, 0, 16, 16], "texture": "#metal" },
-      "west": { "uv": [0, 0, 16, 16], "texture": "#metal" }, "east": { "uv": [0, 0, 16, 16], "texture": "#metal" }
+    {"name": "Suspension rod", "from": [7, 17, 7], "to": [9, 27, 9], "faces": {
+      "north": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "south": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "east": {"texture": "#metal", "uv": [0, 0, 16, 16]},
+      "west": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "up": {"texture": "#metal", "uv": [0, 0, 16, 16]}
     }},
-    { "from": [5.5, 13.5, 6.5], "to": [10.5, 17, 9.5], "faces": {
-      "down": { "uv": [0, 0, 16, 16], "texture": "#metal" }, "up": { "uv": [0, 0, 16, 16], "texture": "#metal" },
-      "north": { "uv": [0, 0, 16, 16], "texture": "#metal" }, "south": { "uv": [0, 0, 16, 16], "texture": "#metal" },
-      "west": { "uv": [0, 0, 16, 16], "texture": "#metal" }, "east": { "uv": [0, 0, 16, 16], "texture": "#metal" }
+    {"name": "Top clamp", "from": [6.5, 13.8, 6.5], "to": [9.5, 16, 9.5], "faces": {
+      "north": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "south": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "east": {"texture": "#metal", "uv": [0, 0, 16, 16]},
+      "west": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "up": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "down": {"texture": "#metal", "uv": [0, 0, 16, 16]}
+    }},
+    {"name": "Beam shoe", "from": [5.5, 16, 6.5], "to": [10.5, 17, 9.5], "faces": {
+      "north": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "south": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "east": {"texture": "#metal", "uv": [0, 0, 16, 16]},
+      "west": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "up": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "down": {"texture": "#metal", "uv": [0, 0, 16, 16]}
+    }},
+    {"name": "Head connection", "from": [7.1, 14.4, 5.25], "to": [8.9, 15.6, 6.5], "faces": {
+      "north": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "east": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "west": {"texture": "#metal", "uv": [0, 0, 16, 16]},
+      "up": {"texture": "#metal", "uv": [0, 0, 16, 16]}, "down": {"texture": "#metal", "uv": [0, 0, 16, 16]}
     }}
   ]
 }

@@ -214,7 +214,7 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
                         ? CFRSignalVisualLayout.headOffsetX(configuration.headAlignment())
                         : 0.0D,
                 0.0D,
-                CFRSignalVisualLayout.headForwardOffsetZ()
+                CFRSignalVisualLayout.headForwardOffsetZ(configuration.mount())
         );
         var layout = CFRSignalVisualLayout.headLayout(configuration);
         poseStack.translate(0.5D, layout.originY(), 0.5D);
@@ -222,15 +222,15 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
         poseStack.scale(layout.scale(), layout.scale(), 1.0F);
         poseStack.translate(-0.5D, 0.0D, -0.5D);
         renderFamilyHead(configuration.family(), aspect, blockEntity, poseStack, buffer, packedLight, packedOverlay);
-        renderAuxiliaryIndicator(
-                configuration.auxiliaryIndicator(),
-                configuration.family() == SignalFamily.TMV,
-                blockEntity,
-                poseStack,
-                buffer,
-                packedLight,
-                packedOverlay
-        );
+        if (layout.hasLowerPanel()) {
+            renderAuxiliaryIndicator(layout.lowerPanelY(), false,
+                    layout.hasUpperPanel() ? AuxiliaryIndicator.NONE : configuration.auxiliaryIndicator(),
+                    blockEntity, poseStack, buffer, packedLight, packedOverlay);
+        }
+        if (layout.hasUpperPanel()) {
+            renderAuxiliaryIndicator(layout.upperPanelY(), true, configuration.auxiliaryIndicator(),
+                    blockEntity, poseStack, buffer, packedLight, packedOverlay);
+        }
 
         poseStack.popPose();
     }
@@ -490,7 +490,19 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
         }
         poseStack.pushPose();
         boolean wallMounted = configuration.mount() == SignalMount.WALL;
-        poseStack.translate(0.0D, CFRSignalVisualLayout.plateOffset(configuration), 0.0D);
+        double plateX = configuration.mount() == SignalMount.MAST
+                && configuration.family() != SignalFamily.MECHANICAL_SEMAPHORE
+                ? CFRSignalVisualLayout.headOffsetX(configuration.headAlignment()) : 0;
+        poseStack.translate(0, CFRSignalVisualLayout.plateOffset(configuration), 0);
+        if (plateX != 0) {
+            poseStack.pushPose();
+            poseStack.translate(0.5, 0, 0.5);
+            poseStack.scale(plateX < 0 ? -1 : 1, 1, 1);
+            poseStack.translate(-0.5, 0, -0.5);
+            renderModel(CFRSignalModels.SIDE_PLATE_SUPPORT, blockEntity, poseStack, buffer, packedLight, packedOverlay);
+            poseStack.popPose();
+            poseStack.translate(plateX, 0, 0);
+        }
         if (wallMounted) {
             renderModel(
                     CFRSignalModels.WALL_PLATE_BRACKET,
@@ -606,16 +618,6 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
                 CFRSignalModels.THREE_LIGHT_YELLOW_DARK, blockEntity, poseStack, buffer, packedLight, packedOverlay);
         renderLamp(aspect == CFRSignalAspect.GREEN, CFRSignalModels.THREE_LIGHT_GREEN_LIT,
                 CFRSignalModels.THREE_LIGHT_GREEN_DARK, blockEntity, poseStack, buffer, packedLight, packedOverlay);
-        // A TMV installation is recognizable by its numeric speed display even when
-        // the current aspect does not require a number, so keep the dark panel fitted.
-        renderModel(
-                CFRSignalModels.AUXILIARY_INDICATOR_PANEL,
-                blockEntity,
-                poseStack,
-                buffer,
-                packedLight,
-                packedOverlay
-        );
     }
 
     private void renderShuntingHead(
@@ -677,31 +679,32 @@ public final class CFRSignalRenderer implements BlockEntityRenderer<CFRSignalBlo
     }
 
     private void renderAuxiliaryIndicator(
+            double panelY,
+            boolean upper,
             AuxiliaryIndicator indicator,
-            boolean panelAlreadyRendered,
             CFRSignalBlockEntity blockEntity,
             PoseStack poseStack,
             MultiBufferSource buffer,
             int packedLight,
             int packedOverlay
     ) {
+        poseStack.pushPose();
+        poseStack.translate(0, panelY, 0);
+        renderModel(CFRSignalModels.AUXILIARY_INDICATOR_PANEL, blockEntity, poseStack, buffer,
+                packedLight, packedOverlay);
+        poseStack.pushPose();
+        if (upper) {
+            poseStack.translate(0, -5.75 / 16, 0);
+        }
+        renderModel(CFRSignalModels.PANEL_LUGS, blockEntity, poseStack, buffer, packedLight, packedOverlay);
+        poseStack.popPose();
         if (!indicator.visible()) {
+            poseStack.popPose();
             return;
         }
-        if (!panelAlreadyRendered) {
-            renderModel(
-                    CFRSignalModels.AUXILIARY_INDICATOR_PANEL,
-                    blockEntity,
-                    poseStack,
-                    buffer,
-                    packedLight,
-                    packedOverlay
-            );
-        }
         String text = indicator.displayText();
-        float scale = text.length() > 1 ? 0.022F : 0.027F;
-        poseStack.pushPose();
-        poseStack.translate(0.5D, -0.275D, 0.395D);
+        float scale = Math.min(0.024F, 0.34F / Math.max(1, font.width(text)));
+        poseStack.translate(0.5D, -2.5 / 16, 6.85 / 16);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.scale(scale, -scale, scale);
         font.drawInBatch(

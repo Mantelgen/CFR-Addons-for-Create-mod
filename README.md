@@ -1,6 +1,6 @@
-# CFR Signals
+# CFR Addons for Create
 
-CFR Signals is a NeoForge mod for Minecraft 1.21.1 that will add Romanian railway signals integrated with Create's railway signalling system.
+CFR Addons for Create is a NeoForge mod for Minecraft 1.21.1. It adds Romanian railway signals, level crossings, electrification supports, and trackside signs for Create railways.
 
 The project is currently at Milestone 13: the shared CFR signal controller supports modular two-light and three-light heads plus a polished CFR mechanical semaphore. Every default signal stands roughly six blocks tall. The mechanical semaphore also has a long white-striped arm with a stepped round end, a dark top mechanism, compact red/green lamps, and smoothly interpolated arm, counterweight, and linkage motion. Create remains authoritative for railway state, and each target transition produces one local mechanical clunk without animation packets.
 
@@ -75,7 +75,7 @@ pole remains visually continuous without passing through the mechanism.
 ## Catenary masts
 
 Find the **CFR Catenary Base**, **CFR Catenary Mast**, **CFR Catenary Cantilever**
-and **CFR Double Catenary Cantilever** in the CFR Signals tab. Place the
+and **CFR Double Catenary Cantilever** in the CFR Addons for Create tab. Place the
 concrete footing while facing the track, stack galvanized H-profile sections
 to the desired height, and cap the mast with a cantilever. The top boom
 carries the messenger wire clamp, and the lower steady arm positions the
@@ -103,15 +103,61 @@ Right-click either end of a beam with an empty hand to add a panel. Hold
 Shift and right-click to remove the outermost panel on that side. Each beam
 supports up to four extra panels per side. Use more beams and hangers to
 build longer spans.
-The wire position is one block below the hanger block. Turn a hanger twice
+The holder sits one block below the hanger block. Turn a hanger twice
 with Create's wrench to move the bracket to the other side of the wire.
 
 With **Create: Electro Energetics** installed, right-click a cantilever or
 gantry hanger with its **Catenary Holder** to mount the holder at the wire
-position. Use a whole-tile reach on cantilevers, then connect holders along
-each track with the **Copper Wire Spool**. The resulting catenary belongs
-to Electro Energetics and can be used by its pantographs. Holders are placed
-blocks with their own wires, so set the reach and orientation before wiring.
+position. Right-click a cantilever with an empty hand to extend it by half a
+block, or Shift-right-click to shorten it. The holder and connected spans
+follow the arm, including on diagonals. Keep the destination socket clear and
+both ends of each span loaded when adjusting a wired arm. Connect holders along
+each track with the **Copper Wire Spool**. Click the holder itself or its
+CFR arm or hanger. For three supports, connect A to B, then click B again
+and connect it to C. On a double cantilever, click the arm over the track
+you want to wire. New holders use the standard style, which renders the contact
+wire, messenger wire and droppers. Existing low holders keep their single wire.
+To upgrade an old span, replace its low holders through the CFR arms and
+reconnect them with the spool. Electro Energetics pantographs can use the
+resulting catenary.
+
+## Trackside signs
+
+The creative tab contains kilometre and hectometre markers, gradient boards,
+permanent speed boards, halt nameboards, and station nameboards. Place one on
+the ground for a freestanding version, or click the side of a solid wall or
+CFR mast to mount it there. Use Create's wrench to turn a freestanding sign by
+45°.
+
+Freestanding halt, station, gradient and speed boards carry their panels
+around or above the top of a two-block player. The freestanding halt board uses
+yellow lettering and a `P.O.` heading. On a wall, the same item makes a wide
+blue fascia with a CFR badge and tricolour. Station boards use a long, dark
+plaque with white lettering.
+Click a post or the centre of a mounted board to edit it.
+
+Right-click with an empty hand to edit the sign. Hectometre markings have a
+kilometre number above and a hectometre below. Gradients use signed numbers in
+‰ and a length in metres. A speed board takes a distance of 0 at the start of
+a limit or `VS` where normal line speed resumes. Speed boards display the
+restriction for the player while Create handles railway movement. Hover over
+any trackside sign item and hold **W** to open its Ponder scene.
+
+The gradient, speed and distance markers follow Articles 140–141 and 145–146 of
+[Romanian Railway Signalling Regulation 004](https://sigurantaferoviara.ro/legislatie_nationala/Ordin%20nr.%201482%20din%202006%20-%20include%20anexele.pdf#page=95).
+
+## Road signs for level crossings
+
+The creative tab has warning triangles for crossings with or without barriers,
+a striped countdown board, and an **Atenție, cale ferată!** plaque. The triangles
+carry barrier and locomotive symbols modelled after Romanian road signs.
+[Romanian crossing signs](https://attotrafic.ro/ro_RO/taxons/treceri-la-nivel-si-tramvai)
+
+Right-click a triangle with an empty hand to add a striped panel. The same
+control cycles the stripes on a standalone board or on a triangle. Place three,
+two and one stripe in that order as the road approaches the rails. Use Create's
+wrench to turn the signs in 45° steps. The signs are scenery. Hold **W** over any
+of the four items for the road approach Ponder scene.
 
 ## Development requirements
 

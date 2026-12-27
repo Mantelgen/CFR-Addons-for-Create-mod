@@ -1,0 +1,16 @@
+{
+  "textures": {
+    "particle": "cfrsignals:block/signal/bracket",
+    "metal": "cfrsignals:block/signal/bracket"
+  },
+  "elements": [
+    { "from": [6.25, 0, 8.25], "to": [7, 0.75, 9.75], "faces": {
+      "north": {"texture": "#metal"}, "south": {"texture": "#metal"},
+      "west": {"texture": "#metal"}, "east": {"texture": "#metal"}
+    }},
+    { "from": [9, 0, 8.25], "to": [9.75, 0.75, 9.75], "faces": {
+      "north": {"texture": "#metal"}, "south": {"texture": "#metal"},
+      "west": {"texture": "#metal"}, "east": {"texture": "#metal"}
+    }}
+  ]
+}

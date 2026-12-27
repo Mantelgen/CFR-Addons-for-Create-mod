@@ -1,5 +1,6 @@
 package ro.cfrsignals.block;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -116,10 +117,8 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
         if (!level.isClientSide) {
             BlockPos pos = context.getClickedPos();
             int rotation = (state.getValue(ROTATION) + 1) % 8;
-            level.setBlock(pos, withRotation(state, rotation), Block.UPDATE_CLIENTS);
-            turnColumn(level, pos, Direction.UP, rotation);
-            if (part != Part.FOOTING) {
-                turnColumn(level, pos, Direction.DOWN, rotation);
+            if (!turnColumn(level, pos, rotation, context.getPlayer())) {
+                return InteractionResult.FAIL;
             }
             IWrenchable.playRotateSound(level, pos);
         }
@@ -141,7 +140,11 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
             int minimum = state.getValue(ROTATION) % 2 == 0 ? 2 : MIN_REACH;
             int reach = Math.clamp(current + direction, minimum, MAX_REACH);
             if (reach != current) {
-                level.setBlock(pos, state.setValue(property, reach), Block.UPDATE_CLIENTS);
+                BlockState changed = state.setValue(property, reach);
+                if (!CFRCatenaryHolderMount.adjust(level, player, pos, state, changed)) {
+                    return InteractionResult.FAIL;
+                }
+                level.setBlock(pos, changed, Block.UPDATE_CLIENTS);
                 IWrenchable.playRotateSound(level, pos);
             }
             String tiles = reach % 2 == 0 ? Integer.toString(reach / 2) : Double.toString(reach / 2.0);
@@ -157,19 +160,7 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         boolean opposite = part == Part.DOUBLE_CANTILEVER && oppositeSide(state, pos, player, hit);
-        int reach = state.getValue(opposite ? OPPOSITE_REACH : REACH);
-        int rotation = state.getValue(ROTATION);
-        if (rotation % 2 == 0) {
-            reach = Math.max(2, reach);
-        }
-        if (reach % 2 != 0) {
-            return CFRCatenaryHolderMount.message(level, player, "socket_whole_tile");
-        }
-        double angle = (rotation + (opposite ? 4 : 0)) * Math.PI / 4;
-        int tiles = reach / 2;
-        return CFRCatenaryHolderMount.mount(stack, level,
-                pos.offset((int) Math.round(Math.cos(angle)) * tiles, 1, (int) Math.round(Math.sin(angle)) * tiles),
-                player, hand);
+        return CFRCatenaryHolderMount.mount(stack, level, CFRCatenarySocket.forArm(pos, state, opposite), player, hand);
     }
 
     private static boolean oppositeSide(BlockState state, BlockPos pos, Player player, BlockHitResult hit) {
@@ -190,14 +181,39 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
         }
     }
 
-    private static void turnColumn(Level level, BlockPos origin, Direction direction, int rotation) {
+    private boolean turnColumn(Level level, BlockPos origin, int rotation, Player player) {
+        var column = new ArrayList<BlockPos>();
+        column.add(origin);
+        collectColumn(level, origin, Direction.UP, column);
+        if (part != Part.FOOTING) {
+            collectColumn(level, origin, Direction.DOWN, column);
+        }
+        var moves = new ArrayList<CFRCatenaryHolderMount.Move>();
+        for (BlockPos pos : column) {
+            BlockState state = level.getBlockState(pos);
+            if (state.hasProperty(REACH)
+                    && !CFRCatenaryHolderMount.collectMoves(level, player, pos, state, withRotation(state, rotation),
+                            moves)) {
+                return false;
+            }
+        }
+        if (!CFRCatenaryHolderMount.applyMoves(level, player, moves)) {
+            return false;
+        }
+        for (BlockPos pos : column) {
+            level.setBlock(pos, withRotation(level.getBlockState(pos), rotation), Block.UPDATE_CLIENTS);
+        }
+        return true;
+    }
+
+    private static void collectColumn(Level level, BlockPos origin, Direction direction, List<BlockPos> column) {
         for (BlockPos pos = origin.relative(direction); !level.isOutsideBuildHeight(pos); pos = pos.relative(direction)) {
             BlockState state = level.getBlockState(pos);
             if (!(state.getBlock() instanceof CFRCatenaryBlock piece)
                     || direction == Direction.UP && piece.part == Part.FOOTING) {
                 break;
             }
-            level.setBlock(pos, withRotation(state, rotation), Block.UPDATE_CLIENTS);
+            column.add(pos);
             if (piece.part == Part.FOOTING) {
                 break;
             }
@@ -303,7 +319,7 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
             shape = Shapes.joinUnoptimized(shape,
                     armSection(dx, dz, 15, 17, 15.65, STEADY_ARM_Y + 1, 2), BooleanOp.OR);
             shapes[rotation] = Shapes.joinUnoptimized(shape,
-                    armSection(dx, dz, 15, 17, BOOM_Y - 1.6, 37.4, 2), BooleanOp.OR).optimize();
+                    armSection(dx, dz, 15, 17, BOOM_Y - 1.6, 41.4, 2), BooleanOp.OR).optimize();
         }
         return shapes;
     }

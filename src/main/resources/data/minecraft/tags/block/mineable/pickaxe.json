@@ -7,6 +7,16 @@
     "cfrsignals:catenary_double_cantilever",
     "cfrsignals:catenary_gantry_column",
     "cfrsignals:catenary_gantry_beam",
-    "cfrsignals:catenary_gantry_hanger"
+    "cfrsignals:catenary_gantry_hanger",
+    "cfrsignals:kilometre_marker",
+    "cfrsignals:hectometre_marker",
+    "cfrsignals:gradient_board",
+    "cfrsignals:speed_board",
+    "cfrsignals:halt_board",
+    "cfrsignals:station_board",
+    "cfrsignals:road_crossing_barrier",
+    "cfrsignals:road_crossing_open",
+    "cfrsignals:road_crossing_countdown",
+    "cfrsignals:road_railway_caution"
   ]
 }

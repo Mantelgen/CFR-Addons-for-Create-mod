@@ -28,7 +28,7 @@ public final class CFRSignals {
         modEventBus.addListener(CFRNetwork::registerServerPayloads);
         NeoForge.EVENT_BUS.addListener(CFRSignals::registerReloadListeners);
 
-        LOGGER.info("CFR Signals initialized");
+        LOGGER.info("CFR Addons for Create initialized");
     }
 
     private static void registerReloadListeners(AddReloadListenerEvent event) {

@@ -2,13 +2,14 @@ package ro.cfrsignals.client.model;
 
 import ro.cfrsignals.config.CFRSignalConfiguration;
 import ro.cfrsignals.config.CFRSignalConfiguration.SignalFamily;
+import ro.cfrsignals.config.AuxiliaryIndicator;
 import ro.cfrsignals.config.IdentificationPlatePosition;
 import ro.cfrsignals.config.SignalHeadAlignment;
 import ro.cfrsignals.config.SignalMount;
 
 public final class CFRSignalVisualLayout {
-    private static final double SIDE_HEAD_OFFSET_X = 5.0D / 16.0D;
-    // Pull the housing in front of the mast; only its rear mounting spine intersects the pole.
+    private static final double SIDE_HEAD_OFFSET_X = 8.5D / 16.0D;
+    // The rear rail meets the mounting bracket. Leave the housing clear of the pole.
     private static final double HEAD_FORWARD_OFFSET_Z = -3.5D / 16.0D;
     // Inline semaphore housings are much deeper than electric heads. Move the complete
     // mechanism six model units forward, leaving only its rear edge on the pole.
@@ -38,6 +39,14 @@ public final class CFRSignalVisualLayout {
         return HEAD_FORWARD_OFFSET_Z;
     }
 
+    public static double headForwardOffsetZ(SignalMount mount) {
+        return switch (mount) {
+            case CANTILEVER -> -6.0 / 16;
+            case WALL -> HEAD_FORWARD_OFFSET_Z;
+            default -> -5.25 / 16;
+        };
+    }
+
     public static double mechanicalInlineForwardOffsetZ() {
         return MECHANICAL_INLINE_FORWARD_OFFSET_Z;
     }
@@ -47,7 +56,15 @@ public final class CFRSignalVisualLayout {
     }
 
     /** Face dimensions in blocks, measured from the mounting origin before the mast translation. */
-    public record HeadLayout(float scale, double originY, double bottom, double top) {
+    public record HeadLayout(float scale, double originY, double bottom, double top,
+            boolean hasLowerPanel, boolean hasUpperPanel) {
+        public double lowerPanelY() {
+            return (bottom - originY) / scale + 5.0 / 16;
+        }
+
+        public double upperPanelY() {
+            return (top - originY) / scale;
+        }
     }
 
     public static HeadLayout headLayout(CFRSignalConfiguration configuration) {
@@ -62,23 +79,33 @@ public final class CFRSignalVisualLayout {
             case THREE_LIGHT -> -1;
             case TMV -> 0;
             case REPEATER -> 2;
-            case EMERGENCY -> 3.5;
+            case EMERGENCY -> 8 - 4.5 * Math.sqrt(2);
             default -> 0.5;
         };
         double upper = switch (family) {
             case THREE_LIGHT -> 18.5;
             case TMV -> 16;
             case REPEATER -> 14;
-            case EMERGENCY -> 12.5;
+            case EMERGENCY -> 8 + 4.5 * Math.sqrt(2);
             default -> 15.5;
         };
         // A hanging head grows down from the collar. Other heads grow up from the lower mount.
         double origin = configuration.mount() == SignalMount.CANTILEVER
                 ? (15.5 - upper * scale) / 16
                 : (0.5 - lower * scale) / 16;
-        boolean panel = family == SignalFamily.TMV || configuration.auxiliaryIndicator().visible();
-        double bottom = origin + (panel ? -7.5 : lower) * scale / 16;
-        return new HeadLayout(scale, origin, bottom, origin + upper * scale / 16);
+        AuxiliaryIndicator indicator = configuration.auxiliaryIndicator();
+        boolean upperPanel = family == SignalFamily.TMV && configuration.mount() != SignalMount.CANTILEVER
+                && switch (indicator) {
+                    case SPEED_30, SPEED_60, SPEED_80, SPEED_100 -> true;
+                    default -> false;
+                };
+        boolean lowerPanel = family == SignalFamily.TMV || indicator.visible();
+        // The panel model's origin is its upper edge. Keep a gap for the two mounting lugs.
+        double panelTop = lower - 0.75;
+        double upperPanelTop = upper + 5.75;
+        double bottom = origin + (lowerPanel ? panelTop - 5 : lower) * scale / 16;
+        double top = origin + (upperPanel ? upperPanelTop : upper) * scale / 16;
+        return new HeadLayout(scale, origin, bottom, top, lowerPanel, upperPanel);
     }
 
     public static double plateOffset(CFRSignalConfiguration configuration) {

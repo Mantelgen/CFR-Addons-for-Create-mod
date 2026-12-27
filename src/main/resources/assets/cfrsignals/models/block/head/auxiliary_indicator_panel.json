@@ -1,30 +1,30 @@
 {
   "ambientocclusion": true,
-  "textures": {
-    "particle": "cfrsignals:block/signal/modern_gray",
-    "frame": "cfrsignals:block/signal/modern_gray",
-    "display": "cfrsignals:block/signal/lamp_aux_dark"
-  },
+  "textures": {"particle": "cfrsignals:block/signal/backplate", "case": "cfrsignals:block/signal/backplate", "edge": "cfrsignals:block/signal/hood", "mount": "cfrsignals:block/signal/bracket", "glass": "cfrsignals:block/signal/display_glass"},
   "elements": [
-    { "from": [6.5, -1.5, 7.5], "to": [7.5, 1, 9.5], "faces": {
-      "down": { "uv": [0, 0, 16, 16], "texture": "#frame" }, "up": { "uv": [0, 0, 16, 16], "texture": "#frame" },
-      "north": { "uv": [0, 0, 16, 16], "texture": "#frame" }, "south": { "uv": [0, 0, 16, 16], "texture": "#frame" },
-      "west": { "uv": [0, 0, 16, 16], "texture": "#frame" }, "east": { "uv": [0, 0, 16, 16], "texture": "#frame" }
+    {"name": "Display case", "from": [4.25, -5, 7.1], "to": [11.75, 0, 10.4], "faces": {
+      "north": {"texture": "#case", "uv": [0, 0, 16, 16]}, "south": {"texture": "#case", "uv": [0, 0, 16, 16]}, "east": {"texture": "#case", "uv": [0, 0, 16, 16]},
+      "west": {"texture": "#case", "uv": [0, 0, 16, 16]}, "up": {"texture": "#case", "uv": [0, 0, 16, 16]}, "down": {"texture": "#case", "uv": [0, 0, 16, 16]}
     }},
-    { "from": [8.5, -1.5, 7.5], "to": [9.5, 1, 9.5], "faces": {
-      "down": { "uv": [0, 0, 16, 16], "texture": "#frame" }, "up": { "uv": [0, 0, 16, 16], "texture": "#frame" },
-      "north": { "uv": [0, 0, 16, 16], "texture": "#frame" }, "south": { "uv": [0, 0, 16, 16], "texture": "#frame" },
-      "west": { "uv": [0, 0, 16, 16], "texture": "#frame" }, "east": { "uv": [0, 0, 16, 16], "texture": "#frame" }
+    {"name": "Recessed glass", "from": [4.75, -4.5, 6.96], "to": [11.25, -0.5, 7.1], "faces": {
+      "north": {"texture": "#glass", "uv": [0, 0, 16, 16]}, "east": {"texture": "#edge", "uv": [0, 0, 16, 16]}, "west": {"texture": "#edge", "uv": [0, 0, 16, 16]},
+      "up": {"texture": "#edge", "uv": [0, 0, 16, 16]}, "down": {"texture": "#edge", "uv": [0, 0, 16, 16]}
     }},
-    { "from": [2, -7.5, 7], "to": [14, -1.5, 10], "faces": {
-      "down": { "uv": [0, 0, 16, 16], "texture": "#frame" }, "up": { "uv": [0, 0, 16, 16], "texture": "#frame" },
-      "north": { "uv": [0, 0, 16, 16], "texture": "#frame" }, "south": { "uv": [0, 0, 16, 16], "texture": "#frame" },
-      "west": { "uv": [0, 0, 16, 16], "texture": "#frame" }, "east": { "uv": [0, 0, 16, 16], "texture": "#frame" }
+    {"name": "Sun shield", "from": [4.15, -0.5, 4.15], "to": [11.85, 0, 7.1], "faces": {
+      "north": {"texture": "#edge", "uv": [0, 0, 16, 16]}, "east": {"texture": "#edge", "uv": [0, 0, 16, 16]}, "west": {"texture": "#edge", "uv": [0, 0, 16, 16]},
+      "up": {"texture": "#edge", "uv": [0, 0, 16, 16]}, "down": {"texture": "#edge", "uv": [0, 0, 16, 16]}
     }},
-    { "from": [3, -6.5, 6.5], "to": [13, -2.5, 7.1], "shade": false, "faces": {
-      "down": { "uv": [0, 0, 16, 16], "texture": "#display" }, "up": { "uv": [0, 0, 16, 16], "texture": "#display" },
-      "north": { "uv": [0, 0, 16, 16], "texture": "#display" }, "south": { "uv": [0, 0, 16, 16], "texture": "#display" },
-      "west": { "uv": [0, 0, 16, 16], "texture": "#display" }, "east": { "uv": [0, 0, 16, 16], "texture": "#display" }
+    {"name": "Left shade", "from": [4.15, -4.8, 4.15], "to": [4.65, -0.5, 7.1], "faces": {
+      "north": {"texture": "#edge", "uv": [0, 0, 16, 16]}, "east": {"texture": "#edge", "uv": [0, 0, 16, 16]}, "west": {"texture": "#edge", "uv": [0, 0, 16, 16]},
+      "up": {"texture": "#edge", "uv": [0, 0, 16, 16]}, "down": {"texture": "#edge", "uv": [0, 0, 16, 16]}
+    }},
+    {"name": "Right shade", "from": [11.35, -4.8, 4.15], "to": [11.85, -0.5, 7.1], "faces": {
+      "north": {"texture": "#edge", "uv": [0, 0, 16, 16]}, "east": {"texture": "#edge", "uv": [0, 0, 16, 16]}, "west": {"texture": "#edge", "uv": [0, 0, 16, 16]},
+      "up": {"texture": "#edge", "uv": [0, 0, 16, 16]}, "down": {"texture": "#edge", "uv": [0, 0, 16, 16]}
+    }},
+    {"name": "Mounting bar", "from": [7.25, -3.3, 10.4], "to": [8.75, -1.7, 11.25], "faces": {
+      "south": {"texture": "#mount", "uv": [0, 0, 16, 16]}, "east": {"texture": "#mount", "uv": [0, 0, 16, 16]}, "west": {"texture": "#mount", "uv": [0, 0, 16, 16]},
+      "up": {"texture": "#mount", "uv": [0, 0, 16, 16]}, "down": {"texture": "#mount", "uv": [0, 0, 16, 16]}
     }}
   ]
 }

@@ -280,9 +280,11 @@ public final class CFRSignalConfigurationScreen extends CFRConfigurationScreen {
         }
         float centerX = mechanical ? (selectedHeadAlignment == SignalHeadAlignment.LEFT ? -0.5F : 1.5F) : 0.5F;
         float centerZ = 0.5F;
-        if (!mechanical && selectedMount == SignalMount.MAST) {
-            centerZ += (float) CFRSignalVisualLayout.headForwardOffsetZ() / 2;
-            centerX += (float) CFRSignalVisualLayout.headOffsetX(selectedHeadAlignment) / 2;
+        if (!mechanical) {
+            centerZ += (float) CFRSignalVisualLayout.headForwardOffsetZ(selectedMount) / 2;
+            if (mast) {
+                centerX += (float) CFRSignalVisualLayout.headOffsetX(selectedHeadAlignment) / 2;
+            }
         }
         beginPreview(graphics, scale);
         // Keep offset heads and semaphore arms centered as they turn around the pole.

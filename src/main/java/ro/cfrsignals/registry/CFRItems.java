@@ -51,6 +51,17 @@ public final class CFRItems {
     public static final DeferredItem<BlockItem> CATENARY_GANTRY_HANGER =
             ITEMS.registerSimpleBlockItem("catenary_gantry_hanger", CFRBlocks.CATENARY_GANTRY_HANGER);
 
+    public static final DeferredItem<BlockItem> KILOMETRE_MARKER = ITEMS.registerSimpleBlockItem(CFRBlocks.KILOMETRE_MARKER);
+    public static final DeferredItem<BlockItem> HECTOMETRE_MARKER = ITEMS.registerSimpleBlockItem(CFRBlocks.HECTOMETRE_MARKER);
+    public static final DeferredItem<BlockItem> GRADIENT_BOARD = ITEMS.registerSimpleBlockItem(CFRBlocks.GRADIENT_BOARD);
+    public static final DeferredItem<BlockItem> SPEED_BOARD = ITEMS.registerSimpleBlockItem(CFRBlocks.SPEED_BOARD);
+    public static final DeferredItem<BlockItem> HALT_BOARD = ITEMS.registerSimpleBlockItem(CFRBlocks.HALT_BOARD);
+    public static final DeferredItem<BlockItem> STATION_BOARD = ITEMS.registerSimpleBlockItem(CFRBlocks.STATION_BOARD);
+    public static final DeferredItem<BlockItem> ROAD_CROSSING_BARRIER = ITEMS.registerSimpleBlockItem(CFRBlocks.ROAD_CROSSING_BARRIER);
+    public static final DeferredItem<BlockItem> ROAD_CROSSING_OPEN = ITEMS.registerSimpleBlockItem(CFRBlocks.ROAD_CROSSING_OPEN);
+    public static final DeferredItem<BlockItem> ROAD_CROSSING_COUNTDOWN = ITEMS.registerSimpleBlockItem(CFRBlocks.ROAD_CROSSING_COUNTDOWN);
+    public static final DeferredItem<BlockItem> ROAD_RAILWAY_CAUTION = ITEMS.registerSimpleBlockItem(CFRBlocks.ROAD_RAILWAY_CAUTION);
+
     public static final DeferredItem<BlockItem> SIGNAL_BASE = ITEMS.registerSimpleBlockItem(
             "signal_base",
             CFRBlocks.SIGNAL_BASE

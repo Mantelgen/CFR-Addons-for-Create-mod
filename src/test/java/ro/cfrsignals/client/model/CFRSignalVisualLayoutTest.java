@@ -34,6 +34,23 @@ final class CFRSignalVisualLayoutTest {
     }
 
     @Test
+    void tmvCurrentAndAdvanceSpeedDisplaysClearTheLampsAndTheOverheadBeam() {
+        var tmv = CFRSignalConfiguration.defaults().withFamily(SignalFamily.TMV);
+        var current = CFRSignalVisualLayout.headLayout(tmv.withAuxiliaryIndicator(AuxiliaryIndicator.SPEED_60));
+        var advance = CFRSignalVisualLayout.headLayout(tmv.withAuxiliaryIndicator(AuxiliaryIndicator.NEXT_SPEED_60));
+        assertTrue(current.hasUpperPanel() && current.hasLowerPanel());
+        assertTrue(!advance.hasUpperPanel() && advance.hasLowerPanel());
+        assertEquals(advance.bottom(), current.bottom());
+        assertTrue(current.upperPanelY() - 5.0 / 16 > 1);
+        assertTrue(current.lowerPanelY() < 0);
+
+        var hanging = CFRSignalVisualLayout.headLayout(tmv.withMount(SignalMount.CANTILEVER)
+                .withAuxiliaryIndicator(AuxiliaryIndicator.SPEED_60));
+        assertTrue(!hanging.hasUpperPanel() && hanging.hasLowerPanel());
+        assertTrue(hanging.top() < 1);
+    }
+
+    @Test
     void plateClearsTheHeadAndAnyFittedPanelOnEveryMount() {
         for (SignalFamily family : SignalFamily.values()) {
             if (family == SignalFamily.MECHANICAL_SEMAPHORE || family == SignalFamily.EMERGENCY) {

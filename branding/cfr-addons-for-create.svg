@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="enamel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#263640"/>
+      <stop offset="1" stop-color="#101920"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#efd08a"/>
+      <stop offset="0.48" stop-color="#c5944c"/>
+      <stop offset="1" stop-color="#8f6030"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#71818a"/>
+      <stop offset="1" stop-color="#34444d"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
+      <feOffset dy="5"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.38"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="82" fill="#0d1419"/>
+  <rect x="13" y="13" width="486" height="486" rx="72" fill="url(#enamel)" stroke="url(#brass)" stroke-width="7"/>
+  <rect x="25" y="25" width="462" height="462" rx="62" fill="none" stroke="#f4ddb0" stroke-opacity=".22" stroke-width="2"/>
+
+  <g fill="url(#brass)" stroke="#624625" stroke-width="2">
+    <circle cx="55" cy="55" r="8"/>
+    <circle cx="457" cy="55" r="8"/>
+    <circle cx="55" cy="457" r="8"/>
+    <circle cx="457" cy="457" r="8"/>
+  </g>
+  <g fill="#fff0c8" opacity=".7">
+    <circle cx="53" cy="53" r="2"/>
+    <circle cx="455" cy="53" r="2"/>
+    <circle cx="53" cy="455" r="2"/>
+    <circle cx="455" cy="455" r="2"/>
+  </g>
+
+  <path d="M256 55v19m0 304v34" stroke="#a47a43" stroke-width="3" opacity=".55"/>
+  <path d="M76 256h21m318 0h21" stroke="#a47a43" stroke-width="3" opacity=".55"/>
+
+  <g filter="url(#shadow)">
+    <path d="M256 83l16 8 18-4 12 13 19 3 6 17 16 11-1 19 11 16-7 18 5 18-12 14-3 19-17 8-8 17-19 1-14 13-18-6-18 7-15-11-19-2-9-16-17-8-2-19-13-14 6-18-7-18 11-16 2-19 16-10 8-18 19-4 13-15z"
+          fill="url(#brass)" stroke="#f1d18b" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="256" cy="177" r="76" fill="#15212a" stroke="#75542e" stroke-width="7"/>
+    <circle cx="256" cy="177" r="65" fill="none" stroke="#e2ba70" stroke-width="2" opacity=".72"/>
+
+    <path d="M218 125h76a13 13 0 0 1 13 13v84a13 13 0 0 1-13 13h-76a13 13 0 0 1-13-13v-84a13 13 0 0 1 13-13z"
+          fill="#202c32" stroke="#d7ad66" stroke-width="7"/>
+    <path d="M215 142h82" stroke="#f0d59b" stroke-opacity=".5" stroke-width="3"/>
+    <g stroke="#131b20" stroke-width="4">
+      <circle cx="256" cy="155" r="15" fill="#cf5144"/>
+      <circle cx="256" cy="187" r="15" fill="#e6b955"/>
+      <circle cx="256" cy="219" r="15" fill="#65a875"/>
+    </g>
+    <g fill="#fff2cf" opacity=".56">
+      <ellipse cx="251" cy="150" rx="4" ry="2.5"/>
+      <ellipse cx="251" cy="182" rx="4" ry="2.5"/>
+      <ellipse cx="251" cy="214" rx="4" ry="2.5"/>
+    </g>
+
+    <path d="M243 233h26v82h-26z" fill="url(#steel)" stroke="#d5a95e" stroke-width="4"/>
+    <path d="M228 315h56l17 11v13h-90v-13z" fill="url(#brass)" stroke="#513a21" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M211 339h90v10h-90z" fill="#4a5559" stroke="#c19453" stroke-width="3"/>
+
+    <path d="M186 356h140l35 17v13H151v-13z" fill="url(#steel)" stroke="#d1a55e" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M199 366h114" stroke="#d7ba82" stroke-width="4" opacity=".75"/>
+    <path d="M168 385h176" stroke="#c7954f" stroke-width="7"/>
+    <path d="M179 395l-22 21m44-21-22 21m44-21-22 21m44-21-22 21m44-21-22 21m44-21-22 21m44-21-22 21m44-21-22 21"
+          fill="none" stroke="#7f8a8b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M153 418h206" stroke="#d5aa62" stroke-width="8" stroke-linecap="round"/>
+    <path d="M165 428h182" stroke="#56656a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <text x="256" y="458" text-anchor="middle" fill="#f4e4c1"
+        font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="800" letter-spacing="7">CFR</text>
+  <path d="M148 472h216" stroke="#9f7845" stroke-width="2"/>
+  <g transform="translate(194 480)">
+    <rect width="36" height="7" rx="2" fill="#244f88"/>
+    <rect x="37" width="36" height="7" rx="2" fill="#e6bd58"/>
+    <rect x="74" width="36" height="7" rx="2" fill="#bd443b"/>
+  </g>
+</svg>

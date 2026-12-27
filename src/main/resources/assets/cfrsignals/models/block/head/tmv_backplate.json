@@ -1,54 +1,46 @@
 {
   "ambientocclusion": true,
-  "textures": {
-    "particle": "cfrsignals:block/signal/backplate",
-    "housing": "cfrsignals:block/signal/backplate",
-    "metal": "cfrsignals:block/signal/bracket"
-  },
+  "textures": {"particle": "cfrsignals:block/signal/backplate", "housing": "cfrsignals:block/signal/backplate", "metal": "cfrsignals:block/signal/bracket", "edge": "cfrsignals:block/signal/hood"},
   "elements": [
-    {
-      "from": [7.25, 0, 9.75], "to": [8.75, 16, 11.25],
-      "faces": { "down": { "texture": "#metal" }, "up": { "texture": "#metal" }, "north": { "texture": "#metal" }, "south": { "texture": "#metal" }, "west": { "texture": "#metal" }, "east": { "texture": "#metal" } }
-    },
-    {
-      "from": [5, 1.25, 6.875], "to": [11, 6.5, 11.25],
-      "faces": { "down": { "texture": "#housing" }, "up": { "texture": "#housing" }, "north": { "texture": "#housing" }, "south": { "texture": "#housing" }, "west": { "texture": "#housing" }, "east": { "texture": "#housing" } }
-    },
-    {
-      "from": [5, 6.75, 6.875], "to": [11, 11.5, 11.25],
-      "faces": { "down": { "texture": "#housing" }, "up": { "texture": "#housing" }, "north": { "texture": "#housing" }, "south": { "texture": "#housing" }, "west": { "texture": "#housing" }, "east": { "texture": "#housing" } }
-    },
-    {
-      "from": [5, 11.75, 6.875], "to": [11, 16, 11.25],
-      "faces": { "down": { "texture": "#housing" }, "up": { "texture": "#housing" }, "north": { "texture": "#housing" }, "south": { "texture": "#housing" }, "west": { "texture": "#housing" }, "east": { "texture": "#housing" } }
-    },
-    {
-      "from": [5.75, 0.25, 8.75], "to": [10.25, 1.25, 11.25],
-      "faces": { "down": { "texture": "#housing" }, "up": { "texture": "#housing" }, "north": { "texture": "#housing" }, "south": { "texture": "#housing" }, "west": { "texture": "#housing" }, "east": { "texture": "#housing" } }
-    },
-    {
-      "from": [4.5, 2, 9.5], "to": [5, 5.75, 10.5],
-      "faces": { "down": { "texture": "#metal" }, "up": { "texture": "#metal" }, "north": { "texture": "#metal" }, "south": { "texture": "#metal" }, "west": { "texture": "#metal" }, "east": { "texture": "#metal" } }
-    },
-    {
-      "from": [11, 2, 9.5], "to": [11.5, 5.75, 10.5],
-      "faces": { "down": { "texture": "#metal" }, "up": { "texture": "#metal" }, "north": { "texture": "#metal" }, "south": { "texture": "#metal" }, "west": { "texture": "#metal" }, "east": { "texture": "#metal" } }
-    },
-    {
-      "from": [4.5, 7.25, 9.5], "to": [5, 11, 10.5],
-      "faces": { "down": { "texture": "#metal" }, "up": { "texture": "#metal" }, "north": { "texture": "#metal" }, "south": { "texture": "#metal" }, "west": { "texture": "#metal" }, "east": { "texture": "#metal" } }
-    },
-    {
-      "from": [11, 7.25, 9.5], "to": [11.5, 11, 10.5],
-      "faces": { "down": { "texture": "#metal" }, "up": { "texture": "#metal" }, "north": { "texture": "#metal" }, "south": { "texture": "#metal" }, "west": { "texture": "#metal" }, "east": { "texture": "#metal" } }
-    },
-    {
-      "from": [4.5, 12.25, 9.5], "to": [5, 16, 10.5],
-      "faces": { "down": { "texture": "#metal" }, "up": { "texture": "#metal" }, "north": { "texture": "#metal" }, "south": { "texture": "#metal" }, "west": { "texture": "#metal" }, "east": { "texture": "#metal" } }
-    },
-    {
-      "from": [11, 12.25, 9.5], "to": [11.5, 16, 10.5],
-      "faces": { "down": { "texture": "#metal" }, "up": { "texture": "#metal" }, "north": { "texture": "#metal" }, "south": { "texture": "#metal" }, "west": { "texture": "#metal" }, "east": { "texture": "#metal" } }
-    }
+    {"name": "Backboard", "from": [4.9, 0, 6.875], "to": [11.1, 0.65, 10.875], "faces": {
+      "north": {"texture": "#housing"}, "south": {"texture": "#housing"}, "east": {"texture": "#housing"},
+      "west": {"texture": "#housing"}, "up": {"texture": "#housing"}, "down": {"texture": "#housing"}
+    }},
+    {"name": "Backboard", "from": [4.25, 0.65, 6.875], "to": [11.75, 15.35, 10.875], "faces": {
+      "north": {"texture": "#housing"}, "south": {"texture": "#housing"}, "east": {"texture": "#housing"},
+      "west": {"texture": "#housing"}, "up": {"texture": "#housing"}, "down": {"texture": "#housing"}
+    }},
+    {"name": "Backboard", "from": [4.9, 15.35, 6.875], "to": [11.1, 16, 10.875], "faces": {
+      "north": {"texture": "#housing"}, "south": {"texture": "#housing"}, "east": {"texture": "#housing"},
+      "west": {"texture": "#housing"}, "up": {"texture": "#housing"}, "down": {"texture": "#housing"}
+    }},
+    {"name": "Face fastener", "from": [4.92, 2.6199999999999997, 6.66], "to": [5.279999999999999, 2.98, 6.875], "faces": {
+      "north": {"texture": "#metal"}, "east": {"texture": "#metal"}, "west": {"texture": "#metal"},
+      "up": {"texture": "#metal"}, "down": {"texture": "#metal"}
+    }},
+    {"name": "Face fastener", "from": [4.92, 13.02, 6.66], "to": [5.279999999999999, 13.379999999999999, 6.875], "faces": {
+      "north": {"texture": "#metal"}, "east": {"texture": "#metal"}, "west": {"texture": "#metal"},
+      "up": {"texture": "#metal"}, "down": {"texture": "#metal"}
+    }},
+    {"name": "Face fastener", "from": [10.72, 2.6199999999999997, 6.66], "to": [11.08, 2.98, 6.875], "faces": {
+      "north": {"texture": "#metal"}, "east": {"texture": "#metal"}, "west": {"texture": "#metal"},
+      "up": {"texture": "#metal"}, "down": {"texture": "#metal"}
+    }},
+    {"name": "Face fastener", "from": [10.72, 13.02, 6.66], "to": [11.08, 13.379999999999999, 6.875], "faces": {
+      "north": {"texture": "#metal"}, "east": {"texture": "#metal"}, "west": {"texture": "#metal"},
+      "up": {"texture": "#metal"}, "down": {"texture": "#metal"}
+    }},
+    {"name": "Module seam", "from": [4.25, 6.36, 6.625], "to": [11.75, 6.64, 6.875], "faces": {
+      "north": {"texture": "#edge"}, "east": {"texture": "#edge"}, "west": {"texture": "#edge"},
+      "up": {"texture": "#edge"}, "down": {"texture": "#edge"}
+    }},
+    {"name": "Module seam", "from": [4.25, 11.36, 6.625], "to": [11.75, 11.64, 6.875], "faces": {
+      "north": {"texture": "#edge"}, "east": {"texture": "#edge"}, "west": {"texture": "#edge"},
+      "up": {"texture": "#edge"}, "down": {"texture": "#edge"}
+    }},
+    {"name": "Rear rail", "from": [7.1, 0, 10.875], "to": [8.9, 16, 11.25], "faces": {
+      "south": {"texture": "#metal"}, "east": {"texture": "#metal"}, "west": {"texture": "#metal"},
+      "up": {"texture": "#metal"}, "down": {"texture": "#metal"}
+    }}
   ]
 }

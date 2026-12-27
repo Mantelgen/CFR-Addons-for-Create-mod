@@ -26,6 +26,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
+import ro.cfrsignals.block.CFRTracksideSignBlock.Kind;
+import ro.cfrsignals.block.CFRTracksideSignBlock.Mount;
 import ro.cfrsignals.config.CFRSignalConfiguration;
 import ro.cfrsignals.config.CFRSignalConfiguration.SignalFamily;
 import ro.cfrsignals.config.IdentificationPlatePosition;
@@ -38,6 +40,51 @@ final class VisualAssetIntegrityTest {
     private static final Path MODEL_ROOT = ASSET_ROOT.resolve("models/block");
     private static final Path TEXTURE_ROOT = ASSET_ROOT.resolve("textures");
     private static final Pattern STANDALONE_MODEL = Pattern.compile("standalone\\(\"([^\"]+)\"\\)");
+
+    @Test
+    void tracksideBoardModelsMatchTheirTextPlanes() throws IOException {
+        for (Kind kind : List.of(Kind.HALT, Kind.STATION, Kind.GRADIENT, Kind.SPEED)) {
+            for (Mount mount : Mount.values()) {
+                var plate = kind.plate(mount);
+                String model = kind.getSerializedName() + "_board_" + mount.getSerializedName();
+                for (String suffix : mount == Mount.POST ? List.of("", "_diagonal") : List.of("")) {
+                    var elements = readJson(MODEL_ROOT.resolve("trackside/" + model + suffix + ".json"))
+                            .getAsJsonArray("elements");
+                    var face = elements.get(elements.size() - 1).getAsJsonObject();
+                    var from = face.getAsJsonArray("from");
+                    var to = face.getAsJsonArray("to");
+                    assertEquals(8 - plate.width() / 2, from.get(0).getAsDouble(), model);
+                    assertEquals(8 + plate.width() / 2, to.get(0).getAsDouble(), model);
+                    assertEquals(plate.bottom(), from.get(1).getAsDouble(), model);
+                    assertEquals(plate.top(), to.get(1).getAsDouble(), model);
+                    assertEquals(mount.front, from.get(2).getAsDouble(), model);
+                    assertEquals(mount.front + plate.depth(), to.get(2).getAsDouble(), model);
+                }
+            }
+        }
+    }
+
+    @Test
+    void signalHousingsAndVisorsHaveNoIntersectingCuboids() throws IOException {
+        for (String part : List.of("two_light_backplate", "three_light_backplate", "tmv_backplate",
+                "two_light_hoods", "three_light_hoods", "auxiliary_indicator_panel")) {
+            JsonObject model = readJson(MODEL_ROOT.resolve("head/" + part + ".json"));
+            JsonArray boxes = model.getAsJsonArray("elements");
+            for (int first = 0; first < boxes.size(); first++) {
+                for (int second = first + 1; second < boxes.size(); second++) {
+                    boolean overlap = true;
+                    for (int axis = 0; axis < 3; axis++) {
+                        double start = Math.max(coordinate(model, first, "from", axis),
+                                coordinate(model, second, "from", axis));
+                        double end = Math.min(coordinate(model, first, "to", axis),
+                                coordinate(model, second, "to", axis));
+                        overlap &= end > start;
+                    }
+                    assertFalse(overlap, part + " elements " + first + " and " + second);
+                }
+            }
+        }
+    }
 
     @Test
     void signalLensesFollowCfrOrderInLitAndDarkModels() throws IOException {

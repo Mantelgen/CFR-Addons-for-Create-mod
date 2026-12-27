@@ -14,6 +14,6 @@
     "steady_arm": {"parent":"cfrsignals:block/catenary/cantilever_tube","transform":{"origin":"center","translation":[1.2455527,0.6,0],"scale":[1.7481973,0.67,0.67]}},
     "wire_arm_drop_link": {"parent":"cfrsignals:block/catenary/cantilever_tube","transform":{"origin":"center","translation":[2.9,0.6,0],"rotation":[0,0,105.6239175],"scale":[1.0442895,0.42,0.42]}},
     "wire_mounts": {"parent":"cfrsignals:block/catenary/cantilever_wire_mounts","transform":{"origin":"center","translation":[3,0,0]}},
-    "messenger_mount": {"parent":"cfrsignals:block/catenary/cantilever_messenger_mount","transform":{"origin":"center","translation":[3,0.5,0]}}
+    "messenger_mount": {"parent":"cfrsignals:block/catenary/cantilever_messenger_mount","transform":{"origin":"center","translation":[3,0.75,0]}}
   }
 }

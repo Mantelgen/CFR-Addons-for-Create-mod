@@ -28,6 +28,10 @@ sourceSets.test {
 repositories {
     maven { url = 'https://maven.createmod.net' }
     maven { url = 'https://maven.ithundxr.dev/snapshots' }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeModule('maven.modrinth', 'qYJdIoAx') }
+    }
 }
 
 neoForge {
@@ -76,6 +80,7 @@ configurations {
 }
 
 dependencies {
+    compileOnly('maven.modrinth:qYJdIoAx:BY2BpwBL') { transitive = false }
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") {
         transitive = false
     }

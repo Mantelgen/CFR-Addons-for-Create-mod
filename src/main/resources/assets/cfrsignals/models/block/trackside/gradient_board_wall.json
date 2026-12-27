@@ -1,0 +1,8 @@
+{
+  "textures": {"particle": "cfrsignals:block/trackside/black", "face": "cfrsignals:block/trackside/black", "concrete": "cfrsignals:block/trackside/concrete", "steel": "cfrsignals:block/catenary/steel", "zinc": "cfrsignals:block/catenary/galvanized"},
+  "elements": [
+    {"from": [4.9,10.15,15],"to": [6.1,12.85,16],"faces": {"north": {"texture": "#zinc","uv": [0,0,16,16]},"south": {"texture": "#zinc","uv": [0,0,16,16]},"east": {"texture": "#zinc","uv": [0,0,16,16]},"west": {"texture": "#zinc","uv": [0,0,16,16]},"up": {"texture": "#zinc","uv": [0,0,16,16]},"down": {"texture": "#zinc","uv": [0,0,16,16]}}},
+    {"from": [9.9,10.15,15],"to": [11.1,12.85,16],"faces": {"north": {"texture": "#zinc","uv": [0,0,16,16]},"south": {"texture": "#zinc","uv": [0,0,16,16]},"east": {"texture": "#zinc","uv": [0,0,16,16]},"west": {"texture": "#zinc","uv": [0,0,16,16]},"up": {"texture": "#zinc","uv": [0,0,16,16]},"down": {"texture": "#zinc","uv": [0,0,16,16]}}},
+    {"from": [3.0,7,14],"to": [13.0,16,15],"faces": {"north": {"texture": "#face","uv": [0,0,16,16]},"south": {"texture": "#steel","uv": [0,0,16,16]},"east": {"texture": "#steel","uv": [0,0,16,16]},"west": {"texture": "#steel","uv": [0,0,16,16]},"up": {"texture": "#steel","uv": [0,0,16,16]},"down": {"texture": "#steel","uv": [0,0,16,16]}}}
+  ]
+}

@@ -1,15 +1,29 @@
 {
+
   "parent": "minecraft:block/block",
+
   "textures": {
+
     "particle": "cfrsignals:block/catenary/galvanized",
+
     "metal": "cfrsignals:block/catenary/galvanized",
+
     "dark": "cfrsignals:block/catenary/steel",
+
     "bolts": "cfrsignals:block/catenary/fasteners"
+
   },
+
   "elements": [
-    {"name":"Messenger tube end fitting","from":[6.58,25.62,6.62],"to":[9.05,27.68,9.38],"faces":{"north":{"uv":[6.5,0,9.5,3],"texture":"#metal"},"east":{"uv":[6.5,0,9.5,3],"texture":"#metal"},"south":{"uv":[6.5,0,9.5,3],"texture":"#metal"},"west":{"uv":[6.5,0,9.5,3],"texture":"#metal"},"up":{"uv":[6.5,0,9.5,3],"texture":"#metal"},"down":{"uv":[6.5,0,9.5,3],"texture":"#metal"}}},
+
+    {"name":"Messenger tube end fitting","from":[7.35,22.8,7.35],"to":[8.65,27.68,8.65],"faces":{"north":{"uv":[6.5,0,9.5,3],"texture":"#metal"},"east":{"uv":[6.5,0,9.5,3],"texture":"#metal"},"south":{"uv":[6.5,0,9.5,3],"texture":"#metal"},"west":{"uv":[6.5,0,9.5,3],"texture":"#metal"},"up":{"uv":[6.5,0,9.5,3],"texture":"#metal"},"down":{"uv":[6.5,0,9.5,3],"texture":"#metal"}}},
+
     {"name":"Messenger saddle","from":[6.91,27.68,6.4],"to":[9.09,28.35,9.6],"faces":{"north":{"uv":[6.5,0,9.5,1],"texture":"#dark"},"east":{"uv":[6,0,10,1],"texture":"#dark"},"south":{"uv":[6.5,0,9.5,1],"texture":"#dark"},"west":{"uv":[6,0,10,1],"texture":"#dark"},"up":{"uv":[6.5,0,9.5,4],"texture":"#dark"},"down":{"uv":[6.5,0,9.5,4],"texture":"#dark"}}},
+
     {"name":"Messenger saddle jaw","from":[6.91,28.35,6.48],"to":[7.54,29.4,9.52],"faces":{"north":{"uv":[7.5,0,8.5,2],"texture":"#metal"},"east":{"uv":[6,0,10,2],"texture":"#metal"},"south":{"uv":[7.5,0,8.5,2],"texture":"#metal"},"west":{"uv":[6,0,10,2],"texture":"#metal"},"up":{"uv":[7.5,0,8.5,4],"texture":"#metal"},"down":{"uv":[7.5,0,8.5,4],"texture":"#metal"}}},
+
     {"name":"Messenger saddle jaw","from":[8.46,28.35,6.48],"to":[9.09,29.4,9.52],"faces":{"north":{"uv":[7.5,0,8.5,2],"texture":"#metal"},"east":{"uv":[6,0,10,2],"texture":"#metal"},"south":{"uv":[7.5,0,8.5,2],"texture":"#metal"},"west":{"uv":[6,0,10,2],"texture":"#metal"},"up":{"uv":[7.5,0,8.5,4],"texture":"#metal"},"down":{"uv":[7.5,0,8.5,4],"texture":"#metal"}}}
+
   ]
+
 }

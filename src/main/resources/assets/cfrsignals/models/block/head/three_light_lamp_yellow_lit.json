@@ -1,4 +1,4 @@
 {
   "parent": "cfrsignals:block/head/three_light_lamp_yellow",
-  "textures": { "lens": "minecraft:block/yellow_stained_glass" }
+  "textures": { "lens": "cfrsignals:block/signal/lamp_yellow_lit" }
 }

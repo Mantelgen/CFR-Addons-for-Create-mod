@@ -19,6 +19,9 @@ import ro.cfrsignals.block.CFRSignalBaseBlock;
 import ro.cfrsignals.block.CFRSignalBlock;
 import ro.cfrsignals.block.CFRSignalBridgeBeamBlock;
 import ro.cfrsignals.block.CFRSignalPoleBlock;
+import ro.cfrsignals.block.CFRTracksideSignBlock;
+import ro.cfrsignals.block.CFRRoadSignBlock;
+import ro.cfrsignals.block.CFRTracksideSignBlock.Kind;
 
 public final class CFRBlocks {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CFRSignals.MOD_ID);
@@ -65,6 +68,21 @@ public final class CFRBlocks {
                     MapColor.METAL, SoundType.METAL);
     public static final DeferredBlock<CFRCatenaryGantryBlock> CATENARY_GANTRY_BEAM = gantry("catenary_gantry_beam", false);
     public static final DeferredBlock<CFRCatenaryGantryBlock> CATENARY_GANTRY_HANGER = gantry("catenary_gantry_hanger", true);
+
+    public static final DeferredBlock<CFRTracksideSignBlock> KILOMETRE_MARKER = trackside("kilometre_marker", Kind.KILOMETRE);
+    public static final DeferredBlock<CFRTracksideSignBlock> HECTOMETRE_MARKER = trackside("hectometre_marker", Kind.HECTOMETRE);
+    public static final DeferredBlock<CFRTracksideSignBlock> GRADIENT_BOARD = trackside("gradient_board", Kind.GRADIENT);
+    public static final DeferredBlock<CFRTracksideSignBlock> SPEED_BOARD = trackside("speed_board", Kind.SPEED);
+    public static final DeferredBlock<CFRTracksideSignBlock> HALT_BOARD = trackside("halt_board", Kind.HALT);
+    public static final DeferredBlock<CFRTracksideSignBlock> STATION_BOARD = trackside("station_board", Kind.STATION);
+    public static final DeferredBlock<CFRRoadSignBlock> ROAD_CROSSING_BARRIER =
+            roadSign("road_crossing_barrier", CFRRoadSignBlock.Kind.BARRIER);
+    public static final DeferredBlock<CFRRoadSignBlock> ROAD_CROSSING_OPEN =
+            roadSign("road_crossing_open", CFRRoadSignBlock.Kind.OPEN);
+    public static final DeferredBlock<CFRRoadSignBlock> ROAD_CROSSING_COUNTDOWN =
+            roadSign("road_crossing_countdown", CFRRoadSignBlock.Kind.COUNTDOWN);
+    public static final DeferredBlock<CFRRoadSignBlock> ROAD_RAILWAY_CAUTION =
+            roadSign("road_railway_caution", CFRRoadSignBlock.Kind.CAUTION);
 
     public static final DeferredBlock<CFRSignalBlock> SIGNAL_CONTROLLER = BLOCKS.register(
             "signal_controller",
@@ -117,6 +135,19 @@ public final class CFRBlocks {
                     .mapColor(MapColor.METAL).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion();
             return hanger ? new CFRCatenaryGantryBlock.Hanger(properties) : new CFRCatenaryGantryBeamBlock(properties);
         });
+    }
+
+    private static DeferredBlock<CFRTracksideSignBlock> trackside(String name, Kind kind) {
+        return BLOCKS.register(name, () -> new CFRTracksideSignBlock(BlockBehaviour.Properties.of()
+                .mapColor(kind.board() ? MapColor.COLOR_BLUE : MapColor.METAL)
+                .strength(0.8F, 2.0F).sound(kind.distance() ? SoundType.STONE : SoundType.METAL)
+                .noCollission().noOcclusion(), kind));
+    }
+
+    private static DeferredBlock<CFRRoadSignBlock> roadSign(String name, CFRRoadSignBlock.Kind kind) {
+        return BLOCKS.register(name, () -> new CFRRoadSignBlock(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL).strength(0.8F, 2.0F).sound(SoundType.METAL)
+                .noCollission().noOcclusion(), kind));
     }
 
     public static void register(IEventBus modEventBus) {

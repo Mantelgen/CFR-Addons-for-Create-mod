@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -146,7 +147,8 @@ public class CFRCatenaryGantryBlock extends Block implements IWrenchable {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
         if (hanger && CFRCatenaryHolderMount.accepts(stack)) {
-            return CFRCatenaryHolderMount.mount(stack, level, pos.below(), player, hand);
+            return CFRCatenaryHolderMount.mount(stack, level, new CFRCatenarySocket(pos.below(), Vec3.ZERO),
+                    player, hand);
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }

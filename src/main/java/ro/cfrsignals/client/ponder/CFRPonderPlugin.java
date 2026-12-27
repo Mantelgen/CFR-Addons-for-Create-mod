@@ -1,6 +1,7 @@
 package ro.cfrsignals.client.ponder;
 
 import com.simibubi.create.AllItems;
+import java.util.List;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.registration.PonderPlugin;
@@ -13,7 +14,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import ro.cfrsignals.CFRSignals;
 import ro.cfrsignals.block.CFRLevelCrossingBlock;
+import ro.cfrsignals.block.CFRRoadSignBlock;
+import ro.cfrsignals.block.CFRTracksideSignBlock;
 import ro.cfrsignals.blockentity.CFRLevelCrossingBlockEntity;
+import ro.cfrsignals.blockentity.CFRTracksideSignBlockEntity;
+import ro.cfrsignals.config.TracksideInscription;
 import ro.cfrsignals.registry.CFRItems;
 
 public final class CFRPonderPlugin implements PonderPlugin {
@@ -27,6 +32,106 @@ public final class CFRPonderPlugin implements PonderPlugin {
         helper.addStoryBoard(CFRItems.LEVEL_CROSSING.getId(), "level_crossing", CFRPonderPlugin::crossing);
         helper.addStoryBoard(CFRItems.LEVEL_CROSSING.getId(), "level_crossing_groups", CFRPonderPlugin::crossingGroups)
                 .orderAfter("level_crossing");
+        helper.forComponents(List.of(CFRItems.KILOMETRE_MARKER.getId(), CFRItems.HECTOMETRE_MARKER.getId(),
+                CFRItems.GRADIENT_BOARD.getId(), CFRItems.SPEED_BOARD.getId(), CFRItems.HALT_BOARD.getId(),
+                CFRItems.STATION_BOARD.getId())).addStoryBoard("trackside_signs", CFRPonderPlugin::tracksideSigns);
+        helper.forComponents(List.of(CFRItems.ROAD_CROSSING_BARRIER.getId(), CFRItems.ROAD_CROSSING_OPEN.getId(),
+                CFRItems.ROAD_CROSSING_COUNTDOWN.getId(), CFRItems.ROAD_RAILWAY_CAUTION.getId()))
+                .addStoryBoard("crossing_approach_signs", CFRPonderPlugin::roadApproach);
+        helper.addStoryBoard(CFRItems.LEVEL_CROSSING.getId(), "crossing_approach_signs", CFRPonderPlugin::roadApproach)
+                .orderAfter("level_crossing_groups");
+    }
+
+    private static void roadApproach(SceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("crossing_approach_signs", "Road Signs at a Level Crossing");
+        scene.configureBasePlate(0, 0, 11);
+        scene.scaleSceneView(0.61F);
+        scene.setSceneOffsetY(-1.3F);
+        scene.showBasePlate();
+        var select = util.select();
+        var far = util.grid().at(7, 1, 1);
+        var middle = util.grid().at(7, 1, 4);
+        var near = util.grid().at(7, 1, 7);
+        var caution = util.grid().at(3, 1, 8);
+
+        scene.idle(10);
+        scene.world().showSection(select.fromTo(0, 1, 9, 10, 1, 9), Direction.DOWN);
+        scene.world().showSection(select.fromTo(7, 1, 8, 7, 1, 8), Direction.DOWN);
+        scene.world().showSection(select.fromTo(far, far.above()), Direction.DOWN);
+        scene.overlay().showText(90).text("Use the barrier or locomotive triangle to warn drivers approaching the crossing.")
+                .pointAt(util.vector().topOf(far.above())).placeNearTarget();
+        scene.idle(100);
+
+        scene.addKeyframe();
+        scene.overlay().showControls(util.vector().topOf(far.above()), Pointing.DOWN, 40).rightClick();
+        scene.world().modifyBlocks(select.position(far.above()), state -> state.setValue(CFRRoadSignBlock.STRIPES, 3), false);
+        scene.world().showSection(select.fromTo(middle, middle.above()).add(select.fromTo(near, near.above())), Direction.DOWN);
+        scene.overlay().showText(105).text("Right-click with an empty hand to cycle the stripes. Use three, two and one as the road nears the rails.")
+                .pointAt(util.vector().centerOf(middle.above())).placeNearTarget();
+        scene.idle(115);
+
+        scene.addKeyframe();
+        scene.world().showSection(select.fromTo(caution, caution.above()), Direction.DOWN);
+        scene.overlay().showText(80).text("Place the railway caution board near the tracks. Use Create's wrench to turn a sign in 45° steps.")
+                .pointAt(util.vector().topOf(caution.above())).placeNearTarget();
+        scene.idle(90);
+        scene.markAsFinished();
+    }
+
+    private static void tracksideSigns(SceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("trackside_signs", "CFR Trackside Signs");
+        scene.configureBasePlate(0, 0, 11);
+        scene.scaleSceneView(0.61F);
+        scene.setSceneOffsetY(-1.5F);
+        scene.showBasePlate();
+        var select = util.select();
+        var kilometre = util.grid().at(1, 1, 3);
+        var gradient = util.grid().at(5, 1, 3);
+        var speed = util.grid().at(6, 1, 3);
+        var mastPlate = util.grid().at(4, 2, 2);
+        var halt = util.grid().at(2, 2, 8);
+        var station = util.grid().at(5, 2, 8);
+
+        scene.idle(10);
+        scene.world().showSection(select.fromTo(0, 1, 5, 10, 1, 5), Direction.DOWN);
+        scene.world().showSection(select.fromTo(1, 1, 7, 6, 1, 9), Direction.DOWN);
+        scene.world().showSection(select.position(halt).add(select.position(station)), Direction.DOWN);
+        scene.overlay().showControls(util.vector().topOf(station), Pointing.DOWN, 35).rightClick();
+        scene.overlay().showText(90).text("Right-click a nameboard with an empty hand to edit the station or halt name.")
+                .pointAt(util.vector().topOf(station)).placeNearTarget();
+        scene.idle(33);
+        scene.world().modifyBlockEntity(station, CFRTracksideSignBlockEntity.class,
+                sign -> sign.setInscription(new TracksideInscription("PREDEAL", "")));
+        scene.idle(65);
+
+        scene.addKeyframe();
+        scene.world().showSection(select.position(kilometre).add(select.position(gradient))
+                .add(select.position(speed)), Direction.DOWN);
+        scene.overlay().showControls(util.vector().topOf(kilometre), Pointing.DOWN, 45)
+                .withItem(AllItems.WRENCH.asStack()).rightClick();
+        scene.overlay().showText(100)
+                .text("Place markers, gradient boards and speed boards on the ground. Wrench them to turn in 45° steps.")
+                .pointAt(util.vector().topOf(kilometre)).placeNearTarget();
+        scene.idle(42);
+        scene.world().modifyBlocks(select.position(kilometre), state -> state.cycle(CFRTracksideSignBlock.ROTATION), false);
+        scene.idle(68);
+
+        scene.addKeyframe();
+        scene.world().showSection(select.fromTo(4, 1, 3, 4, 5, 3), Direction.DOWN);
+        scene.world().showSection(select.position(mastPlate), Direction.NORTH);
+        scene.overlay().showControls(util.vector().topOf(mastPlate), Pointing.DOWN, 45)
+                .withItem(CFRItems.HECTOMETRE_MARKER.get().getDefaultInstance()).rightClick();
+        scene.overlay().showText(105)
+                .text("Place a sign against a wall or the side of a CFR mast to mount it without its ground post.")
+                .pointAt(util.vector().topOf(mastPlate)).placeNearTarget();
+        scene.idle(110);
+
+        scene.addKeyframe();
+        scene.world().showSection(select.position(7, 1, 7).add(select.position(10, 1, 3)), Direction.DOWN);
+        scene.overlay().showText(85).text("Use speed boards to mark the approach to a crossing or another section with a reduced speed.")
+                .pointAt(util.vector().topOf(speed)).placeNearTarget();
+        scene.idle(95);
+        scene.markAsFinished();
     }
 
     private static void crossing(SceneBuilder scene, SceneBuildingUtil util) {

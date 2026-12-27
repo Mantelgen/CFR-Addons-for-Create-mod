@@ -24,12 +24,22 @@ public final class CFRCreativeTabs {
                         output.accept(CFRItems.SIGNAL_CONTROLLER.get());
                         output.accept(CFRItems.LEVEL_CROSSING.get());
                         output.accept(CFRItems.CROSSBUCK.get());
+                        output.accept(CFRItems.ROAD_CROSSING_BARRIER.get());
+                        output.accept(CFRItems.ROAD_CROSSING_OPEN.get());
+                        output.accept(CFRItems.ROAD_CROSSING_COUNTDOWN.get());
+                        output.accept(CFRItems.ROAD_RAILWAY_CAUTION.get());
                         output.accept(CFRItems.CATENARY_BASE.get());
                         output.accept(CFRItems.CATENARY_MAST.get());
                         output.accept(CFRItems.CATENARY_CANTILEVER.get());
                         output.accept(CFRItems.CATENARY_DOUBLE_CANTILEVER.get());
                         output.accept(CFRItems.CATENARY_GANTRY_BEAM.get());
                         output.accept(CFRItems.CATENARY_GANTRY_HANGER.get());
+                        output.accept(CFRItems.KILOMETRE_MARKER.get());
+                        output.accept(CFRItems.HECTOMETRE_MARKER.get());
+                        output.accept(CFRItems.GRADIENT_BOARD.get());
+                        output.accept(CFRItems.SPEED_BOARD.get());
+                        output.accept(CFRItems.HALT_BOARD.get());
+                        output.accept(CFRItems.STATION_BOARD.get());
                     })
                     .build()
     );
