@@ -25,7 +25,7 @@ public final class CFRSignals {
         CFRItems.register(modEventBus);
         CFRSounds.register(modEventBus);
         CFRCreativeTabs.register(modEventBus);
-        modEventBus.addListener(CFRNetwork::registerServerPayloads);
+        modEventBus.addListener(CFRNetwork::registerPayloads);
         NeoForge.EVENT_BUS.addListener(CFRSignals::registerReloadListeners);
 
         LOGGER.info("CFR Addons for Create initialized");

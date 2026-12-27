@@ -16,6 +16,7 @@ import ro.cfrsignals.blockentity.CFRSignalBlockEntity;
 import ro.cfrsignals.blockentity.CFRLevelCrossingBlockEntity;
 import ro.cfrsignals.blockentity.CFRTracksideSignBlockEntity;
 import ro.cfrsignals.block.CFRLevelCrossingBlock;
+import ro.cfrsignals.client.CFRClientPayloadHandler;
 import ro.cfrsignals.config.CFRSignalConfiguration.SignalFamily;
 import ro.cfrsignals.config.AuxiliaryIndicator;
 import ro.cfrsignals.config.IdentificationPlatePosition;
@@ -37,7 +38,7 @@ public final class CFRNetwork {
     private CFRNetwork() {
     }
 
-    public static void registerServerPayloads(RegisterPayloadHandlersEvent event) {
+    public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar(VERSION)
                 .playToServer(
                         ApplySignalConfigurationPayload.TYPE,
@@ -68,7 +69,22 @@ public final class CFRNetwork {
                             if (context.player() instanceof ServerPlayer player) {
                                 applyTracksideSign(player, payload);
                             }
-                        }));
+                        }))
+                // Both sides must know the clientbound payloads, or players cannot join a dedicated server.
+                // Keep these as lambdas: a method reference would load the client handler on the server.
+                .playToClient(OpenSignalConfigurationPayload.TYPE, OpenSignalConfigurationPayload.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(
+                                () -> CFRClientPayloadHandler.openSignalConfiguration(payload)))
+                .playToClient(CrossingConfigurationPayload.Open.TYPE, CrossingConfigurationPayload.Open.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(
+                                () -> CFRClientPayloadHandler.openCrossingConfiguration(payload)))
+                .playToClient(CrossingConfigurationPayload.Coverage.TYPE,
+                        CrossingConfigurationPayload.Coverage.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(
+                                () -> CFRClientPayloadHandler.showCrossingCoverage(payload)))
+                .playToClient(TracksideSignPayload.Open.TYPE, TracksideSignPayload.Open.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(
+                                () -> CFRClientPayloadHandler.openTracksideSign(payload)));
     }
 
     public static void openTracksideSign(ServerPlayer player, CFRTracksideSignBlockEntity sign) {
