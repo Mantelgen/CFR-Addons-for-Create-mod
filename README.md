@@ -6,6 +6,8 @@
 
 CFR Addons for Create is a NeoForge mod for Minecraft 1.21.1. It adds Romanian railway signals, level crossings, electrification supports, and trackside signs for Create railways.
 
+![A train passes a level crossing with the barriers down](docs/images/crossing-day.jpg)
+
 ## What you can build
 
 - **Signals** that follow Create's own track signals: two-light, three-light, shunting, repeater, TMV, emergency diamond and legacy dwarf entry heads, plus a mechanical semaphore with a moving arm.
@@ -16,6 +18,14 @@ CFR Addons for Create is a NeoForge mod for Minecraft 1.21.1. It adds Romanian r
 
 Everything is in the **CFR Addons for Create** creative tab, and there are [survival recipes](docs/survival-recipes.md).
 
+| ![A station at dusk](docs/images/station-dusk.jpg) | ![A mechanical semaphore at clear](docs/images/semaphore-day.jpg) |
+| :---: | :---: |
+| A station at dusk | A mechanical semaphore at clear |
+
+![The station from above, with catenary, signals and gantries](docs/images/overview.jpg)
+
+The overhead wires and pantographs in these pictures come from Create: Electro Energetics.
+
 ## Requirements
 
 - Minecraft 1.21.1
@@ -24,6 +34,8 @@ Everything is in the **CFR Addons for Create** creative tab, and there are [surv
 - Create: Electro Energetics, only for the overhead wires
 
 ## Signals
+
+![The eight signal types](docs/images/signal-types.jpg)
 
 A signal is made of three block types. Build upward as `Signal Base -> one or more Signal Pole
 blocks -> Signal Head`. The base includes the mandatory electrical cabinet and
@@ -56,6 +68,10 @@ Inline mechanical semaphores project their complete mechanism forward from the
 continuous pole. Only the housing's rear mounting edge overlaps the mast, so the
 pole remains visually continuous without passing through the mechanism.
 
+| ![Two signals on a signal bridge](docs/images/signal-bridge.jpg) | ![The signal menu, opened with Create's wrench](docs/images/menu-signal.jpg) |
+| :---: | :---: |
+| Two signals on a signal bridge | The signal menu, opened with Create's wrench |
+
 ## Level crossings
 
 Place a **CFR Level Crossing** post on each approach, on the right side of the
@@ -74,10 +90,18 @@ that they warn together across several tracks. Hold **W** over the item to open
 its Ponder scenes. See [`docs/level-crossings.md`](docs/level-crossings.md) for
 the details.
 
+| ![The crossing menu](docs/images/menu-crossing.jpg) | ![Coverage view: linked posts, watched track and warning points](docs/images/crossing-coverage.jpg) |
+| :---: | :---: |
+| The crossing menu | Coverage view: linked posts, watched track and warning points |
+
 For a small crossing without lights, use the **CFR Crossing Crossbuck**.
 Sneak-right-click it with an empty hand to add or remove its STOP plate.
 
+![A small crossing with a crossbuck and STOP plate](docs/images/passive-crossing.jpg)
+
 ## Catenary masts
+
+![A freight train under the overhead wires](docs/images/freight-catenary.jpg)
 
 Find the **CFR Catenary Base**, **CFR Catenary Mast**, **CFR Catenary Cantilever**
 and **CFR Double Catenary Cantilever** in the CFR Addons for Create tab. Place the
@@ -128,6 +152,10 @@ resulting catenary.
 
 ## Trackside signs
 
+| ![A halt with its nameboard](docs/images/halt.jpg) | ![Kilometre, hectometre, gradient and speed signs](docs/images/trackside-signs.jpg) |
+| :---: | :---: |
+| A halt with its nameboard | Kilometre, hectometre, gradient and speed signs |
+
 The creative tab contains kilometre and hectometre markers, gradient boards,
 permanent speed boards, halt nameboards, and station nameboards. Place one on
 the ground for a freestanding version, or click the side of a solid wall or
@@ -152,6 +180,8 @@ The gradient, speed and distance markers follow Articles 140–141 and 145–146
 [Romanian Railway Signalling Regulation 004](https://sigurantaferoviara.ro/legislatie_nationala/Ordin%20nr.%201482%20din%202006%20-%20include%20anexele.pdf#page=95).
 
 ## Road signs for level crossings
+
+![A warning triangle and countdown boards before a crossing](docs/images/road-approach.jpg)
 
 The creative tab has warning triangles for crossings with or without barriers,
 a striped countdown board, and an **Atenție, cale ferată!** plaque. The triangles
