@@ -27,4 +27,4 @@ The string codec also applies the eight-character limit while decoding, preventi
 
 ## Client/server separation
 
-Payload records and server validation live in the common `network` package. The screen and clientbound handler registration live under `client`; dedicated servers never load screen classes. Rendering uses the synchronized configuration to position the head and draw the plate text. LEFT and RIGHT use a mirrored side-mount bracket; CENTER keeps the housing's geometric center on the mast centerline.
+Payload records and server validation live in the common `network` package. All payloads are registered on both sides in `CFRNetwork`, because a dedicated server must know the clientbound ones before a client can join. The screens and `CFRClientPayloadHandler` live under `client`; dedicated servers never load them. Rendering uses the synchronized configuration to position the head and draw the plate text. LEFT and RIGHT use a mirrored side-mount bracket; CENTER keeps the housing's geometric center on the mast centerline.
