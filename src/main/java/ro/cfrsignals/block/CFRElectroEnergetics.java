@@ -1,6 +1,7 @@
 package ro.cfrsignals.block;
 
 import com.george_vi.electroenergetics.content.railway_electrification.catenary.CatenaryConnection;
+import com.george_vi.electroenergetics.content.railway_electrification.catenary.CatenaryHolderBlock;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNodeConnection;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
@@ -16,6 +17,11 @@ import ro.cfrsignals.block.CFRCatenaryHolderMount.Move;
 /** Loaded only for installed Electro Energetics holders. */
 final class CFRElectroEnergetics {
     private CFRElectroEnergetics() {}
+
+    static void useSingleWireHolder(ServerLevel level, BlockPos socket) {
+        var state = level.getBlockState(socket);
+        level.setBlockAndUpdate(socket, state.setValue(CatenaryHolderBlock.STYLE, CatenaryHolderBlock.Style.LOW));
+    }
 
     static boolean moveHolders(ServerLevel level, List<Move> moves) {
         var network = InfrastructureSavedData.load(level);

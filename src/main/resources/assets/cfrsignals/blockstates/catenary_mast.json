@@ -1,34 +1,28 @@
 {
-  "variants": {
-    "rotation=0": {
-      "model": "cfrsignals:block/catenary/mast"
-    },
-    "rotation=1": {
-      "model": "cfrsignals:block/catenary/mast_diagonal"
-    },
-    "rotation=2": {
-      "model": "cfrsignals:block/catenary/mast",
-      "y": 90
-    },
-    "rotation=3": {
-      "model": "cfrsignals:block/catenary/mast_diagonal",
-      "y": 90
-    },
-    "rotation=4": {
-      "model": "cfrsignals:block/catenary/mast",
-      "y": 180
-    },
-    "rotation=5": {
-      "model": "cfrsignals:block/catenary/mast_diagonal",
-      "y": 180
-    },
-    "rotation=6": {
-      "model": "cfrsignals:block/catenary/mast",
-      "y": 270
-    },
-    "rotation=7": {
-      "model": "cfrsignals:block/catenary/mast_diagonal",
-      "y": 270
-    }
-  }
+  "multipart": [
+    {"when":{"rotation":"0"},"apply":{"model":"cfrsignals:block/catenary/mast"}},
+    {"when":{"rotation":"1"},"apply":{"model":"cfrsignals:block/catenary/mast_diagonal"}},
+    {"when":{"rotation":"2"},"apply":{"model":"cfrsignals:block/catenary/mast","y":90}},
+    {"when":{"rotation":"3"},"apply":{"model":"cfrsignals:block/catenary/mast_diagonal","y":90}},
+    {"when":{"rotation":"4"},"apply":{"model":"cfrsignals:block/catenary/mast","y":180}},
+    {"when":{"rotation":"5"},"apply":{"model":"cfrsignals:block/catenary/mast_diagonal","y":180}},
+    {"when":{"rotation":"6"},"apply":{"model":"cfrsignals:block/catenary/mast","y":270}},
+    {"when":{"rotation":"7"},"apply":{"model":"cfrsignals:block/catenary/mast_diagonal","y":270}},
+    {"when":{"rotation":"0","counterweighted":"true","weight_stack":"false"},"apply":{"model":"cfrsignals:block/catenary/counterweight_cables","y":90}},
+    {"when":{"rotation":"0","counterweighted":"true","weight_stack":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_stacks","y":90}},
+    {"when":{"rotation":"1","counterweighted":"true","weight_stack":"false"},"apply":{"model":"cfrsignals:block/catenary/counterweight_cables_diagonal","y":90}},
+    {"when":{"rotation":"1","counterweighted":"true","weight_stack":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_stacks_diagonal","y":90}},
+    {"when":{"rotation":"2","counterweighted":"true","weight_stack":"false"},"apply":{"model":"cfrsignals:block/catenary/counterweight_cables","y":180}},
+    {"when":{"rotation":"2","counterweighted":"true","weight_stack":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_stacks","y":180}},
+    {"when":{"rotation":"3","counterweighted":"true","weight_stack":"false"},"apply":{"model":"cfrsignals:block/catenary/counterweight_cables_diagonal","y":180}},
+    {"when":{"rotation":"3","counterweighted":"true","weight_stack":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_stacks_diagonal","y":180}},
+    {"when":{"rotation":"4","counterweighted":"true","weight_stack":"false"},"apply":{"model":"cfrsignals:block/catenary/counterweight_cables","y":270}},
+    {"when":{"rotation":"4","counterweighted":"true","weight_stack":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_stacks","y":270}},
+    {"when":{"rotation":"5","counterweighted":"true","weight_stack":"false"},"apply":{"model":"cfrsignals:block/catenary/counterweight_cables_diagonal","y":270}},
+    {"when":{"rotation":"5","counterweighted":"true","weight_stack":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_stacks_diagonal","y":270}},
+    {"when":{"rotation":"6","counterweighted":"true","weight_stack":"false"},"apply":{"model":"cfrsignals:block/catenary/counterweight_cables"}},
+    {"when":{"rotation":"6","counterweighted":"true","weight_stack":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_stacks"}},
+    {"when":{"rotation":"7","counterweighted":"true","weight_stack":"false"},"apply":{"model":"cfrsignals:block/catenary/counterweight_cables_diagonal"}},
+    {"when":{"rotation":"7","counterweighted":"true","weight_stack":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_stacks_diagonal"}}
+  ]
 }

@@ -1,0 +1,11 @@
+{
+  "parent": "cfrsignals:block/catenary/counterweight_cables",
+  "transform": {
+    "origin": "center",
+    "rotation": [
+      0,
+      -45,
+      0
+    ]
+  }
+}

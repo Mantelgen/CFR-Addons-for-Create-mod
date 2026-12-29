@@ -1,8 +1,9 @@
-### Gradle ###
+### Gradle and build output ###
 .gradle/
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/**/build/
+repo/
 
 ### IntelliJ IDEA ###
 .idea/
@@ -22,16 +23,17 @@ out/
 bin/
 obj/
 dist/
-build/
 
 ### VS Code ###
 .vscode/
-.idea/
 
 ### Minecraft modding ###
 run/
+logs/
 **/src/generated/**/.cache/
-repo/
+
+### Local recording sources ###
+/*.mp3
 
 ### Operating systems ###
 .DS_Store
@@ -39,5 +41,6 @@ Thumbs.db
 
 *.tmp
 *.log
+*.log.gz
 .env
 *.key

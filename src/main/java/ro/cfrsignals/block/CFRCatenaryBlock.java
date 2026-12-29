@@ -10,9 +10,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -24,6 +22,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -33,11 +34,14 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import ro.cfrsignals.blockentity.CFRCantileverBlockEntity;
 
 public class CFRCatenaryBlock extends Block implements IWrenchable {
     public enum Part { FOOTING, MAST, CANTILEVER, DOUBLE_CANTILEVER }
 
     public static final IntegerProperty ROTATION = IntegerProperty.create("rotation", 0, 7);
+    public static final BooleanProperty COUNTERWEIGHTED = BooleanProperty.create("counterweighted");
+    public static final BooleanProperty WEIGHT_STACK = BooleanProperty.create("weight_stack");
     // Store reach in half tiles so an arm can land at a diagonal track seam.
     private static final int MIN_REACH = 1;
     private static final int MAX_REACH = 10;
@@ -57,13 +61,14 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
             Block.box(2.45, 2.85, 2.45, 13.55, 3.55, 13.55), Block.box(3.08, 3.55, 3.32, 12.92, 4.45, 12.68));
     private static final VoxelShape[][] CANTILEVERS = cantileverShapes();
     private static final VoxelShape[] UPPER_ARMS = upperArmShapes();
+    private static final VoxelShape[] WEIGHTS = weightShapes();
     private static final Map<BlockState, VoxelShape> OUTLINES = new ConcurrentHashMap<>();
     private final Part part;
 
     public CFRCatenaryBlock(Properties properties, Part part) {
         super(properties);
         this.part = part;
-        BlockState state = defaultBlockState().setValue(ROTATION, 0);
+        BlockState state = defaultBlockState().setValue(ROTATION, 0).setValue(COUNTERWEIGHTED, false);
         if (state.hasProperty(REACH)) {
             state = state.setValue(REACH, DEFAULT_REACH);
         }
@@ -75,15 +80,17 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ROTATION);
+        builder.add(ROTATION, COUNTERWEIGHTED);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState below = context.getLevel().getBlockState(context.getClickedPos().below());
-        int rotation = part != Part.FOOTING && below.getBlock() instanceof CFRCatenaryBlock
+        boolean onMast = part != Part.FOOTING && below.getBlock() instanceof CFRCatenaryBlock;
+        int rotation = onMast
                 ? below.getValue(ROTATION) : Math.floorMod(Math.round((context.getRotation() - 270) / 45), 8);
-        return defaultBlockState().setValue(ROTATION, rotation);
+        return defaultBlockState().setValue(ROTATION, rotation)
+                .setValue(COUNTERWEIGHTED, onMast && below.getValue(COUNTERWEIGHTED));
     }
 
     @Override
@@ -128,9 +135,11 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
             Player player, BlockHitResult hit) {
-        if (!state.hasProperty(REACH) || !player.getMainHandItem().isEmpty()
-                || !player.mayBuild() || !level.mayInteract(player, pos)) {
+        if (!player.getMainHandItem().isEmpty() || !player.mayBuild() || !level.mayInteract(player, pos)) {
             return InteractionResult.PASS;
+        }
+        if (!state.hasProperty(REACH)) {
+            return player.isShiftKeyDown() ? toggleCounterweights(level, pos, player, state) : InteractionResult.PASS;
         }
         if (!level.isClientSide) {
             IntegerProperty property = part == Part.DOUBLE_CANTILEVER && oppositeSide(state, pos, player, hit)
@@ -153,17 +162,7 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-            Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!state.hasProperty(REACH) || !CFRCatenaryHolderMount.accepts(stack)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
-        boolean opposite = part == Part.DOUBLE_CANTILEVER && oppositeSide(state, pos, player, hit);
-        return CFRCatenaryHolderMount.mount(stack, level, CFRCatenarySocket.forArm(pos, state, opposite), player, hand);
-    }
-
-    private static boolean oppositeSide(BlockState state, BlockPos pos, Player player, BlockHitResult hit) {
+    public static boolean oppositeSide(BlockState state, BlockPos pos, Player player, BlockHitResult hit) {
         double angle = state.getValue(ROTATION) * Math.PI / 4;
         Vec3 arm = new Vec3(Math.cos(angle), 0, Math.sin(angle));
         Vec3 center = Vec3.atCenterOf(pos);
@@ -175,19 +174,44 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
         if (part == Part.CANTILEVER || part == Part.DOUBLE_CANTILEVER) {
             lines.add(Component.translatable("catenary.cfrsignals.reach_control").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("catenary.cfrsignals.auxiliary_control").withStyle(ChatFormatting.GRAY));
+        } else {
+            lines.add(Component.translatable("catenary.cfrsignals.counterweight_control").withStyle(ChatFormatting.GRAY));
         }
         if (part == Part.DOUBLE_CANTILEVER) {
             lines.add(Component.translatable("catenary.cfrsignals.side_control").withStyle(ChatFormatting.GRAY));
         }
     }
 
-    private boolean turnColumn(Level level, BlockPos origin, int rotation, Player player) {
-        var column = new ArrayList<BlockPos>();
-        column.add(origin);
-        collectColumn(level, origin, Direction.UP, column);
-        if (part != Part.FOOTING) {
-            collectColumn(level, origin, Direction.DOWN, column);
+    private InteractionResult toggleCounterweights(Level level, BlockPos origin, Player player, BlockState state) {
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
         }
+        List<BlockPos> column = column(level, origin);
+        boolean weighted = !state.getValue(COUNTERWEIGHTED)
+                || state.hasProperty(WEIGHT_STACK) && !state.getValue(WEIGHT_STACK);
+        for (BlockPos pos : column) {
+            if (!level.mayInteract(player, pos)) {
+                return InteractionResult.FAIL;
+            }
+        }
+        for (BlockPos pos : column) {
+            BlockState piece = level.getBlockState(pos);
+            boolean active = weighted && pos.getY() >= origin.getY();
+            BlockState updated = piece.setValue(COUNTERWEIGHTED, active);
+            if (updated.hasProperty(WEIGHT_STACK)) {
+                updated = updated.setValue(WEIGHT_STACK, active && pos.equals(origin));
+            }
+            level.setBlock(pos, updated, Block.UPDATE_CLIENTS);
+        }
+        player.displayClientMessage(Component.translatable(weighted ? "catenary.cfrsignals.counterweights_on"
+                : "catenary.cfrsignals.counterweights_off"), true);
+        IWrenchable.playRotateSound(level, origin);
+        return InteractionResult.CONSUME;
+    }
+
+    private boolean turnColumn(Level level, BlockPos origin, int rotation, Player player) {
+        List<BlockPos> column = column(level, origin);
         var moves = new ArrayList<CFRCatenaryHolderMount.Move>();
         for (BlockPos pos : column) {
             BlockState state = level.getBlockState(pos);
@@ -204,6 +228,16 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
             level.setBlock(pos, withRotation(level.getBlockState(pos), rotation), Block.UPDATE_CLIENTS);
         }
         return true;
+    }
+
+    private List<BlockPos> column(Level level, BlockPos origin) {
+        var column = new ArrayList<BlockPos>();
+        column.add(origin);
+        collectColumn(level, origin, Direction.UP, column);
+        if (part != Part.FOOTING) {
+            collectColumn(level, origin, Direction.DOWN, column);
+        }
+        return column;
     }
 
     private static void collectColumn(Level level, BlockPos origin, Direction direction, List<BlockPos> column) {
@@ -223,9 +257,10 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return switch (part) {
-            case FOOTING -> FOOTING;
-            case MAST -> MAST;
-            case CANTILEVER, DOUBLE_CANTILEVER -> OUTLINES.computeIfAbsent(state, CFRCatenaryBlock::outline);
+            case FOOTING -> footingShape(state);
+            case MAST -> mastShape(state);
+            case CANTILEVER, DOUBLE_CANTILEVER ->
+                    OUTLINES.computeIfAbsent(state.setValue(COUNTERWEIGHTED, false), CFRCatenaryBlock::outline);
         };
     }
 
@@ -237,15 +272,49 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return switch (part) {
-            case FOOTING -> FOOTING;
-            case MAST -> MAST;
+            case FOOTING -> footingShape(state);
+            case MAST -> mastShape(state);
             case CANTILEVER, DOUBLE_CANTILEVER -> CANTILEVER_COLLISION;
         };
+    }
+
+    private static VoxelShape footingShape(BlockState state) {
+        return state.getValue(COUNTERWEIGHTED) ? Shapes.or(FOOTING, WEIGHTS[state.getValue(ROTATION)]) : FOOTING;
+    }
+
+    private static VoxelShape mastShape(BlockState state) {
+        return state.getValue(WEIGHT_STACK) ? Shapes.or(MAST, WEIGHTS[state.getValue(ROTATION)]) : MAST;
+    }
+
+    private static VoxelShape[] weightShapes() {
+        VoxelShape[] shapes = new VoxelShape[8];
+        for (int rotation = 0; rotation < shapes.length; rotation++) {
+            // The tensioning gear runs along the track, clear of the second boom on a double cantilever.
+            double angle = (rotation + 2) * Math.PI / 4;
+            var shorter = weightShape(angle, 4.65, 1.1, 12.1);
+            var taller = weightShape(angle, 11.35, 2.5, 14.6);
+            shapes[rotation] = Shapes.or(shorter, taller);
+        }
+        return shapes;
+    }
+
+    private static VoxelShape weightShape(double angle, double z, double bottom, double top) {
+        double x = -7.5;
+        double depth = z - 8;
+        double cx = 8 + x * Math.cos(angle) - depth * Math.sin(angle);
+        double cz = 8 + x * Math.sin(angle) + depth * Math.cos(angle);
+        double radius = 2.6;
+        return Block.box(cx - radius, bottom, cz - radius, cx + radius, top, cz + radius);
     }
 
     private static VoxelShape cantileverShape(int reach, int rotation) {
         int effectiveReach = rotation % 2 == 0 ? Math.max(2, reach) : reach;
         return CANTILEVERS[effectiveReach - MIN_REACH][rotation];
+    }
+
+    public static boolean isUpperArm(BlockState state, BlockHitResult hit) {
+        return UPPER_ARMS[state.getValue(ROTATION)].bounds().move(hit.getBlockPos())
+                .inflate(0.001).contains(hit.getLocation());
     }
 
     private static VoxelShape outline(BlockState state) {
@@ -339,13 +408,40 @@ public class CFRCatenaryBlock extends Block implements IWrenchable {
                 Math.max(startX, endX) + halfWidth, maxY, Math.max(startZ, endZ) + halfWidth);
     }
 
-    public static class Cantilever extends CFRCatenaryBlock {
+    public static final class Mast extends CFRCatenaryBlock {
+        public Mast(Properties properties) {
+            super(properties, Part.MAST);
+            registerDefaultState(defaultBlockState().setValue(WEIGHT_STACK, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(WEIGHT_STACK);
+        }
+    }
+
+    public static class Cantilever extends CFRCatenaryBlock implements EntityBlock {
         public Cantilever(Properties properties) {
             this(properties, Part.CANTILEVER);
         }
 
         protected Cantilever(Properties properties, Part part) {
             super(properties, part);
+        }
+
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new CFRCantileverBlockEntity(pos, state);
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
+            if (!state.is(replacement.getBlock()) && !level.isClientSide
+                    && level.getBlockEntity(pos) instanceof CFRCantileverBlockEntity arm) {
+                arm.disconnect();
+            }
+            super.onRemove(state, level, pos, replacement, moving);
         }
 
         @Override

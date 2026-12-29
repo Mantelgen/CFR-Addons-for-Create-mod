@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "cfrsignals:block/station_speaker" },
+    "facing=east": { "model": "cfrsignals:block/station_speaker", "y": 90 },
+    "facing=south": { "model": "cfrsignals:block/station_speaker", "y": 180 },
+    "facing=west": { "model": "cfrsignals:block/station_speaker", "y": 270 }
+  }
+}

@@ -27,11 +27,11 @@ public final class CFRCreativeTabs {
                         output.accept(CFRItems.ROAD_CROSSING_BARRIER.get());
                         output.accept(CFRItems.ROAD_CROSSING_OPEN.get());
                         output.accept(CFRItems.ROAD_CROSSING_COUNTDOWN.get());
-                        output.accept(CFRItems.ROAD_RAILWAY_CAUTION.get());
                         output.accept(CFRItems.CATENARY_BASE.get());
                         output.accept(CFRItems.CATENARY_MAST.get());
                         output.accept(CFRItems.CATENARY_CANTILEVER.get());
                         output.accept(CFRItems.CATENARY_DOUBLE_CANTILEVER.get());
+                        output.accept(CFRItems.WIRE_SPOOL.get());
                         output.accept(CFRItems.CATENARY_GANTRY_BEAM.get());
                         output.accept(CFRItems.CATENARY_GANTRY_HANGER.get());
                         output.accept(CFRItems.KILOMETRE_MARKER.get());
@@ -40,6 +40,9 @@ public final class CFRCreativeTabs {
                         output.accept(CFRItems.SPEED_BOARD.get());
                         output.accept(CFRItems.HALT_BOARD.get());
                         output.accept(CFRItems.STATION_BOARD.get());
+                        output.accept(CFRItems.STATION_BOARD_BLUE.get());
+                        output.accept(CFRItems.PLATFORM_BOARD.get());
+                        output.accept(CFRItems.STATION_SPEAKER.get());
                     })
                     .build()
     );

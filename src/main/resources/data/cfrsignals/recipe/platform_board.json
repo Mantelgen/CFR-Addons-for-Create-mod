@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "create:iron_sheet"
+    },
+    {
+      "item": "minecraft:blue_dye"
+    },
+    {
+      "item": "create:zinc_nugget"
+    }
+  ],
+  "result": {
+    "id": "cfrsignals:platform_board",
+    "count": 2
+  }
+}

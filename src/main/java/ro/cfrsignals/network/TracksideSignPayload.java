@@ -18,6 +18,18 @@ public final class TracksideSignPayload {
 
     private TracksideSignPayload() {}
 
+    public record RequestOpen(BlockPos pos) implements CustomPacketPayload {
+        public static final Type<RequestOpen> TYPE = new Type<>(
+                ResourceLocation.fromNamespaceAndPath(CFRSignals.MOD_ID, "request_trackside_sign"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, RequestOpen> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, RequestOpen::pos, RequestOpen::new);
+
+        @Override
+        public Type<RequestOpen> type() {
+            return TYPE;
+        }
+    }
+
     public record Open(BlockPos pos, TracksideInscription inscription) implements CustomPacketPayload {
         public static final Type<Open> TYPE = new Type<>(
                 ResourceLocation.fromNamespaceAndPath(CFRSignals.MOD_ID, "open_trackside_sign"));

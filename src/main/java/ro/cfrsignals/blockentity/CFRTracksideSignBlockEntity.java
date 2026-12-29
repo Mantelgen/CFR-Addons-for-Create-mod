@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import ro.cfrsignals.block.CFRTracksideSignBlock;
 import ro.cfrsignals.block.CFRTracksideSignBlock.Kind;
 import ro.cfrsignals.config.TracksideInscription;
+import ro.cfrsignals.railway.CFRRailMapIndex;
 import ro.cfrsignals.registry.CFRBlockEntities;
 
 public final class CFRTracksideSignBlockEntity extends BlockEntity {
@@ -29,12 +30,23 @@ public final class CFRTracksideSignBlockEntity extends BlockEntity {
         return inscription;
     }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (kind().board()) {
+            CFRRailMapIndex.record(this);
+        }
+    }
+
     public void setInscription(TracksideInscription inscription) {
         if (inscription.equals(this.inscription)) {
             return;
         }
         this.inscription = inscription;
         setChanged();
+        if (kind().board()) {
+            CFRRailMapIndex.record(this);
+        }
         if (level != null) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }

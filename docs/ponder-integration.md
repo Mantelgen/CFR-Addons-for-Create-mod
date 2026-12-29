@@ -1,32 +1,32 @@
-# Ponder integration review
+# Ponder tutorials
 
-Milestone 16 inspected the exact Ponder API bundled with Create 6.0.10:
+Hold **W** over a supported item to open its tutorial.
 
-- Ponder version: `1.0.82+mc1.21.1`;
-- plugins implement `net.createmod.ponder.api.registration.PonderPlugin`;
-- client registration uses `PonderIndex.addPlugin(...)`;
-- scenes register through `PonderSceneRegistrationHelper` and
-  `MultiSceneBuilder.addStoryBoard(...)`;
-- scene programs receive the current `SceneBuilder` and `SceneBuildingUtil`;
-- each storyboard expects a compressed structure template at
-  `assets/<namespace>/ponder/<scene-path>.nbt`.
+| Item | Scenes |
+| --- | --- |
+| CFR Signal Head, Base and Pole | Build and Link a CFR Signal |
+| CFR Level Crossing | Automatic Level Crossings, Linking Crossing Groups |
+| CFR Catenary Base, Mast and Cantilevers | Build and Adjust a Cantilever, Connect Overhead Wires |
+| CFR Decorative Wire Spool | Connect Overhead Wires |
+| CFR Catenary Gantry Beams and Hangers | Span Several Tracks with a Gantry |
+| Trackside markers and boards | CFR Trackside Signs |
+| Road crossing signs and crossbuck | Road Signs at a Level Crossing |
+| CFR Station Speaker and Platform Board | Station Speakers and Platform Boards |
 
-No CFR Ponder plugin is registered yet. The repository does not contain CFR
-scene structure templates, and reusing Create's own train-signal templates
-would display the wrong block and would not demonstrate the CFR controller's
-track-targeting workflow. Adding empty or borrowed scenes would therefore be
-misleading rather than useful documentation.
+## Editing a scene
 
-The scene implementation is intentionally deferred until the alignment,
-attachment, and final model passes are stable. At that point the following
-templates should be authored in-game and exported as Ponder NBT structures:
+`CFRPonderPlugin` registers each storyboard and its item entries. The client
+entry point adds the plugin to `PonderIndex`. A storyboard's scene method
+receives a `SceneBuilder` and `SceneBuildingUtil`. Use the item registration to
+share a scene across related items. [Ponder plugin source](../src/main/java/ro/cfrsignals/client/ponder/CFRPonderPlugin.java)
 
-1. controller placement and Create track targeting;
-2. red/green section operation;
-3. configuration wrench and attachments;
-4. two-light and three-light family selection;
-5. mechanical semaphore stop/proceed movement.
+Keep the storyboard path aligned with the compressed structure template.
+[Ponder templates](../src/main/resources/assets/cfrsignals/ponder)
 
-This deferral introduces no server dependency or client registration hook and
-does not affect normal gameplay. The verified API entry points above should be
-rechecked only if the pinned Create/Ponder versions change.
+Translations live in the mod's language files under
+`cfrsignals.ponder.<scene-id>.header` and `cfrsignals.ponder.<scene-id>.text_N`.
+When changing an overlay or adding a scene, update both `en_us` and `ro_ro`.
+`CFRPonderNarration` waits for each caption or input prompt to fade before showing
+the next one. Use its `controls` method for click and key prompts so they remain
+readable even when the player rotates the scene. Open the relevant item in Ponder
+to verify the structure, overlays and keyframes.

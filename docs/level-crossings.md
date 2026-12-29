@@ -1,8 +1,8 @@
 # CFR level crossings
 
-Choose **CFR Level Crossing** from the CFR Signals tab. The survival recipe makes two posts.
+Choose **CFR Level Crossing** from the **CFR Addons for Create** tab. The survival recipe makes two posts.
 
-Hover over the item and hold **W** to open the Create Ponder tutorial. The first scene shows how to place and pair posts. The **Linking Crossing Groups** scene shows how to merge two pairs and how a train on the middle of three tracks triggers all four barriers.
+Hover over the crossing item and hold **W** to open the Create Ponder tutorial. The first scene shows how to place and link two posts, then demonstrates the warning and barrier cycle. **Linking Crossing Groups** shows how to join two pairs, check **Coverage**, and watch a train on the middle of three tracks trigger all four barriers. Hold **W** over a warning triangle or countdown board for the road sign tutorial.
 
 1. Place each post on the same level as the track, on the right side of the road as you approach the crossing. Face the rails when placing it. The lamps face the road and the arm swings across the lane.
 2. Leave a straight, level Create track behind the post, perpendicular to the road and within six blocks. The post automatically links to the nearest matching track. Place a second post on the opposite approach for the other lane.

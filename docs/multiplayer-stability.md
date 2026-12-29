@@ -5,8 +5,9 @@ signals.
 
 ## Verified in code
 
-- Client renderer, model registration, screen, and client payload handling are
-  confined to `ro.cfrsignals.client` and the client-only mod entry point.
+- Renderers, models, screens, and client payload handlers live in
+  `ro.cfrsignals.client`. The common entry point registers the network payload
+  types on both the client and the dedicated server.
 - Create graph and `SignalBoundary` access occurs only during logical-server
   block-entity ticks.
 - The server validates configuration enum IDs, plate text, build permission,

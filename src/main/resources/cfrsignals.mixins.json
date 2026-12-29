@@ -8,11 +8,13 @@
     "CatenaryHolderBlockMixin",
     "CatenaryHolderEntityMixin",
     "CatenarySimulationMixin",
+    "WireSpoolItemMixin",
     "PantographMixin",
     "PantographMovementMixin"
   ],
   "client": [
-    "CatenaryVisualMixin"
+    "CatenaryVisualMixin",
+    "CatenaryWireRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

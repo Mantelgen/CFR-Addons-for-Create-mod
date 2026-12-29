@@ -29,13 +29,22 @@ public abstract class CatenaryHolderEntityMixin implements CFRCatenarySocket.Att
             return;
         }
         cfrsignals$offset = offset;
-        ((SmartBlockEntity) (Object) this).notifyUpdate();
+        var entity = (SmartBlockEntity) (Object) this;
+        entity.setChanged();
+        var level = entity.getLevel();
+        if (level != null) {
+            level.sendBlockUpdated(entity.getBlockPos(), entity.getBlockState(), entity.getBlockState(), 2);
+        }
     }
 
     @Inject(method = "write", at = @At("TAIL"))
     private void cfrsignals$save(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket,
             CallbackInfo ci) {
-        if (!cfrsignals$offset.equals(Vec3.ZERO)) {
+        if (cfrsignals$offset.y != 0) {
+            tag.putDouble("CfrSocketX", cfrsignals$offset.x);
+            tag.putDouble("CfrSocketY", cfrsignals$offset.y);
+            tag.putDouble("CfrSocketZ", cfrsignals$offset.z);
+        } else if (!cfrsignals$offset.equals(Vec3.ZERO)) {
             tag.putByte("CfrHalfX", (byte) (cfrsignals$offset.x * 2));
             tag.putByte("CfrHalfZ", (byte) (cfrsignals$offset.z * 2));
         }
@@ -44,7 +53,9 @@ public abstract class CatenaryHolderEntityMixin implements CFRCatenarySocket.Att
     @Inject(method = "read", at = @At("TAIL"))
     private void cfrsignals$load(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket,
             CallbackInfo ci) {
-        Vec3 offset = new Vec3(tag.getByte("CfrHalfX") * 0.5, 0, tag.getByte("CfrHalfZ") * 0.5);
+        Vec3 offset = tag.contains("CfrSocketY")
+                ? new Vec3(tag.getDouble("CfrSocketX"), tag.getDouble("CfrSocketY"), tag.getDouble("CfrSocketZ"))
+                : new Vec3(tag.getByte("CfrHalfX") * 0.5, 0, tag.getByte("CfrHalfZ") * 0.5);
         if (!offset.equals(cfrsignals$offset)) {
             cfrsignals$offset = offset;
             if (clientPacket) {

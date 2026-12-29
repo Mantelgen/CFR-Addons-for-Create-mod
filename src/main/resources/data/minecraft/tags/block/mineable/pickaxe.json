@@ -14,9 +14,11 @@
     "cfrsignals:speed_board",
     "cfrsignals:halt_board",
     "cfrsignals:station_board",
+    "cfrsignals:station_board_blue",
+    "cfrsignals:station_speaker",
     "cfrsignals:road_crossing_barrier",
     "cfrsignals:road_crossing_open",
     "cfrsignals:road_crossing_countdown",
-    "cfrsignals:road_railway_caution"
+    "cfrsignals:platform_board"
   ]
 }

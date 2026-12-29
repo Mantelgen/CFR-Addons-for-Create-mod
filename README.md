@@ -4,19 +4,24 @@
 
 # CFR Addons for Create
 
-CFR Addons for Create is a NeoForge mod for Minecraft 1.21.1. It adds Romanian railway signals, level crossings, electrification supports, and trackside signs for Create railways.
+CFR Addons for Create is a NeoForge mod for Minecraft 1.21.1. Build Romanian
+railway signals, level crossings, overhead wiring, and station equipment around
+your Create trains.
 
 ![A train passes a level crossing with the barriers down](docs/images/crossing-day.jpg)
 
 ## What you can build
 
 - **Signals** that follow Create's own track signals: two-light, three-light, shunting, repeater, TMV, emergency diamond and legacy dwarf entry heads, plus a mechanical semaphore with a moving arm.
-- **Level crossings** with lights, a bell and half-barriers that react to Create trains.
-- **Catenary masts and gantries** that carry overhead wires when Create: Electro Energetics is installed.
+- **Level crossings** with synchronized barriers, lights-only posts, and passive crossbucks.
+- **Catenary masts and gantries** with decorative CFR wires and optional Create: Electro Energetics integration.
 - **Trackside signs**: kilometre and hectometre markers, gradient boards, speed boards, and halt and station nameboards you can write on.
 - **Road signs** for the approach to a crossing.
+- **Station equipment** with mountable PERON/LINIA plaques and linked speakers that play chimes on train arrivals, departures, or a redstone pulse.
+- **A live rail map** for tracks, moving trains, signal aspects, crossings, stations, and halts.
 
-Everything is in the **CFR Addons for Create** creative tab, and there are [survival recipes](docs/survival-recipes.md).
+Find the equipment in the **CFR Addons for Create** creative tab or craft it in
+survival. [Survival recipes](docs/survival-recipes.md)
 
 | ![A station at dusk](docs/images/station-dusk.jpg) | ![A mechanical semaphore at clear](docs/images/semaphore-day.jpg) |
 | :---: | :---: |
@@ -26,16 +31,49 @@ Everything is in the **CFR Addons for Create** creative tab, and there are [surv
 
 The overhead wires and pantographs in these pictures come from Create: Electro Energetics.
 
-## Requirements
+## Installation
 
 - Minecraft 1.21.1
 - NeoForge 21.1.250 or newer
 - Create 6.0.10
-- Create: Electro Energetics, only for the overhead wires
+- Create: Electro Energetics is optional and enables powered overhead wires.
+
+Put the CFR Addons JAR in the profile's `mods` folder. For multiplayer, install
+the mod on the server and each connecting client. Hover over a supported item
+and hold **W** to open its in-game tutorial. The tutorials cover signal
+placement, linked crossings, catenary wiring, signs, speakers, and platform
+boards. [Ponder tutorial guide](docs/ponder-integration.md)
+
+## Rail map
+
+Press **M** to open the CFR Rail Map for your current dimension. Drag to pan,
+scroll to zoom and use **Fit** to see the entire network. **Refresh**
+loads changes to the rail layout. Zoom in to see both rails and individual cars.
+The map uses Create's live train positions to animate the locomotive and
+carriages along the route.
+
+Use **Center** to return to your position and **Labels** or **Legend** to adjust
+the view. The **Stops** control switches between Create train stations, CFR
+station and halt nameboards, or both. It defaults to Create stations and saves
+your choice locally.
+
+Open **Browse** to search by name or equipment type, or use the layer selector to isolate trains,
+stations and halts, signals or active crossings. Create stations and physical
+CFR station nameboards have separate markers. Freestanding halt boards carry
+their saved name and HALTA or P.O. type. Select a signal to see its head type,
+identification plate text, last reported aspect, coordinates and track target.
+The map lights the lamps from the reported signal aspect. It discovers existing
+boards, signals and crossings as their chunks load and
+keeps their last known state when those chunks unload.
 
 ## Signals
 
 ![The eight signal types](docs/images/signal-types.jpg)
+
+Hold **W** over a CFR Signal Head, Base or Pole for the Ponder walkthrough on
+building a signal and linking it to Create track. Face the direction trains
+will travel and right-click the track with the signal head, then mount that
+head on its support.
 
 A signal is made of three block types. Build upward as `Signal Base -> one or more Signal Pole
 blocks -> Signal Head`. The base includes the mandatory electrical cabinet and
@@ -86,9 +124,15 @@ carriage has left. The range is 48 blocks by default and goes from 8 to 128.
 
 Right-click a post with Create's wrench to choose between half-barriers and
 lights only, set the arm length from 2 to 10 blocks, and link up to 16 posts so
-that they warn together across several tracks. Hold **W** over the item to open
-its Ponder scenes. See [`docs/level-crossings.md`](docs/level-crossings.md) for
-the details.
+that they warn together across several tracks. Linked posts on opposite sides
+of a road can watch the parallel tracks between them, including the middle
+tracks. Crossing posts can also follow straight diagonal track.
+
+Open **Coverage** in the wrench menu to see linked posts in green, monitored
+track in blue, and the points where warnings begin in amber. The lights and
+bell start first. Lowered barriers block players and mobs like a fence.
+Hold **W** over a post for the placement and group-linking tutorials.
+[Level crossing guide](docs/level-crossings.md)
 
 | ![The crossing menu](docs/images/menu-crossing.jpg) | ![Coverage view: linked posts, watched track and warning points](docs/images/crossing-coverage.jpg) |
 | :---: | :---: |
@@ -102,6 +146,9 @@ Sneak-right-click it with an empty hand to add or remove its STOP plate.
 ## Catenary masts
 
 ![A freight train under the overhead wires](docs/images/freight-catenary.jpg)
+
+Hold **W** over a cantilever or gantry part for its construction walkthrough
+and the Electro Energetics wiring lesson.
 
 Find the **CFR Catenary Base**, **CFR Catenary Mast**, **CFR Catenary Cantilever**
 and **CFR Double Catenary Cantilever** in the CFR Addons for Create tab. Place the
@@ -135,6 +182,15 @@ build longer spans.
 The holder sits one block below the hanger block. Turn a hanger twice
 with Create's wrench to move the bracket to the other side of the wire.
 
+Use the **CFR Decorative Wire Spool** to connect cantilevers directly.
+Click A, B, C in order to make two spans. The spool keeps the last arm selected.
+Click a block away from the arms to finish the line.
+Right-click each arm to span the gap with a contact wire, messenger wire and
+droppers. Click the side you want on a double cantilever. Click the short
+upper arms directly or hold Shift on both clicks to run a single wire. Repeat the same
+pair to remove the span. Click the first mast again to cancel a selection.
+The spool works without Electro Energetics and creates purely visual spans.
+
 With **Create: Electro Energetics** installed, right-click a cantilever or
 gantry hanger with its **Catenary Holder** to mount the holder at the wire
 position. Right-click a cantilever with an empty hand to extend it by half a
@@ -150,6 +206,16 @@ To upgrade an old span, replace its low holders through the CFR arms and
 reconnect them with the spool. Electro Energetics pantographs can use the
 resulting catenary.
 
+On single and double cantilevers, sneak-right-click the cantilever with a
+**Catenary Holder** to fit a separate holder to the short upper arm.
+Sneak-right-click two cantilevers with the **Copper Wire Spool** to connect
+their upper holders with a single wire. The upper holder turns with the mast.
+
+Sneak-right-click a mast section with an empty hand to hang the counterweights
+at that height. Select a different section to move them, or repeat the click
+on the same section to remove them. With a full catenary span attached, the upper
+pulley connects to the messenger wire and the lower pulley to the contact wire.
+
 ## Trackside signs
 
 | ![A halt with its nameboard](docs/images/halt.jpg) | ![Kilometre, hectometre, gradient and speed signs](docs/images/trackside-signs.jpg) |
@@ -157,19 +223,21 @@ resulting catenary.
 | A halt with its nameboard | Kilometre, hectometre, gradient and speed signs |
 
 The creative tab contains kilometre and hectometre markers, gradient boards,
-permanent speed boards, halt nameboards, and station nameboards. Place one on
-the ground for a freestanding version, or click the side of a solid wall or
-CFR mast to mount it there. Use Create's wrench to turn a freestanding sign by
+permanent speed boards, halt nameboards, and two station plates. Mount a station
+plate on the side of a solid wall. The other signs can stand on the ground or
+mount to a wall or CFR mast. Use Create's wrench to turn a freestanding sign by
 45°.
 
-Freestanding halt, station, gradient and speed boards carry their panels
-around or above the top of a two-block player. The freestanding halt board uses
-yellow lettering and a `P.O.` heading. On a wall, the same item makes a wide
-blue fascia with a CFR badge and tricolour. Station boards use a long, dark
-plaque with white lettering.
-Click a post or the centre of a mounted board to edit it.
+Freestanding halt, gradient and speed boards carry their panels around or above
+the top of a two-block player. The freestanding halt board uses
+yellow lettering with `HALTA` or `P.O.` above the stop name on both sides. Choose the heading in the editor
+and type the name with your preferred capitalization. On a wall, the same item makes a wide
+blue fascia with a CFR badge and tricolour. Station plates come in two navy
+styles with white lettering. The slim enamel plate carries the station name,
+and the taller board adds the CFR badge and tricolour. [CFR Regulation 004, figure 178](https://www.fstf.ro/wp-content/uploads/2013/06/Regulamentul-004.pdf#page=117)
 
-Right-click with an empty hand to edit the sign. Hectometre markings have a
+Right-click the centre of a halt board, a post or a mounted board with an empty hand to edit
+the sign. Hectometre markings have a
 kilometre number above and a hectometre below. Gradients use signed numbers in
 ‰ and a length in metres. A speed board takes a distance of 0 at the start of
 a limit or `VS` where normal line speed resumes. Speed boards display the
@@ -179,20 +247,38 @@ any trackside sign item and hold **W** to open its Ponder scene.
 The gradient, speed and distance markers follow Articles 140–141 and 145–146 of
 [Romanian Railway Signalling Regulation 004](https://sigurantaferoviara.ro/legislatie_nationala/Ordin%20nr.%201482%20din%202006%20-%20include%20anexele.pdf#page=95).
 
+## Platform boards and announcements
+
+Mount a **CFR Platform Board** on the side of a fence, wall, or solid block.
+Right-click with an empty hand to edit the **PERON** and **LINIA** numbers.
+Set the track number to `0` to show only **PERON**.
+
+Right-click a **CFR Station Speaker** with an empty hand to choose a chime.
+Sneak-right-click to preview it, or send a redstone pulse to play it once.
+Right-click with a Create Clipboard to select a nearby track-bound station and
+trigger the chime on arrivals, departures, or both.
+
+Choose **Link speakers** in the clipboard menu, then right-click another speaker
+with the same clipboard to extend coverage. Each player hears the closest
+loaded speaker in the group. Chimes queue when trains arrive together or
+announcements overlap. Use a Create display board for train information.
+Hold **W** over the speaker or platform board to see both in Ponder.
+[Station audio setup](docs/station-audio.md)
+
 ## Road signs for level crossings
 
 ![A warning triangle and countdown boards before a crossing](docs/images/road-approach.jpg)
 
 The creative tab has warning triangles for crossings with or without barriers,
-a striped countdown board, and an **Atenție, cale ferată!** plaque. The triangles
-carry barrier and locomotive symbols modelled after Romanian road signs.
+and a striped countdown board. The triangles carry barrier and locomotive
+symbols modelled after Romanian road signs.
 [Romanian crossing signs](https://attotrafic.ro/ro_RO/taxons/treceri-la-nivel-si-tramvai)
 
 Right-click a triangle with an empty hand to add a striped panel. The same
 control cycles the stripes on a standalone board or on a triangle. Place three,
 two and one stripe in that order as the road approaches the rails. Use Create's
 wrench to turn the signs in 45° steps. The signs are scenery. Hold **W** over any
-of the four items for the road approach Ponder scene.
+of the three items for the road approach Ponder scene.
 
 ## Development requirements
 
@@ -213,48 +299,10 @@ On Linux or macOS:
 sh gradlew build
 ```
 
+The built mod JAR is in `build/libs/`.
+
 The inspected Create railway integration points are documented in [`docs/create-signal-api-1.21.1.md`](docs/create-signal-api-1.21.1.md).
 
 The model coordinate conventions, module boundaries, and Blockbench import/export procedure are documented in [`docs/blockbench-workflow.md`](docs/blockbench-workflow.md).
 
-## Development history
-
-These notes were written at each milestone and describe the mod as it was then. The level crossing, trackside sign and road sign Ponder scenes came later.
-
-Milestone 13: the shared CFR signal controller supports modular two-light and three-light heads plus a polished CFR mechanical semaphore. Every default signal stands roughly six blocks tall. The mechanical semaphore also has a long white-striped arm with a stepped round end, a dark top mechanism, compact red/green lamps, and smoothly interpolated arm, counterweight, and linkage motion. Create remains authoritative for railway state, and each target transition produces one local mechanical clunk without animation packets.
-
-Milestone 14 adds validated data-driven visual definitions under `data/<namespace>/cfr_signal_definitions`. These describe families, model identifiers, lamp arrangements, supported attachments, and defaults while leaving Create railway behavior and server authority in Java. See `docs/signal-definitions.md` for the schema and fallback behavior.
-
-Milestone 15 adds initial survival recipes for the signal components. Signal configuration now uses Create's native wrench; the former CFR wrench remains registered only to preserve old-world inventories. Recipe details are documented in `docs/survival-recipes.md`.
-
-Milestone 16 verified the bundled Ponder 1.0.82 API. Scene registration is intentionally deferred until CFR structure templates can be authored after the remaining visual passes; the exact API findings and required templates are recorded in `docs/ponder-integration.md`.
-
-Milestone 17 adds fail-safe handling for removed or unavailable targeted track: linked signals now display RED and expose a `TRACK_MISSING` diagnostic until Create's target becomes valid again. The multiplayer/server review is recorded in `docs/multiplayer-stability.md`.
-
-Milestone 18 adds persisted LEFT/CENTER/RIGHT head alignment. Modern signals now default to CENTER, side-mounted heads receive a visible mirrored bracket, and all placement offsets are centralized in `CFRSignalVisualLayout` without changing Create railway links.
-
-Milestone 19 centers every lens at the housing's model center, reduces lens diameter, and replaces the prototype square bezel plates with open dark rings beneath the existing deep visors.
-
-Milestone 20 gives the modern families separate CFR proportions: the three-light housing is taller with evenly spaced lamps, the mast/ladder/cabinet are slimmer, and the default assembly is roughly six blocks high after the requested two-block reduction. Exact scale choices are recorded in `docs/cfr-visual-proportions.md`.
-
-Milestone 21 adds a real rear casing, continuous mounting spine, edge hardware, and stepped visor shoulders to both modern heads. The result has a readable front, side, and rear profile without runtime-generated or high-polygon geometry.
-
-The modern head assembly is rendered at 1.2 scale and shifted forward by 3.5 model units. This makes the housing readable at normal gameplay distance and prevents it from occupying the pole volume; only the mounting spine and brackets meet the mast.
-
-Milestone 22 gives the mechanical family one additional mast segment, scales its complete mechanism to 1.15, and extends the arm to a 2.3-block effective reach from the pivot. Dedicated CFR red, warm off-white, dark-steel, and blackened-housing textures keep the semaphore weathered but maintained without changing modern signal materials.
-
-Milestones 23 and 24 finish the identification plate's visible face and dynamic lettering. The plate now has a framed warm off-white panel, dark centered text, and automatic scale-down for values up to the validated eight-character limit. See `docs/identification-plates.md`.
-
-Milestone 25 adds validated HIGH/NORMAL/LOW plate positions. The configuration UI sends only the enum selection, and existing signals migrate to NORMAL.
-
-Milestone 26 adds visible center-head saddles, cabinet clamp bands, and a mechanical housing saddle/gusset. The mounting audit is documented in `docs/component-mounting.md`.
-
-Milestone 27 polishes the configuration screen with clear sections, contextual tooltips, persistent draft values across GUI rebuilds, keyboard submission, and family-aware controls. Mechanical semaphores disable the irrelevant modern-head alignment selector without altering saved server state.
-
-The pre-Milestone-28 visual correction expands the block-entity render bounds for the complete rotating semaphore, enlarges the identification plate and separates its text from the face, and binds semaphore materials to the proven shared CFR block atlas paths to eliminate magenta fallback surfaces.
-
-Milestone 28 completes a focused visual-performance pass. Static parts remain baked models in one block entity, all solid/cutout geometry shares one cached render type, and dynamic identification text is omitted beyond 48 blocks where it is no longer readable. See `docs/visual-performance.md` for the audit and large-yard test procedure.
-
-Milestone 29 adds repeatable final visual-integrity tests for every CFR block model and texture. The suite rejects missing texture references, undecodable or non-power-of-two textures, fallback-magenta pixels, invalid model bounds, zero-size elements, directional cull faces, semaphore arm gaps, and detached or z-fighting identification plate placement. The remaining camera-angle and weather matrix is documented in `docs/final-visual-validation.md` for manual in-game confirmation.
-
-Optional Milestone 30 adds final player-facing polish: localized controller/Create-wrench guidance and complete Romanian (`ro_ro`) language coverage with automated English-key parity. Existing local semaphore clunks and safe centered modern defaults are retained; unstable Ponder scenes and placeholder custom sounds are deliberately not added.
+See the [development history](docs/development-history.md).

@@ -1,6 +1,8 @@
 package ro.cfrsignals.mixin;
 
+import com.george_vi.electroenergetics.foundation.QuadraticWireHelper;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -17,6 +19,17 @@ import ro.cfrsignals.block.CFRCatenarySocket;
 @Mixin(targets = "com.george_vi.electroenergetics.client.CatenaryVisual", remap = false)
 public abstract class CatenaryVisualMixin {
     @Shadow @Final private VisualizationContext visualizationContext;
+    @Shadow @Final protected List<?> lowerInstances;
+    @Shadow @Final protected List<?> upperInstances;
+
+    // A holder update can arrive between Flywheel allocating the instances and sampling their lighting.
+    @Redirect(method = "updateLight", at = @At(value = "INVOKE",
+            target = "Lcom/george_vi/electroenergetics/foundation/QuadraticWireHelper;cablePoints(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;FF)Ljava/util/List;"))
+    private List<Vec3> cfrsignals$lightSamples(Vec3 start, Vec3 end, float sag, float density) {
+        var samples = QuadraticWireHelper.cablePoints(start, end, sag, density);
+        int count = sag == 0 ? lowerInstances.size() : upperInstances.size() / 2;
+        return samples.size() > count ? samples.subList(0, count) : samples;
+    }
 
     @Redirect(method = {"<init>", "tick"}, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/phys/Vec3;atBottomCenterOf(Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/phys/Vec3;"))

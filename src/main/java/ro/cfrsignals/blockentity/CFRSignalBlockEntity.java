@@ -32,6 +32,7 @@ import ro.cfrsignals.railway.CFRSignalAspectResolver;
 import ro.cfrsignals.railway.CFRSignalAspectResolver.Reason;
 import ro.cfrsignals.railway.CFRSignalAspectResolver.Resolution;
 import ro.cfrsignals.railway.CFRSignalLinkSnapshot;
+import ro.cfrsignals.railway.CFRRailMapIndex;
 import ro.cfrsignals.signal.CFRSignalAspect;
 import ro.cfrsignals.signal.CFRSignalAssembly;
 import ro.cfrsignals.signal.CFRSemaphoreAnimation;
@@ -72,6 +73,18 @@ public class CFRSignalBlockEntity extends SmartBlockEntity {
 
     public CFRSignalConfiguration getConfiguration() {
         return configuration;
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        CFRRailMapIndex.record(this);
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        CFRRailMapIndex.record(this);
+        super.onChunkUnloaded();
     }
 
     public CFRSignalAspect getAspect() {
@@ -353,6 +366,7 @@ public class CFRSignalBlockEntity extends SmartBlockEntity {
     private void setChangedAndSync() {
         setChanged();
         if (level != null && !level.isClientSide) {
+            CFRRailMapIndex.record(this);
             notifyUpdate();
         }
     }

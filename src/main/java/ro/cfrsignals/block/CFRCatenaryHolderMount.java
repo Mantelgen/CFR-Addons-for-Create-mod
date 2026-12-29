@@ -38,7 +38,7 @@ final class CFRCatenaryHolderMount {
     static ItemInteractionResult mount(ItemStack stack, Level level, CFRCatenarySocket socket, Player player,
             InteractionHand hand) {
         BlockPos target = socket.pos();
-        if (!level.isLoaded(target) || level.isOutsideBuildHeight(target)) {
+        if (!level.isLoaded(target) || level.isOutsideBuildHeight(target) || !level.getWorldBorder().isWithinBounds(target)) {
             return message(level, player, "socket_obstructed");
         }
         BlockState existing = level.getBlockState(target);
@@ -48,15 +48,17 @@ final class CFRCatenaryHolderMount {
             return message(level, player, "socket_obstructed");
         }
         if (wiring) {
-            if (!isHolder(existing)) {
+            if (!isHolder(existing) || !matchesSocket(level, socket)) {
                 return message(level, player, "socket_missing");
             }
             // Let the native spool select, validate, and connect the actual holder node.
-            var node = new BlockHitResult(Vec3.atCenterOf(target).add(socket.offset()), Direction.UP, target, false);
+            Vec3 point = socket.auxiliary() ? target.getBottomCenter() : Vec3.atCenterOf(target);
+            var node = new BlockHitResult(point.add(socket.offset()), Direction.UP, target, false);
             if (level.isClientSide) {
                 return ItemInteractionResult.SUCCESS;
             }
-            return stack.useOn(new UseOnContext(player, hand, node)).consumesAction()
+            var use = player.isShiftKeyDown() ? new AuxiliaryWireContext(player, hand, node) : new UseOnContext(player, hand, node);
+            return stack.useOn(use).consumesAction()
                     ? ItemInteractionResult.CONSUME : ItemInteractionResult.FAIL;
         }
         var hit = new BlockHitResult(Vec3.atCenterOf(target), Direction.DOWN, target, false);
@@ -68,9 +70,11 @@ final class CFRCatenaryHolderMount {
             return ItemInteractionResult.SUCCESS;
         }
 
-        // Use the addon's normal placement style. Its low style suppresses the messenger wire.
         if (!stack.useOn(context).consumesAction()) {
             return ItemInteractionResult.FAIL;
+        }
+        if (socket.auxiliary() && level instanceof ServerLevel server && isHolder(level.getBlockState(target))) {
+            CFRElectroEnergetics.useSingleWireHolder(server, target);
         }
         if (level.getBlockEntity(target) instanceof CFRCatenarySocket.Attachment holder) {
             holder.cfrsignals$setOffset(socket.offset());
@@ -91,29 +95,37 @@ final class CFRCatenaryHolderMount {
             if (opposite && !before.hasProperty(CFRCatenaryBlock.OPPOSITE_REACH)) {
                 break;
             }
-            var from = CFRCatenarySocket.forArm(mast, before, opposite);
-            var to = CFRCatenarySocket.forArm(mast, after, opposite);
-            if (from.equals(to)) {
-                continue;
-            }
-            if (!level.isLoaded(from.pos())) {
-                message(level, player, "socket_obstructed");
+            if (!collectMove(level, player, CFRCatenarySocket.forArm(mast, before, opposite),
+                    CFRCatenarySocket.forArm(mast, after, opposite), moves)) {
                 return false;
             }
-            BlockState holder = level.getBlockState(from.pos());
-            if (!isHolder(holder)) {
-                continue;
-            }
-            if (!level.isLoaded(to.pos()) || level.isOutsideBuildHeight(to.pos())
-                    || !level.getWorldBorder().isWithinBounds(to.pos())
-                    || !level.mayInteract(player, from.pos()) || !level.mayInteract(player, to.pos())
-                    || !from.pos().equals(to.pos()) && !level.isEmptyBlock(to.pos())
-                    || !(level.getBlockEntity(from.pos()) instanceof CFRCatenarySocket.Attachment)) {
-                message(level, player, "socket_obstructed");
-                return false;
-            }
-            moves.add(new Move(from, to, holder));
         }
+        return collectMove(level, player, CFRCatenarySocket.forAuxiliaryArm(mast, before),
+                CFRCatenarySocket.forAuxiliaryArm(mast, after), moves);
+    }
+
+    private static boolean collectMove(Level level, Player player, CFRCatenarySocket from, CFRCatenarySocket to,
+            List<Move> moves) {
+        if (from.equals(to)) {
+            return true;
+        }
+        if (!level.isLoaded(from.pos())) {
+            message(level, player, "socket_obstructed");
+            return false;
+        }
+        BlockState holder = level.getBlockState(from.pos());
+        if (!isHolder(holder) || !matchesSocket(level, from)) {
+            return true;
+        }
+        if (!level.isLoaded(to.pos()) || level.isOutsideBuildHeight(to.pos())
+                || !level.getWorldBorder().isWithinBounds(to.pos())
+                || !level.mayInteract(player, from.pos()) || !level.mayInteract(player, to.pos())
+                || !from.pos().equals(to.pos()) && !level.isEmptyBlock(to.pos())
+                || !(level.getBlockEntity(from.pos()) instanceof CFRCatenarySocket.Attachment)) {
+            message(level, player, "socket_obstructed");
+            return false;
+        }
+        moves.add(new Move(from, to, holder));
         return true;
     }
 
@@ -125,8 +137,13 @@ final class CFRCatenaryHolderMount {
         return true;
     }
 
-    private static boolean isHolder(BlockState state) {
+    static boolean isHolder(BlockState state) {
         return HOLDER.equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+    }
+
+    private static boolean matchesSocket(Level level, CFRCatenarySocket socket) {
+        Vec3 offset = CFRCatenarySocket.offsetAt(level, socket.pos());
+        return socket.auxiliary() ? offset.equals(socket.offset()) : offset.y == 0;
     }
 
     static ItemInteractionResult message(Level level, Player player, String key) {

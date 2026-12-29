@@ -5,6 +5,7 @@ import com.simibubi.create.foundation.gui.widget.IconButton;
 import net.createmod.catnip.gui.AbstractSimiScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -63,7 +64,15 @@ public final class CFRTracksideSignScreen extends AbstractSimiScreen {
             first = value;
             refresh();
         });
-        if (kind.twoFields()) {
+        if (kind == Kind.HALT) {
+            addRenderableWidget(CycleButton.<String>builder(Component::literal)
+                    .withValues(TracksideInscription.HALTA, TracksideInscription.POINT_OF_STOP)
+                    .withInitialValue(preview.haltHeading())
+                    .create(guiLeft + 10, guiTop + 69, FIELD_WIDTH, 20, label("heading"), (button, value) -> {
+                        second = value;
+                        refresh();
+                    }));
+        } else if (kind.twoFields()) {
             secondBox = field(69, "second", second);
             secondBox.setResponder(value -> {
                 second = value;
@@ -92,7 +101,8 @@ public final class CFRTracksideSignScreen extends AbstractSimiScreen {
     }
 
     private Component label(String field) {
-        return Component.translatable(KEY + kind.getSerializedName() + "." + field);
+        String type = kind.station() ? "station" : kind.getSerializedName();
+        return Component.translatable(KEY + type + "." + field);
     }
 
     private void refresh() {
@@ -162,21 +172,25 @@ public final class CFRTracksideSignScreen extends AbstractSimiScreen {
         int top = y + (h - boardHeight) / 2;
         graphics.fill(left - 1, top - 1, left + boardWidth + 1, top + boardHeight + 1, 0xFF18252D);
         graphics.fill(left, top, left + boardWidth, top + boardHeight, CFRTracksideSignRenderer.faceColor(kind));
+        var wallTexture = mount == Mount.WALL ? CFRTracksideSignRenderer.wallBoardTexture(kind) : null;
         if (kind == Kind.GRADIENT) {
             graphics.blit(CFRTracksideSignRenderer.arrow(preview), left, top, boardWidth, boardHeight,
                     0, 0, 32, 32, 32, 32);
-        } else if (kind == Kind.HALT && mount == Mount.WALL) {
-            graphics.blit(CFRTracksideSignRenderer.HALT_FASCIA, left, top, boardWidth, boardHeight,
+        } else if (wallTexture != null) {
+            graphics.blit(wallTexture, left, top, boardWidth, boardHeight,
                     0, 0, 128, 64, 128, 64);
         }
         for (var line : CFRTracksideSignRenderer.lines(kind, mount, preview)) {
+            var label = line.label(kind, mount);
+            int labelWidth = font.width(label);
             int allowed = Math.round(boardWidth * line.width());
+            float aspect = line.aspect(kind, mount);
             float textScale = Math.min(boardHeight * line.height() / font.lineHeight,
-                    allowed / (float) Math.max(1, font.width(line.text())));
+                    allowed / (Math.max(1, labelWidth) * aspect));
             graphics.pose().pushPose();
             graphics.pose().translate(left + boardWidth * line.x(), top + boardHeight * line.y(), 0);
-            graphics.pose().scale(textScale, textScale, 1);
-            graphics.drawString(font, line.text(), -font.width(line.text()) / 2, -font.lineHeight / 2, line.color(), false);
+            graphics.pose().scale(textScale * aspect, textScale, 1);
+            graphics.drawString(font, label, -labelWidth / 2, -font.lineHeight / 2, line.color(), false);
             graphics.pose().popPose();
         }
     }

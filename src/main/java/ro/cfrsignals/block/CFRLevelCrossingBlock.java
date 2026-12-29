@@ -29,6 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import ro.cfrsignals.blockentity.CFRLevelCrossingBlockEntity;
 import ro.cfrsignals.network.CFRNetwork;
 import ro.cfrsignals.railway.CFRCrossingGroups;
+import ro.cfrsignals.railway.CFRRailMapIndex;
 import ro.cfrsignals.registry.CFRBlockEntities;
 import ro.cfrsignals.registry.CFRItems;
 
@@ -111,6 +112,7 @@ public final class CFRLevelCrossingBlock extends Block implements IBE<CFRLevelCr
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
         if (level instanceof ServerLevel serverLevel && !state.is(replacement.getBlock())) {
             CFRCrossingGroups.get(serverLevel).remove(pos);
+            CFRRailMapIndex.get(serverLevel).remove(pos);
         }
         IBE.onRemove(state, level, pos, replacement);
         super.onRemove(state, level, pos, replacement, moving);

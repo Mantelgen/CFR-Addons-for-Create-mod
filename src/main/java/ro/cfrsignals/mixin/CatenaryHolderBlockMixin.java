@@ -24,7 +24,7 @@ public abstract class CatenaryHolderBlockMixin {
             CallbackInfoReturnable<VoxelShape> result) {
         Vec3 offset = CFRCatenarySocket.offsetAt(level, pos);
         if (!offset.equals(Vec3.ZERO)) {
-            result.setReturnValue(result.getReturnValue().move(offset.x, 0, offset.z));
+            result.setReturnValue(result.getReturnValue().move(offset.x, offset.y, offset.z));
         }
     }
 

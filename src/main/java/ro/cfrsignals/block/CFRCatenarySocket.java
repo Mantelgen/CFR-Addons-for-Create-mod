@@ -23,6 +23,22 @@ public record CFRCatenarySocket(BlockPos pos, Vec3 offset) {
                 new Vec3(dx * remainder, 0, dz * remainder));
     }
 
+    public static CFRCatenarySocket forAuxiliaryArm(BlockPos mast, BlockState state) {
+        int rotation = state.getValue(CFRCatenaryBlock.ROTATION) + 4;
+        double angle = rotation * Math.PI / 4;
+        int dx = (int) Math.round(Math.cos(angle));
+        int dz = (int) Math.round(Math.sin(angle));
+        double inset = Math.sqrt(0.5) - 1;
+        // The short arm keeps its physical length on a diagonal. Sit the holder on its upper terminal seat.
+        Vec3 offset = rotation % 2 == 0 ? new Vec3(0, 10.64 / 16, 0)
+                : new Vec3(dx * inset, 10.64 / 16, dz * inset);
+        return new CFRCatenarySocket(mast.offset(dx, 2, dz), offset);
+    }
+
+    public boolean auxiliary() {
+        return offset.y != 0;
+    }
+
     public interface Attachment {
         Vec3 cfrsignals$offset();
         void cfrsignals$setOffset(Vec3 offset);

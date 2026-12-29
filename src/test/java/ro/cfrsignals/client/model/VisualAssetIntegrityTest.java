@@ -43,7 +43,7 @@ final class VisualAssetIntegrityTest {
 
     @Test
     void tracksideBoardModelsMatchTheirTextPlanes() throws IOException {
-        for (Kind kind : List.of(Kind.HALT, Kind.STATION, Kind.GRADIENT, Kind.SPEED)) {
+        for (Kind kind : List.of(Kind.HALT, Kind.STATION, Kind.STATION_BLUE, Kind.GRADIENT, Kind.SPEED, Kind.PLATFORM)) {
             for (Mount mount : Mount.values()) {
                 var plate = kind.plate(mount);
                 String model = kind.getSerializedName() + "_board_" + mount.getSerializedName();
@@ -59,8 +59,39 @@ final class VisualAssetIntegrityTest {
                     assertEquals(plate.top(), to.get(1).getAsDouble(), model);
                     assertEquals(mount.front, from.get(2).getAsDouble(), model);
                     assertEquals(mount.front + plate.depth(), to.get(2).getAsDouble(), model);
+                    if (kind == Kind.HALT && mount == Mount.POST) {
+                        var faces = face.getAsJsonObject("faces");
+                        assertEquals(faces.get("north"), faces.get("south"), model);
+                        for (int i = 0; i < elements.size() - 1; i++) {
+                            var support = elements.get(i).getAsJsonObject();
+                            assertTrue(support.getAsJsonArray("to").get(1).getAsDouble() <= plate.bottom(), model);
+                        }
+                    }
                 }
             }
+        }
+    }
+
+    @Test
+    void roadWarningSymbolsStayInsideTheTriangle() throws IOException {
+        for (String sign : List.of("barrier", "open")) {
+            BufferedImage image = ImageIO.read(TEXTURE_ROOT.resolve("block/road_sign/" + sign + ".png").toFile());
+            assertEquals(64, image.getWidth());
+            assertEquals(64, image.getHeight());
+            int symbolPixels = 0;
+            for (int y = 0; y < image.getHeight(); y++) {
+                for (int x = 0; x < image.getWidth(); x++) {
+                    int pixel = image.getRGB(x, y);
+                    if ((pixel >>> 24) == 0 || (pixel & 0xFFFFFF) >= 0x404040) {
+                        continue;
+                    }
+                    symbolPixels++;
+                    // The ivory face runs from (32, 13) to the base at y=53, leaving a margin for the symbol.
+                    double halfWidth = (y - 13) * 23.0 / 40 - 2;
+                    assertTrue(y <= 51 && Math.abs(x - 32) <= halfWidth, sign + " symbol at " + x + ", " + y);
+                }
+            }
+            assertTrue(symbolPixels > 50, sign + " symbol is missing");
         }
     }
 

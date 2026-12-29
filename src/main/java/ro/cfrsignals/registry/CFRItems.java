@@ -2,6 +2,7 @@ package ro.cfrsignals.registry;
 
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.trains.track.TrackTargetingBlockItem;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -10,6 +11,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import ro.cfrsignals.CFRSignals;
 import ro.cfrsignals.item.CFRSignalControllerItem;
+import ro.cfrsignals.item.CFRWireSpoolItem;
 import ro.cfrsignals.item.CFRSignalWrenchItem;
 
 public final class CFRItems {
@@ -36,6 +38,8 @@ public final class CFRItems {
             "crossbuck", CFRBlocks.CROSSBUCK
     );
 
+    public static final DeferredItem<BlockItem> STATION_SPEAKER = ITEMS.registerSimpleBlockItem(CFRBlocks.STATION_SPEAKER);
+
     public static final DeferredItem<BlockItem> CATENARY_BASE =
             ITEMS.registerSimpleBlockItem("catenary_base", CFRBlocks.CATENARY_BASE);
     public static final DeferredItem<BlockItem> CATENARY_MAST =
@@ -44,6 +48,7 @@ public final class CFRItems {
             ITEMS.registerSimpleBlockItem("catenary_cantilever", CFRBlocks.CATENARY_CANTILEVER);
     public static final DeferredItem<BlockItem> CATENARY_DOUBLE_CANTILEVER =
             ITEMS.registerSimpleBlockItem("catenary_double_cantilever", CFRBlocks.CATENARY_DOUBLE_CANTILEVER);
+    public static final DeferredItem<Item> WIRE_SPOOL = ITEMS.register("wire_spool", CFRWireSpoolItem::new);
     public static final DeferredItem<BlockItem> CATENARY_GANTRY_COLUMN =
             ITEMS.registerSimpleBlockItem("catenary_gantry_column", CFRBlocks.CATENARY_GANTRY_COLUMN);
     public static final DeferredItem<BlockItem> CATENARY_GANTRY_BEAM =
@@ -56,11 +61,12 @@ public final class CFRItems {
     public static final DeferredItem<BlockItem> GRADIENT_BOARD = ITEMS.registerSimpleBlockItem(CFRBlocks.GRADIENT_BOARD);
     public static final DeferredItem<BlockItem> SPEED_BOARD = ITEMS.registerSimpleBlockItem(CFRBlocks.SPEED_BOARD);
     public static final DeferredItem<BlockItem> HALT_BOARD = ITEMS.registerSimpleBlockItem(CFRBlocks.HALT_BOARD);
+    public static final DeferredItem<BlockItem> PLATFORM_BOARD = ITEMS.registerSimpleBlockItem(CFRBlocks.PLATFORM_BOARD);
     public static final DeferredItem<BlockItem> STATION_BOARD = ITEMS.registerSimpleBlockItem(CFRBlocks.STATION_BOARD);
+    public static final DeferredItem<BlockItem> STATION_BOARD_BLUE = ITEMS.registerSimpleBlockItem(CFRBlocks.STATION_BOARD_BLUE);
     public static final DeferredItem<BlockItem> ROAD_CROSSING_BARRIER = ITEMS.registerSimpleBlockItem(CFRBlocks.ROAD_CROSSING_BARRIER);
     public static final DeferredItem<BlockItem> ROAD_CROSSING_OPEN = ITEMS.registerSimpleBlockItem(CFRBlocks.ROAD_CROSSING_OPEN);
     public static final DeferredItem<BlockItem> ROAD_CROSSING_COUNTDOWN = ITEMS.registerSimpleBlockItem(CFRBlocks.ROAD_CROSSING_COUNTDOWN);
-    public static final DeferredItem<BlockItem> ROAD_RAILWAY_CAUTION = ITEMS.registerSimpleBlockItem(CFRBlocks.ROAD_RAILWAY_CAUTION);
 
     public static final DeferredItem<BlockItem> SIGNAL_BASE = ITEMS.registerSimpleBlockItem(
             "signal_base",
@@ -86,6 +92,7 @@ public final class CFRItems {
     }
 
     public static void register(IEventBus modEventBus) {
+        ITEMS.addAlias(CFRBlocks.REMOVED_CAUTION_SIGN, ResourceLocation.withDefaultNamespace("air"));
         ITEMS.register(modEventBus);
     }
 

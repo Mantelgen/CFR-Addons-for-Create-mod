@@ -6,12 +6,14 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import org.slf4j.Logger;
+import ro.cfrsignals.block.CFRCatenaryInteraction;
 import ro.cfrsignals.registry.CFRBlocks;
 import ro.cfrsignals.registry.CFRBlockEntities;
 import ro.cfrsignals.registry.CFRCreativeTabs;
 import ro.cfrsignals.registry.CFRItems;
 import ro.cfrsignals.registry.CFRSounds;
 import ro.cfrsignals.network.CFRNetwork;
+import ro.cfrsignals.railway.CFRSpeakerNetwork;
 import ro.cfrsignals.signal.SignalDefinitionRegistry;
 
 @Mod(CFRSignals.MOD_ID)
@@ -27,6 +29,9 @@ public final class CFRSignals {
         CFRCreativeTabs.register(modEventBus);
         modEventBus.addListener(CFRNetwork::registerPayloads);
         NeoForge.EVENT_BUS.addListener(CFRSignals::registerReloadListeners);
+        NeoForge.EVENT_BUS.addListener(CFRCatenaryInteraction::onNativeBlockUse);
+        NeoForge.EVENT_BUS.addListener(CFRCatenaryInteraction::onNativeItemUse);
+        NeoForge.EVENT_BUS.addListener(CFRSpeakerNetwork::tick);
 
         LOGGER.info("CFR Addons for Create initialized");
     }

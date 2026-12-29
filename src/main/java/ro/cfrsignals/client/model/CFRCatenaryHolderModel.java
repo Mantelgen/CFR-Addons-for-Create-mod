@@ -62,6 +62,7 @@ public final class CFRCatenaryHolderModel extends BakedModelWrapper<BakedModel> 
         int stride = vertices.length / 4;
         for (int i = 0; i < vertices.length; i += stride) {
             vertices[i] = Float.floatToRawIntBits(Float.intBitsToFloat(vertices[i]) + (float) offset.x);
+            vertices[i + 1] = Float.floatToRawIntBits(Float.intBitsToFloat(vertices[i + 1]) + (float) offset.y);
             vertices[i + 2] = Float.floatToRawIntBits(Float.intBitsToFloat(vertices[i + 2]) + (float) offset.z);
         }
         return new BakedQuad(vertices, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade(),

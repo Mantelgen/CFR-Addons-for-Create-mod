@@ -1,0 +1,11 @@
+{
+  "parent": "cfrsignals:block/catenary/counterweight_stacks",
+  "transform": {
+    "origin": "center",
+    "rotation": [
+      0,
+      -45,
+      0
+    ]
+  }
+}

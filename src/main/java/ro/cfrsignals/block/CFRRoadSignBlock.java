@@ -54,8 +54,8 @@ public final class CFRRoadSignBlock extends DoublePlantBlock implements IWrencha
                 .setValue(STRIPES, kind == Kind.COUNTDOWN ? 3 : 0));
         for (int facing = 0; facing < 8; facing++) {
             double halfWidth = kind == Kind.COUNTDOWN ? 2.5 : 7;
-            double bottom = kind == Kind.COUNTDOWN ? 2 : kind.triangle() ? 9 : 7;
-            double top = kind == Kind.COUNTDOWN ? 17 : kind.triangle() ? 22 : 19;
+            double bottom = kind == Kind.COUNTDOWN ? 2 : 9;
+            double top = kind == Kind.COUNTDOWN ? 17 : 22;
             panels[facing] = Shapes.or(TOP_POST, CFRTracksideSignBlock.turnedBox(facing,
                     8 - halfWidth, bottom, 6.25, 8 + halfWidth, top, 7.35));
             stripePanels[facing] = Shapes.or(panels[facing],
@@ -111,7 +111,7 @@ public final class CFRRoadSignBlock extends DoublePlantBlock implements IWrencha
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
-        if (kind == Kind.CAUTION || !player.getMainHandItem().isEmpty() || !player.mayBuild()) {
+        if (!player.getMainHandItem().isEmpty() || !player.mayBuild()) {
             return InteractionResult.PASS;
         }
         BlockPos head = headPos(state, pos);
@@ -162,14 +162,12 @@ public final class CFRRoadSignBlock extends DoublePlantBlock implements IWrencha
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        if (kind != Kind.CAUTION) {
-            lines.add(Component.translatable(kind.triangle() ? "road_sign.cfrsignals.add_panel"
-                    : "road_sign.cfrsignals.cycle_stripes").withStyle(ChatFormatting.GRAY));
-        }
+        lines.add(Component.translatable(kind.triangle() ? "road_sign.cfrsignals.add_panel"
+                : "road_sign.cfrsignals.cycle_stripes").withStyle(ChatFormatting.GRAY));
     }
 
     public enum Kind implements StringRepresentable {
-        BARRIER, OPEN, COUNTDOWN, CAUTION;
+        BARRIER, OPEN, COUNTDOWN;
 
         private boolean triangle() {
             return this == BARRIER || this == OPEN;

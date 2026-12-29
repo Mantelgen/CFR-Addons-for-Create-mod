@@ -5,6 +5,13 @@ import java.util.Optional;
 import ro.cfrsignals.block.CFRTracksideSignBlock.Kind;
 
 public record TracksideInscription(String first, String second) {
+    public static final String HALTA = "HALTA";
+    public static final String POINT_OF_STOP = "P.O.";
+
+    public String haltHeading() {
+        return POINT_OF_STOP.equals(second) ? POINT_OF_STOP : HALTA;
+    }
+
     public static TracksideInscription defaults(Kind kind) {
         return new TracksideInscription(kind.defaultFirst, kind.defaultSecond);
     }
@@ -19,13 +26,17 @@ public record TracksideInscription(String first, String second) {
             case KILOMETRE -> numbers(first, second, 0, 9999, 0, 0, false);
             case HECTOMETRE -> numbers(first, second, 0, 9999, 0, 9, true);
             case GRADIENT -> numbers(first, second, -99, 99, 1, 9999, true);
+            case PLATFORM -> numbers(first, second, 1, 99, 0, 99, true);
             case SPEED -> first.equalsIgnoreCase("VS") ? Optional.of(new TracksideInscription("VS", ""))
                     : numbers(first, second, 1, 999, 0, 9999, true);
-            case HALT, STATION -> {
-                var name = first.toUpperCase(Locale.ROOT);
+            case HALT, STATION, STATION_BLUE -> {
+                var name = kind == Kind.HALT ? first : first.toUpperCase(Locale.ROOT);
                 boolean valid = !name.isEmpty() && name.length() <= Kind.MAX_TEXT
                         && name.codePoints().allMatch(c -> Character.isLetterOrDigit(c) || " -.'/".indexOf(c) >= 0);
-                yield valid ? Optional.of(new TracksideInscription(name, "")) : Optional.empty();
+                if (kind == Kind.HALT && !second.isEmpty() && !HALTA.equals(second) && !POINT_OF_STOP.equals(second)) {
+                    yield Optional.empty();
+                }
+                yield valid ? Optional.of(new TracksideInscription(name, kind == Kind.HALT ? second : "")) : Optional.empty();
             }
         };
     }

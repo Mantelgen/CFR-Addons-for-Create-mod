@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "cfrsignals:block/catenary/galvanized"
+  },
+  "children": {
+    "lower": {
+      "parent": "cfrsignals:block/catenary/counterweight_lower_pulley"
+    },
+    "upper": {
+      "parent": "cfrsignals:block/catenary/counterweight_upper_pulley",
+      "transform": {
+        "origin": "center",
+        "translation": [
+          0,
+          1.5,
+          0
+        ]
+      }
+    }
+  }
+}

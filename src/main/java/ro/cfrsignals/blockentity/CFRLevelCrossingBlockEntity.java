@@ -31,6 +31,7 @@ import ro.cfrsignals.config.CFRCrossingSettings;
 import ro.cfrsignals.railway.CFRCrossingBarrier;
 import ro.cfrsignals.railway.CFRCrossingCycle;
 import ro.cfrsignals.railway.CFRCrossingGroups;
+import ro.cfrsignals.railway.CFRRailMapIndex;
 import ro.cfrsignals.railway.CFRLevelCrossing;
 import ro.cfrsignals.registry.CFRBlockEntities;
 import ro.cfrsignals.registry.CFRSounds;
@@ -75,6 +76,7 @@ public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
         if (!isRemoved()) {
             collisionLoaded = true;
             updateCollisionRegistration();
+            CFRRailMapIndex.record(this);
         }
     }
 
@@ -87,6 +89,7 @@ public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
 
     @Override
     public void onChunkUnloaded() {
+        CFRRailMapIndex.record(this);
         collisionLoaded = false;
         updateCollisionRegistration();
         super.onChunkUnloaded();
@@ -221,6 +224,7 @@ public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
             updateCollisionRegistration();
             linked = hasTrack;
             automaticAngle = angle;
+            CFRRailMapIndex.record(this);
             notifyUpdate();
         }
         if (state.getValue(CFRLevelCrossingBlock.BARRIER)) {
@@ -281,6 +285,7 @@ public final class CFRLevelCrossingBlockEntity extends SmartBlockEntity {
         if (state.getValue(CFRLevelCrossingBlock.BARRIER) != barrier) {
             level.setBlock(worldPosition, state.setValue(CFRLevelCrossingBlock.BARRIER, barrier), Block.UPDATE_ALL);
         }
+        CFRRailMapIndex.record(this);
         notifyUpdate();
     }
 

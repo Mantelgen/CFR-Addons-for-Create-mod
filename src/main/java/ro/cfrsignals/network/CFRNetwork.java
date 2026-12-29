@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import com.simibubi.create.AllBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -15,7 +16,9 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import ro.cfrsignals.blockentity.CFRSignalBlockEntity;
 import ro.cfrsignals.blockentity.CFRLevelCrossingBlockEntity;
 import ro.cfrsignals.blockentity.CFRTracksideSignBlockEntity;
+import ro.cfrsignals.blockentity.CFRStationSpeakerBlockEntity;
 import ro.cfrsignals.block.CFRLevelCrossingBlock;
+import ro.cfrsignals.block.CFRTracksideSignBlock;
 import ro.cfrsignals.client.CFRClientPayloadHandler;
 import ro.cfrsignals.config.CFRSignalConfiguration.SignalFamily;
 import ro.cfrsignals.config.AuxiliaryIndicator;
@@ -26,13 +29,16 @@ import ro.cfrsignals.config.SignalHeadAlignment;
 import ro.cfrsignals.config.SignalMount;
 import ro.cfrsignals.config.TracksideInscription;
 import ro.cfrsignals.railway.CFRCrossingGroups;
+import ro.cfrsignals.railway.CFRRailMap;
+import ro.cfrsignals.railway.CFRSpeakerNetwork;
 import ro.cfrsignals.registry.CFRItems;
 
 public final class CFRNetwork {
-    public static final String VERSION = "15";
+    public static final String VERSION = "21";
     private static final double MAX_CONFIGURATION_DISTANCE_SQUARED = 64.0D;
     private static final int LINK_SELECTION_TICKS = 20 * 60;
     private static final Map<ServerPlayer, LinkSelection> LINK_SELECTIONS = new WeakHashMap<>();
+    private static final Map<ServerPlayer, LinkSelection> SPEAKER_LINK_SELECTIONS = new WeakHashMap<>();
     private static final Map<ServerPlayer, Integer> LAST_COVERAGE_REQUEST = new WeakHashMap<>();
 
     private CFRNetwork() {
@@ -40,6 +46,28 @@ public final class CFRNetwork {
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar(VERSION)
+                .playToServer(RailMapPayload.Request.TYPE, RailMapPayload.Request.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> {
+                            if (context.player() instanceof ServerPlayer player) {
+                                CFRRailMap.send(player, payload);
+                            }
+                        }))
+                .playToClient(RailMapPayload.Page.TYPE, RailMapPayload.Page.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> CFRClientPayloadHandler.railMap(payload)))
+                .playToServer(StationSpeakerPayload.Apply.TYPE, StationSpeakerPayload.Apply.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> {
+                            if (context.player() instanceof ServerPlayer player) {
+                                applyStationSpeaker(player, payload);
+                            }
+                        }))
+                .playToClient(StationSpeakerPayload.Open.TYPE, StationSpeakerPayload.Open.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> CFRClientPayloadHandler.openStationSpeaker(payload)))
+                .playToServer(StationSpeakerPayload.Link.TYPE, StationSpeakerPayload.Link.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> {
+                            if (context.player() instanceof ServerPlayer player) {
+                                selectSpeakerLink(player, payload);
+                            }
+                        }))
                 .playToServer(
                         ApplySignalConfigurationPayload.TYPE,
                         ApplySignalConfigurationPayload.STREAM_CODEC,
@@ -62,6 +90,15 @@ public final class CFRNetwork {
                         (payload, context) -> context.enqueueWork(() -> {
                             if (context.player() instanceof ServerPlayer player) {
                                 sendCoverage(player, payload.pos());
+                            }
+                        }))
+                .playToServer(TracksideSignPayload.RequestOpen.TYPE, TracksideSignPayload.RequestOpen.STREAM_CODEC,
+                        (payload, context) -> context.enqueueWork(() -> {
+                            if (context.player() instanceof ServerPlayer player && !player.isShiftKeyDown()
+                                    && player.getMainHandItem().isEmpty() && canEditTracksideSign(player, payload.pos())
+                                    && payload.pos().equals(CFRTracksideSignBlock.pickFreestandingBoard(player))
+                                    && player.serverLevel().getBlockEntity(payload.pos()) instanceof CFRTracksideSignBlockEntity sign) {
+                                openTracksideSign(player, sign);
                             }
                         }))
                 .playToServer(TracksideSignPayload.Apply.TYPE, TracksideSignPayload.Apply.STREAM_CODEC,
@@ -91,6 +128,74 @@ public final class CFRNetwork {
         if (canEditTracksideSign(player, sign.getBlockPos())) {
             PacketDistributor.sendToPlayer(player, new TracksideSignPayload.Open(sign.getBlockPos(), sign.inscription()));
         }
+    }
+
+    public static void openStationSpeaker(ServerPlayer player, CFRStationSpeakerBlockEntity speaker) {
+        BlockPos pos = speaker.getBlockPos();
+        if (!canEditStationSpeaker(player, pos)) {
+            return;
+        }
+        var level = player.serverLevel();
+        var network = CFRSpeakerNetwork.get(level);
+        var selection = SPEAKER_LINK_SELECTIONS.remove(player);
+        if (selection != null && selection.source.dimension().equals(level.dimension())
+                && level.getGameTime() <= selection.expiresAt) {
+            BlockPos source = selection.source.pos();
+            if (source.equals(pos)) {
+                speakerMessage(player, "link_cancelled");
+            } else if (network.members(pos).contains(source)) {
+                speakerMessage(player, "already_linked");
+            } else if (level.isLoaded(source) && level.getBlockEntity(source) instanceof CFRStationSpeakerBlockEntity
+                    && canEditSpeakers(player, network.members(source)) && canEditSpeakers(player, network.members(pos))
+                    && network.link(source, pos)) {
+                speakerMessage(player, "linked", network.members(pos).size());
+            } else {
+                speakerMessage(player, "link_failed", CFRSpeakerNetwork.LINK_REACH, CFRSpeakerNetwork.MAX_SPEAKERS);
+            }
+            return;
+        }
+        PacketDistributor.sendToPlayer(player, new StationSpeakerPayload.Open(pos, speaker.settings(),
+                speaker.nearbyStations(level), network.members(pos).size()));
+    }
+
+    private static void selectSpeakerLink(ServerPlayer player, StationSpeakerPayload.Link payload) {
+        var pos = payload.pos();
+        var level = player.serverLevel();
+        if (!canEditStationSpeaker(player, pos) || !(level.getBlockEntity(pos) instanceof CFRStationSpeakerBlockEntity)) {
+            return;
+        }
+        var network = CFRSpeakerNetwork.get(level);
+        if (payload.unlink()) {
+            SPEAKER_LINK_SELECTIONS.remove(player);
+            network.unlink(pos);
+            speakerMessage(player, "unlinked_speaker");
+        } else if (canEditSpeakers(player, network.members(pos))) {
+            SPEAKER_LINK_SELECTIONS.put(player,
+                    new LinkSelection(GlobalPos.of(level.dimension(), pos), level.getGameTime() + LINK_SELECTION_TICKS));
+            speakerMessage(player, "select_speaker");
+        }
+    }
+
+    private static boolean canEditSpeakers(ServerPlayer player, List<BlockPos> speakers) {
+        return speakers.stream().allMatch(pos -> player.serverLevel().mayInteract(player, pos));
+    }
+
+    private static void speakerMessage(ServerPlayer player, String key, Object... args) {
+        player.displayClientMessage(Component.translatable("station_speaker.cfrsignals." + key, args), true);
+    }
+
+    private static void applyStationSpeaker(ServerPlayer player, StationSpeakerPayload.Apply payload) {
+        var level = player.serverLevel();
+        if (canEditStationSpeaker(player, payload.pos())
+                && level.getBlockEntity(payload.pos()) instanceof CFRStationSpeakerBlockEntity speaker
+                && !speaker.configure(level, payload.settings())) {
+            player.displayClientMessage(Component.translatable("station_speaker.cfrsignals.invalid_link"), true);
+        }
+    }
+
+    private static boolean canEditStationSpeaker(ServerPlayer player, BlockPos pos) {
+        return canEditTracksideSign(player, pos)
+                && (player.getMainHandItem().is(AllBlocks.CLIPBOARD.asItem()) || player.getOffhandItem().is(AllBlocks.CLIPBOARD.asItem()));
     }
 
     private static void applyTracksideSign(ServerPlayer player, TracksideSignPayload.Apply payload) {

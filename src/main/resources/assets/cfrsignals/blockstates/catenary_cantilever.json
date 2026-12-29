@@ -83,6 +83,14 @@
     {"when":{"rotation":"7","reach":"7"},"apply":{"model":"cfrsignals:block/catenary/cantilever_arm_3_5_diagonal","y":270}},
     {"when":{"rotation":"7","reach":"8"},"apply":{"model":"cfrsignals:block/catenary/cantilever_arm_4_diagonal","y":270}},
     {"when":{"rotation":"7","reach":"9"},"apply":{"model":"cfrsignals:block/catenary/cantilever_arm_4_5_diagonal","y":270}},
-    {"when":{"rotation":"7","reach":"10"},"apply":{"model":"cfrsignals:block/catenary/cantilever_arm_5_diagonal","y":270}}
+    {"when":{"rotation":"7","reach":"10"},"apply":{"model":"cfrsignals:block/catenary/cantilever_arm_5_diagonal","y":270}},
+    {"when":{"rotation":"0","counterweighted":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_pulleys","y":90}},
+    {"when":{"rotation":"1","counterweighted":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_pulleys_diagonal","y":90}},
+    {"when":{"rotation":"2","counterweighted":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_pulleys","y":180}},
+    {"when":{"rotation":"3","counterweighted":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_pulleys_diagonal","y":180}},
+    {"when":{"rotation":"4","counterweighted":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_pulleys","y":270}},
+    {"when":{"rotation":"5","counterweighted":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_pulleys_diagonal","y":270}},
+    {"when":{"rotation":"6","counterweighted":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_pulleys"}},
+    {"when":{"rotation":"7","counterweighted":"true"},"apply":{"model":"cfrsignals:block/catenary/counterweight_pulleys_diagonal"}}
   ]
 }

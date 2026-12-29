@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -26,6 +27,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import ro.cfrsignals.blockentity.CFRSignalBlockEntity;
 import ro.cfrsignals.config.CFRSignalConfiguration.SignalFamily;
 import ro.cfrsignals.railway.CFRSignalAspectResolver.Resolution;
+import ro.cfrsignals.railway.CFRRailMapIndex;
 import ro.cfrsignals.railway.CFRSignalLinkSnapshot;
 import ro.cfrsignals.network.CFRNetwork;
 import ro.cfrsignals.registry.CFRBlockEntities;
@@ -286,6 +288,9 @@ public class CFRSignalBlock extends Block implements IBE<CFRSignalBlockEntity> {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (level instanceof ServerLevel serverLevel && !state.is(newState.getBlock())) {
+            CFRRailMapIndex.get(serverLevel).remove(pos);
+        }
         IBE.onRemove(state, level, pos, newState);
     }
 

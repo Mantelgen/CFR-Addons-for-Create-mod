@@ -1,0 +1,88 @@
+{
+  "parent": "cfrsignals:block/trackside/station_blue_board_wall",
+  "textures": {
+    "face": "cfrsignals:block/trackside/icon_station_board_blue"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        12,
+        160,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        1.3
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.23399999999999999,
+        0.23399999999999999,
+        0.23399999999999999
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        -1.2,
+        0
+      ],
+      "scale": [
+        0.36,
+        0.36,
+        0.36
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        157,
+        5
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.36,
+        0.36,
+        0.36
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        15,
+        155,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.324,
+        0.324,
+        0.324
+      ]
+    }
+  }
+}

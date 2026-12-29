@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "cfrsignals:block/catenary/galvanized", "shell": "cfrsignals:block/catenary/galvanized", "rim": "cfrsignals:block/catenary/steel", "mount": "cfrsignals:block/catenary/recessed_zinc", "grille": "cfrsignals:block/station_speaker_grille"},
+  "elements": [
+    {"name":"Mounting plate","from":[4.5,3,14],"to":[11.5,14,16],"faces":{"north":{"texture":"#mount"},"south":{"texture":"#mount"},"west":{"texture":"#mount"},"east":{"texture":"#mount"},"up":{"texture":"#mount"},"down":{"texture":"#mount"}}},
+    {"name":"Upper mounting bolt","from":[7.4,12,13.5],"to":[8.6,13.2,14],"faces":{"north":{"texture":"#rim"},"south":{"texture":"#rim"},"west":{"texture":"#rim"},"east":{"texture":"#rim"},"up":{"texture":"#rim"},"down":{"texture":"#rim"}}},
+    {"name":"Lower mounting bolt","from":[7.4,3.8,13.5],"to":[8.6,5,14],"faces":{"north":{"texture":"#rim"},"south":{"texture":"#rim"},"west":{"texture":"#rim"},"east":{"texture":"#rim"},"up":{"texture":"#rim"},"down":{"texture":"#rim"}}},
+    {"name":"Hinged bracket","from":[6.5,6,10.5],"to":[9.5,10,14],"faces":{"north":{"texture":"#rim"},"south":{"texture":"#rim"},"west":{"texture":"#rim"},"east":{"texture":"#rim"},"up":{"texture":"#rim"},"down":{"texture":"#rim"}}},
+    {"name":"Driver casing","from":[5,5,7.3],"to":[11,12,10.5],"faces":{"north":{"texture":"#shell"},"south":{"texture":"#shell"},"west":{"texture":"#shell"},"east":{"texture":"#shell"},"up":{"texture":"#shell"},"down":{"texture":"#shell"}}},
+    {"name":"Horn throat","from":[3.25,4.25,4.5],"to":[12.75,12.75,7.3],"faces":{"north":{"texture":"#shell"},"south":{"texture":"#shell"},"west":{"texture":"#shell"},"east":{"texture":"#shell"},"up":{"texture":"#shell"},"down":{"texture":"#shell"}}},
+    {"name":"Horn cabinet","from":[1.5,3,3.1],"to":[14.5,14,4.5],"faces":{"north":{"texture":"#shell"},"south":{"texture":"#shell"},"west":{"texture":"#shell"},"east":{"texture":"#shell"},"up":{"texture":"#shell"},"down":{"texture":"#shell"}}},
+    {"name":"Top rim","from":[1.5,12.75,1.75],"to":[14.5,14,3.1],"faces":{"north":{"texture":"#rim"},"south":{"texture":"#rim"},"west":{"texture":"#rim"},"east":{"texture":"#rim"},"up":{"texture":"#rim"},"down":{"texture":"#rim"}}},
+    {"name":"Bottom rim","from":[1.5,3,1.75],"to":[14.5,4.25,3.1],"faces":{"north":{"texture":"#rim"},"south":{"texture":"#rim"},"west":{"texture":"#rim"},"east":{"texture":"#rim"},"up":{"texture":"#rim"},"down":{"texture":"#rim"}}},
+    {"name":"Left rim","from":[1.5,4.25,1.75],"to":[2.75,12.75,3.1],"faces":{"north":{"texture":"#rim"},"south":{"texture":"#rim"},"west":{"texture":"#rim"},"east":{"texture":"#rim"},"up":{"texture":"#rim"},"down":{"texture":"#rim"}}},
+    {"name":"Right rim","from":[13.25,4.25,1.75],"to":[14.5,12.75,3.1],"faces":{"north":{"texture":"#rim"},"south":{"texture":"#rim"},"west":{"texture":"#rim"},"east":{"texture":"#rim"},"up":{"texture":"#rim"},"down":{"texture":"#rim"}}},
+    {"name":"Inset grille","from":[2.75,4.25,2.45],"to":[13.25,12.75,3.09],"faces":{"north":{"texture":"#grille","uv":[0,0,16,16]}}}
+  ]
+}

@@ -11,14 +11,18 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 import ro.cfrsignals.CFRSignals;
+import ro.cfrsignals.block.CFRCrossbuckBlock;
 import ro.cfrsignals.block.CFRLevelCrossingBlock;
 import ro.cfrsignals.block.CFRRoadSignBlock;
 import ro.cfrsignals.block.CFRTracksideSignBlock;
 import ro.cfrsignals.blockentity.CFRLevelCrossingBlockEntity;
 import ro.cfrsignals.blockentity.CFRTracksideSignBlockEntity;
 import ro.cfrsignals.config.TracksideInscription;
+import ro.cfrsignals.railway.CFRCrossingCycle;
+import ro.cfrsignals.registry.CFRBlocks;
 import ro.cfrsignals.registry.CFRItems;
 
 public final class CFRPonderPlugin implements PonderPlugin {
@@ -29,262 +33,255 @@ public final class CFRPonderPlugin implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
+        helper.forComponents(List.of(CFRItems.SIGNAL_CONTROLLER.getId(), CFRItems.SIGNAL_BASE.getId(),
+                CFRItems.SIGNAL_POLE.getId())).addStoryBoard("build_signal", CFRSignalScenes::buildSignal);
+        var mast = helper.forComponents(List.of(CFRItems.CATENARY_BASE.getId(), CFRItems.CATENARY_MAST.getId(),
+                CFRItems.CATENARY_CANTILEVER.getId(), CFRItems.CATENARY_DOUBLE_CANTILEVER.getId()));
+        mast.addStoryBoard("catenary_cantilever", CFRCatenaryScenes::cantilever);
+        mast.addStoryBoard("catenary_wiring", CFRCatenaryScenes::wiring, entry -> entry.orderAfter("catenary_cantilever"));
+        helper.addStoryBoard(CFRItems.WIRE_SPOOL.getId(), "catenary_wiring", CFRCatenaryScenes::wiring);
+        var gantry = helper.forComponents(List.of(CFRItems.CATENARY_GANTRY_COLUMN.getId(),
+                CFRItems.CATENARY_GANTRY_BEAM.getId(), CFRItems.CATENARY_GANTRY_HANGER.getId()));
+        gantry.addStoryBoard("catenary_gantry", CFRCatenaryScenes::gantry);
         helper.addStoryBoard(CFRItems.LEVEL_CROSSING.getId(), "level_crossing", CFRPonderPlugin::crossing);
         helper.addStoryBoard(CFRItems.LEVEL_CROSSING.getId(), "level_crossing_groups", CFRPonderPlugin::crossingGroups)
                 .orderAfter("level_crossing");
+        helper.forComponents(List.of(CFRItems.STATION_SPEAKER.getId(), CFRItems.PLATFORM_BOARD.getId()))
+                .addStoryBoard("station_speaker", CFRStationSpeakerScenes::announce);
         helper.forComponents(List.of(CFRItems.KILOMETRE_MARKER.getId(), CFRItems.HECTOMETRE_MARKER.getId(),
                 CFRItems.GRADIENT_BOARD.getId(), CFRItems.SPEED_BOARD.getId(), CFRItems.HALT_BOARD.getId(),
-                CFRItems.STATION_BOARD.getId())).addStoryBoard("trackside_signs", CFRPonderPlugin::tracksideSigns);
+                CFRItems.STATION_BOARD.getId(), CFRItems.STATION_BOARD_BLUE.getId()))
+                .addStoryBoard("trackside_signs", CFRPonderPlugin::tracksideSigns);
         helper.forComponents(List.of(CFRItems.ROAD_CROSSING_BARRIER.getId(), CFRItems.ROAD_CROSSING_OPEN.getId(),
-                CFRItems.ROAD_CROSSING_COUNTDOWN.getId(), CFRItems.ROAD_RAILWAY_CAUTION.getId()))
+                CFRItems.ROAD_CROSSING_COUNTDOWN.getId(), CFRItems.CROSSBUCK.getId()))
                 .addStoryBoard("crossing_approach_signs", CFRPonderPlugin::roadApproach);
-        helper.addStoryBoard(CFRItems.LEVEL_CROSSING.getId(), "crossing_approach_signs", CFRPonderPlugin::roadApproach)
-                .orderAfter("level_crossing_groups");
+    }
+
+    static void showBase(SceneBuilder scene, int size, float scale) {
+        scene.configureBasePlate(0, 0, size);
+        scene.scaleSceneView(scale);
+        scene.setSceneOffsetY(-1.35F);
+        scene.showBasePlate();
     }
 
     private static void roadApproach(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("crossing_approach_signs", "Road Signs at a Level Crossing");
-        scene.configureBasePlate(0, 0, 11);
-        scene.scaleSceneView(0.61F);
-        scene.setSceneOffsetY(-1.3F);
-        scene.showBasePlate();
+        showBase(scene, 11, 0.53F);
+        var narration = new CFRPonderNarration(scene);
         var select = util.select();
         var far = util.grid().at(7, 1, 1);
-        var middle = util.grid().at(7, 1, 4);
-        var near = util.grid().at(7, 1, 7);
-        var caution = util.grid().at(3, 1, 8);
+        var middle = util.grid().at(7, 1, 3);
+        var near = util.grid().at(7, 1, 5);
+        var post = util.grid().at(7, 1, 6);
+        var crossbuck = util.grid().at(3, 1, 6);
+        var crossbuckHead = crossbuck.above(2);
 
-        scene.idle(10);
+        narration.idle(12);
         scene.world().showSection(select.fromTo(0, 1, 9, 10, 1, 9), Direction.DOWN);
-        scene.world().showSection(select.fromTo(7, 1, 8, 7, 1, 8), Direction.DOWN);
+        narration.step(82, "Use the barrier triangle on roads approaching a gated crossing.");
+        scene.world().showSection(select.position(post), Direction.DOWN);
         scene.world().showSection(select.fromTo(far, far.above()), Direction.DOWN);
-        scene.overlay().showText(90).text("Use the barrier or locomotive triangle to warn drivers approaching the crossing.")
-                .pointAt(util.vector().topOf(far.above())).placeNearTarget();
-        scene.idle(100);
 
-        scene.addKeyframe();
-        scene.overlay().showControls(util.vector().topOf(far.above()), Pointing.DOWN, 40).rightClick();
-        scene.world().modifyBlocks(select.position(far.above()), state -> state.setValue(CFRRoadSignBlock.STRIPES, 3), false);
+        narration.step(93, "Use the locomotive triangle for an open crossing. Leave two clear blocks from the rail block to the crossbuck.");
+        var openSign = CFRBlocks.ROAD_CROSSING_OPEN.get().defaultBlockState();
+        scene.world().setBlock(far, openSign, false);
+        scene.world().setBlock(far.above(), openSign.setValue(CFRRoadSignBlock.HALF, DoubleBlockHalf.UPPER), false);
+        scene.world().hideSection(select.position(post), Direction.DOWN);
+        narration.idle(14);
+        scene.world().showSection(select.fromTo(crossbuck, crossbuckHead), Direction.DOWN);
+
+        narration.step(96, "Right-click a sign with an empty hand to cycle its stripes. Count down 3, 2, 1 toward the rails.");
+        narration.controls(util.vector().topOf(far.above()), Pointing.DOWN, 40).rightClick();
+        narration.idle(22);
+        scene.world().modifyBlock(far.above(), state -> state.setValue(CFRRoadSignBlock.STRIPES, 3), false);
+        narration.idle(16);
         scene.world().showSection(select.fromTo(middle, middle.above()).add(select.fromTo(near, near.above())), Direction.DOWN);
-        scene.overlay().showText(105).text("Right-click with an empty hand to cycle the stripes. Use three, two and one as the road nears the rails.")
-                .pointAt(util.vector().centerOf(middle.above())).placeNearTarget();
-        scene.idle(115);
 
-        scene.addKeyframe();
-        scene.world().showSection(select.fromTo(caution, caution.above()), Direction.DOWN);
-        scene.overlay().showText(80).text("Place the railway caution board near the tracks. Use Create's wrench to turn a sign in 45° steps.")
-                .pointAt(util.vector().topOf(caution.above())).placeNearTarget();
-        scene.idle(90);
-        scene.markAsFinished();
+        narration.step(74, "Wrench a road sign to turn it 45° toward approaching traffic.");
+        narration.controls(util.vector().topOf(near.above()), Pointing.DOWN, 45)
+                .withItem(AllItems.WRENCH.asStack()).rightClick();
+        narration.idle(24);
+        scene.world().modifyBlock(near.above(), state -> state.cycle(CFRRoadSignBlock.ROTATION), false);
+
+        narration.step(82, "Sneak-right-click the crossbuck with an empty hand to add its STOP plate.");
+        narration.controls(util.vector().centerOf(crossbuckHead), Pointing.RIGHT, 38).rightClick().whileSneaking();
+        narration.idle(23);
+        scene.world().modifyBlock(crossbuckHead, state -> state.setValue(CFRCrossbuckBlock.STOP, true), false);
+        narration.finish();
     }
 
     private static void tracksideSigns(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("trackside_signs", "CFR Trackside Signs");
-        scene.configureBasePlate(0, 0, 11);
-        scene.scaleSceneView(0.61F);
-        scene.setSceneOffsetY(-1.5F);
-        scene.showBasePlate();
+        showBase(scene, 11, 0.53F);
+        var narration = new CFRPonderNarration(scene);
         var select = util.select();
-        var kilometre = util.grid().at(1, 1, 3);
-        var gradient = util.grid().at(5, 1, 3);
-        var speed = util.grid().at(6, 1, 3);
-        var mastPlate = util.grid().at(4, 2, 2);
-        var halt = util.grid().at(2, 2, 8);
-        var station = util.grid().at(5, 2, 8);
+        var kilometre = util.grid().at(1, 1, 2);
+        var gradient = util.grid().at(5, 1, 2);
+        var speed = util.grid().at(6, 1, 2);
+        var mastPlate = util.grid().at(4, 2, 1);
+        var halt = util.grid().at(2, 1, 1);
+        var station = util.grid().at(3, 3, 8);
+        var blueStation = util.grid().at(6, 3, 8);
 
-        scene.idle(10);
+        narration.idle(12);
         scene.world().showSection(select.fromTo(0, 1, 5, 10, 1, 5), Direction.DOWN);
-        scene.world().showSection(select.fromTo(1, 1, 7, 6, 1, 9), Direction.DOWN);
-        scene.world().showSection(select.position(halt).add(select.position(station)), Direction.DOWN);
-        scene.overlay().showControls(util.vector().topOf(station), Pointing.DOWN, 35).rightClick();
-        scene.overlay().showText(90).text("Right-click a nameboard with an empty hand to edit the station or halt name.")
-                .pointAt(util.vector().topOf(station)).placeNearTarget();
-        scene.idle(33);
-        scene.world().modifyBlockEntity(station, CFRTracksideSignBlockEntity.class,
-                sign -> sign.setInscription(new TracksideInscription("PREDEAL", "")));
-        scene.idle(65);
+        narration.step(78, "Place a Halt Board beside the railway to name a small stop.");
+        scene.world().showSection(select.position(halt), Direction.DOWN);
+        scene.overlay().showOutline(PonderPalette.BLUE, "halt", select.position(halt), 56);
 
-        scene.addKeyframe();
+        narration.step(92, "Fit either station plate to a wall. Right-click it with an empty hand to edit the name.");
+        scene.world().showSection(select.fromTo(1, 1, 7, 6, 1, 9).add(select.fromTo(7, 1, 8, 7, 1, 9)),
+                Direction.DOWN);
+        scene.world().showSection(select.fromTo(2, 2, 9, 7, 4, 9), Direction.DOWN);
+        scene.world().showSection(select.position(station).add(select.position(blueStation)), Direction.DOWN);
+        narration.idle(18);
+        narration.controls(util.vector().topOf(station), Pointing.DOWN, 35).rightClick();
+        narration.idle(25);
+        scene.world().modifyBlockEntity(station, CFRTracksideSignBlockEntity.class,
+                sign -> sign.setInscription(new TracksideInscription("TIMIȘOARA EST", "")));
+
+        narration.step(98, "Leave two clear blocks between the rail block and these signs. Use a wrench to turn a ground sign.");
         scene.world().showSection(select.position(kilometre).add(select.position(gradient))
                 .add(select.position(speed)), Direction.DOWN);
-        scene.overlay().showControls(util.vector().topOf(kilometre), Pointing.DOWN, 45)
+        narration.controls(util.vector().topOf(kilometre), Pointing.DOWN, 45)
                 .withItem(AllItems.WRENCH.asStack()).rightClick();
-        scene.overlay().showText(100)
-                .text("Place markers, gradient boards and speed boards on the ground. Wrench them to turn in 45° steps.")
-                .pointAt(util.vector().topOf(kilometre)).placeNearTarget();
-        scene.idle(42);
+        narration.idle(30);
         scene.world().modifyBlocks(select.position(kilometre), state -> state.cycle(CFRTracksideSignBlock.ROTATION), false);
-        scene.idle(68);
 
-        scene.addKeyframe();
-        scene.world().showSection(select.fromTo(4, 1, 3, 4, 5, 3), Direction.DOWN);
-        scene.world().showSection(select.position(mastPlate), Direction.NORTH);
-        scene.overlay().showControls(util.vector().topOf(mastPlate), Pointing.DOWN, 45)
+        narration.step(86, "Place a hectometre marker against the side of a mast for a post-free mount.");
+        scene.world().showSection(select.fromTo(4, 1, 2, 4, 5, 2), Direction.DOWN);
+        narration.idle(20);
+        narration.controls(util.vector().topOf(mastPlate), Pointing.DOWN, 45)
                 .withItem(CFRItems.HECTOMETRE_MARKER.get().getDefaultInstance()).rightClick();
-        scene.overlay().showText(105)
-                .text("Place a sign against a wall or the side of a CFR mast to mount it without its ground post.")
-                .pointAt(util.vector().topOf(mastPlate)).placeNearTarget();
-        scene.idle(110);
+        scene.world().showSection(select.position(mastPlate), Direction.NORTH);
 
-        scene.addKeyframe();
-        scene.world().showSection(select.position(7, 1, 7).add(select.position(10, 1, 3)), Direction.DOWN);
-        scene.overlay().showText(85).text("Use speed boards to mark the approach to a crossing or another section with a reduced speed.")
-                .pointAt(util.vector().topOf(speed)).placeNearTarget();
-        scene.idle(95);
-        scene.markAsFinished();
+        narration.step(82, "Right-click a speed board with an empty hand to change its displayed limit.");
+        narration.controls(util.vector().topOf(speed), Pointing.LEFT, 45).rightClick();
+        narration.idle(24);
+        scene.world().modifyBlockEntity(speed, CFRTracksideSignBlockEntity.class,
+                sign -> sign.setInscription(new TracksideInscription("60", "")));
+        narration.finish();
     }
 
     private static void crossing(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("level_crossing", "Automatic Level Crossings");
-        scene.configureBasePlate(0, 0, 11);
-        scene.scaleSceneView(0.48F);
-        scene.setSceneOffsetY(-1.8F);
-        scene.showBasePlate();
+        showBase(scene, 11, 0.48F);
+        var narration = new CFRPonderNarration(scene);
         var select = util.select();
-        var first = util.grid().at(1, 1, 3);
-        var second = util.grid().at(9, 1, 7);
+        var first = util.grid().at(1, 1, 2);
+        var second = util.grid().at(9, 1, 8);
         var track = select.fromTo(0, 1, 5, 10, 1, 5);
         var posts = select.position(first).add(select.position(second));
-        scene.idle(10);
+
+        narration.idle(12);
         scene.world().showSection(track, Direction.DOWN);
-        scene.overlay().showText(75).text("Build a level road across a straight Create track.")
-                .pointAt(util.vector().topOf(5, 1, 5)).placeNearTarget();
-        scene.idle(85);
-        scene.addKeyframe();
+        narration.step(92, "Leave two clear blocks between the rail block and each crossing post. Face the lamps toward incoming traffic.");
+        narration.idle(12);
         scene.world().showSection(select.position(first), Direction.DOWN);
-        scene.overlay().showText(90).text("Face the rails and place a post on the right side of the road.")
-                .pointAt(util.vector().topOf(first)).placeNearTarget();
-        scene.idle(100);
+        narration.idle(25);
         scene.world().showSection(select.position(second), Direction.DOWN);
-        scene.overlay().showText(80).text("Repeat from the opposite approach to cover the other lane.")
-                .pointAt(util.vector().topOf(second)).placeNearTarget();
-        scene.idle(90);
-        scene.addKeyframe();
-        scene.overlay().showOutline(PonderPalette.BLUE, "rail", track, 85);
-        scene.overlay().showText(85).text("Each post detects the nearest perpendicular track up to six blocks behind it.")
-                .pointAt(util.vector().topOf(1, 1, 5)).placeNearTarget();
-        scene.idle(95);
-        scene.overlay().showText(70).colored(PonderPalette.GREEN).text("A flashing white lamp means the crossing is clear.")
-                .pointAt(util.vector().centerOf(first).add(0, 2.8, 0)).placeNearTarget();
-        scene.idle(80);
-        scene.addKeyframe();
-        scene.world().modifyBlocks(posts, state -> state.setValue(CFRLevelCrossingBlock.POWERED, true), false);
-        scene.overlay().showText(90).colored(PonderPalette.RED)
-                .text("Trains trigger the lights, bell and redstone.")
-                .pointAt(util.vector().centerOf(first).add(0, 3.2, 0)).placeNearTarget();
-        scene.idle(20);
-        animate(scene, true, first, second);
-        scene.idle(50);
+
+        narration.step(88, "Right-click with an empty hand to check track detection. Each post checks up to six blocks behind it.");
+        narration.controls(util.vector().centerOf(first), Pointing.DOWN, 36).rightClick();
+        narration.idle(18);
+        scene.overlay().showOutline(PonderPalette.BLUE, "detected_rail", track, 38);
+        narration.idle(38);
+
+        narration.step(95, "Open the first post's wrench menu and select Link post. Wrench the second post to link them.");
+        wrench(narration, util, first);
+        narration.idle(38);
+        wrench(narration, util, second);
+        scene.overlay().showOutline(PonderPalette.GREEN, "linked_posts", posts, 55);
+
+        narration.step(90, "Set Approach for the warning distance. Use Arm length to fit the road.");
+        scene.overlay().showOutline(PonderPalette.BLUE, "detected_rail", track, 90);
+        wrench(narration, util, first);
+
+        narration.step(103, "White flashes when clear. Red lights and the bell warn traffic before the arms lower.");
+        narration.idle(24);
         var train = scene.world().showIndependentSection(select.fromTo(0, 2, 5, 2, 3, 5), Direction.WEST);
-        scene.world().moveSection(train, new Vec3(8, 0, 0), 70);
-        scene.idle(70);
+        scene.world().modifyBlocks(posts, state -> state.setValue(CFRLevelCrossingBlock.POWERED, true), false);
+        narration.idle(CFRCrossingCycle.WARNING_DELAY);
+        animate(scene, narration, true, first, second);
+
+        narration.step(118, "A stopped train keeps the barriers down. Both arms rise after the last carriage clears.");
+        narration.idle(22);
+        scene.world().moveSection(train, new Vec3(10, 0, 0), 52);
+        narration.idle(52);
         scene.world().hideIndependentSection(train, Direction.EAST);
-        scene.idle(20);
-        scene.addKeyframe();
+        narration.idle(12);
         scene.world().modifyBlocks(posts, state -> state.setValue(CFRLevelCrossingBlock.POWERED, false), false);
-        scene.overlay().showText(75).text("The barriers rise once the last carriage clears the crossing.")
-                .pointAt(util.vector().topOf(first)).placeNearTarget();
-        animate(scene, false, first, second);
-        scene.idle(55);
-        scene.addKeyframe();
-        scene.overlay().showControls(util.vector().topOf(first), Pointing.DOWN, 45)
-                .withItem(AllItems.WRENCH.asStack()).rightClick();
-        scene.overlay().showText(95).text("Use a wrench to set the mode, barrier length, side and facing.")
-                .pointAt(util.vector().centerOf(first)).placeNearTarget();
-        scene.idle(45);
-        scene.world().modifyBlocks(posts, state -> state.cycle(CFRLevelCrossingBlock.BARRIER), false);
-        scene.idle(65);
-        scene.addKeyframe();
-        scene.world().modifyBlocks(posts, state -> state.cycle(CFRLevelCrossingBlock.BARRIER), false);
-        scene.overlay().showControls(util.vector().topOf(second), Pointing.DOWN, 65)
-                .withItem(AllItems.WRENCH.asStack()).rightClick();
-        scene.overlay().showText(110)
-                .text("Choose Link post in the wrench menu, then wrench another post. Linked posts share a warning and approach range.")
-                .pointAt(util.vector().topOf(second)).placeNearTarget();
-        scene.idle(120);
-        scene.markAsFinished();
+        animate(scene, narration, false, first, second);
+        narration.finish();
     }
 
     private static void crossingGroups(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("level_crossing_groups", "Linking Crossing Groups");
-        scene.configureBasePlate(0, 0, 15);
-        scene.scaleSceneView(0.39F);
-        scene.setSceneOffsetY(-1.9F);
-        scene.showBasePlate();
+        showBase(scene, 15, 0.36F);
+        var narration = new CFRPonderNarration(scene);
 
         var select = util.select();
-        BlockPos nearLeft = util.grid().at(4, 1, 2);
-        BlockPos nearRight = util.grid().at(11, 1, 2);
-        BlockPos farLeft = util.grid().at(4, 1, 12);
-        BlockPos farRight = util.grid().at(11, 1, 12);
+        BlockPos nearLeft = util.grid().at(4, 1, 1);
+        BlockPos nearRight = util.grid().at(11, 1, 1);
+        BlockPos farLeft = util.grid().at(4, 1, 13);
+        BlockPos farRight = util.grid().at(11, 1, 13);
         var nearPair = select.position(nearLeft).add(select.position(nearRight));
         var farPair = select.position(farLeft).add(select.position(farRight));
         var posts = nearPair.copy().add(farPair);
-        var middleTrack = select.fromTo(0, 1, 7, 14, 1, 7);
-        var allTracks = select.fromTo(0, 1, 4, 14, 1, 10);
+        var allTracks = select.fromTo(0, 1, 4, 14, 1, 4).add(select.fromTo(0, 1, 7, 14, 1, 7))
+                .add(select.fromTo(0, 1, 10, 14, 1, 10));
 
-        scene.idle(10);
+        narration.idle(12);
         scene.world().showSection(allTracks, Direction.DOWN);
+        narration.step(93, "Place two pairs with two clear blocks from the outer rail blocks. Face their lamps toward the road approaches.");
         scene.world().showSection(nearPair, Direction.DOWN);
-        scene.idle(10);
+        narration.idle(14);
         scene.world().showSection(farPair, Direction.DOWN);
-        scene.overlay().showOutline(PonderPalette.BLUE, "first_pair", nearPair, 98);
-        scene.overlay().showOutline(PonderPalette.INPUT, "second_pair", farPair, 98);
-        scene.overlay().showText(98).text("Place one linked pair at each road approach, outside all three tracks.")
-                .pointAt(util.vector().topOf(7, 1, 7)).placeNearTarget();
-        scene.idle(110);
+        scene.overlay().showOutline(PonderPalette.BLUE, "first_pair", nearPair, 62);
+        scene.overlay().showOutline(PonderPalette.INPUT, "second_pair", farPair, 62);
 
-        scene.addKeyframe();
-        scene.overlay().showControls(util.vector().topOf(nearLeft), Pointing.DOWN, 40)
-                .withItem(AllItems.WRENCH.asStack()).rightClick();
-        scene.overlay().showText(92).text("Open a post in the first pair with the wrench and choose Link post.")
-                .pointAt(util.vector().centerOf(nearLeft).add(0, 2.4, 0)).placeNearTarget();
-        scene.idle(104);
+        narration.step(99, "Choose Link post on one pair. Wrench a post in the other pair to join all four into one group.");
+        wrench(narration, util, nearLeft);
+        narration.idle(39);
+        wrench(narration, util, farRight);
+        scene.overlay().showOutline(PonderPalette.GREEN, "linked_posts", posts, 56);
 
-        scene.addKeyframe();
-        scene.overlay().showControls(util.vector().topOf(farRight), Pointing.DOWN, 45)
-                .withItem(AllItems.WRENCH.asStack()).rightClick();
-        scene.overlay().showText(94).text("Right-click a post in the other pair with the wrench to merge the groups.")
-                .pointAt(util.vector().centerOf(farRight)).placeNearTarget();
-        scene.idle(105);
-        scene.overlay().showOutline(PonderPalette.GREEN, "merged_posts", posts, 95);
-        scene.overlay().showText(95).colored(PonderPalette.GREEN)
-                .text("The menu shows 4 posts linked. The group uses the first pair's approach range.")
-                .pointAt(util.vector().topOf(nearRight)).placeNearTarget();
-        scene.idle(110);
+        narration.step(104, "Open Coverage. Green marks linked posts, blue marks watched rails and amber marks warning points.");
+        scene.overlay().showOutline(PonderPalette.GREEN, "linked_posts", posts, 104);
+        scene.overlay().showOutline(PonderPalette.BLUE, "watched_tracks", allTracks, 104);
+        var entries = allTracks.copy().substract(select.fromTo(1, 1, 4, 13, 1, 10));
+        scene.overlay().showOutline(PonderPalette.OUTPUT, "warning_entries", entries, 104);
+        wrench(narration, util, nearLeft);
 
-        scene.addKeyframe();
+        narration.step(126, "A train on any watched rail triggers the whole group. Here, the middle track lowers all four arms.");
         var train = scene.world().showIndependentSection(select.fromTo(0, 2, 7, 2, 3, 7), Direction.WEST);
-        scene.overlay().showOutline(PonderPalette.BLUE, "middle_track", middleTrack, 95);
-        scene.overlay().showText(125).text("A train approaching on the middle track lowers all four barriers.")
-                .pointAt(util.vector().topOf(7, 1, 7)).placeNearTarget();
         scene.world().modifyBlocks(posts, state -> state.setValue(CFRLevelCrossingBlock.POWERED, true), false);
-        scene.world().moveSection(train, new Vec3(3, 0, 0), 52);
-        scene.idle(20);
-        animate(scene, true, nearLeft, nearRight, farLeft, farRight);
-        scene.idle(2);
-        scene.world().moveSection(train, new Vec3(9, 0, 0), 85);
-        scene.idle(85);
+        narration.idle(CFRCrossingCycle.WARNING_DELAY);
+        animate(scene, narration, true, nearLeft, nearRight, farLeft, farRight);
+        scene.world().moveSection(train, new Vec3(13, 0, 0), 75);
+        narration.idle(75);
         scene.world().hideIndependentSection(train, Direction.EAST);
-        scene.idle(20);
 
-        scene.addKeyframe();
+        narration.step(76, "Once every watched track is clear, the four arms rise together.");
         scene.world().modifyBlocks(posts, state -> state.setValue(CFRLevelCrossingBlock.POWERED, false), false);
-        scene.overlay().showText(90).text("All four barriers rise together after the train clears the crossing.")
-                .pointAt(util.vector().centerOf(nearRight)).placeNearTarget();
-        animate(scene, false, nearLeft, nearRight, farLeft, farRight);
-        scene.idle(65);
-        scene.markAsFinished();
+        animate(scene, narration, false, nearLeft, nearRight, farLeft, farRight);
+        narration.finish();
     }
 
-    private static void animate(SceneBuilder scene, boolean lowering, BlockPos... posts) {
-        for (int tick = 1; tick <= 30; tick++) {
-            float progress = (lowering ? tick : 30 - tick) / 30F;
+    private static void wrench(CFRPonderNarration narration, SceneBuildingUtil util, BlockPos post) {
+        narration.controls(util.vector().centerOf(post), Pointing.DOWN, 36)
+                .withItem(AllItems.WRENCH.asStack()).rightClick();
+    }
+
+    private static void animate(SceneBuilder scene, CFRPonderNarration narration, boolean lowering, BlockPos... posts) {
+        int travel = CFRCrossingCycle.ARM_TRAVEL_TICKS;
+        for (int tick = 1; tick <= travel; tick++) {
+            float progress = (lowering ? tick : travel - tick) / (float) travel;
             for (BlockPos post : posts) {
                 scene.world().modifyBlockEntity(post, CFRLevelCrossingBlockEntity.class,
                         crossing -> crossing.setPreviewArm(progress));
             }
-            scene.idle(1);
+            narration.idle(1);
         }
     }
 }
